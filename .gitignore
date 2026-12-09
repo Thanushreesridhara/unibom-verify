@@ -21,3 +21,4 @@ slides/
 paper/*.fdb_latexmk
 paper/*.fls
 paper/*.synctex.gz
+REVIEW_BRIEF.md
