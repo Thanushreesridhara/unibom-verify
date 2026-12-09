@@ -1,0 +1,11 @@
+cryptography
+gguf
+safetensors
+onnx
+numpy
+packaging
+cyclonedx-python-lib
+jsonschema
+picklescan
+pytest
+matplotlib

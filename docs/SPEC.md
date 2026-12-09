@@ -1,0 +1,89 @@
+# Design spec
+
+## Problem
+SBOMs, CBOMs and AI-BOMs are declarations. Nobody checks them against the device. Three gaps:
+1. Declared software components are incomplete or wrong (SBOM generators disagree with each other).
+2. AI-BOMs describe models from model-card metadata, not from the model file on the device. Digest, format,
+   architecture, licence and runtime claims can all be wrong, and unsafe formats (pickle) go unnoticed.
+3. The three BOMs are checked, if at all, one by one. Contradictions between them are invisible, for example a CBOM
+   that claims TLS 1.3 while the SBOM lists OpenSSL 1.0.2, or an AI-BOM that names a runtime missing from the SBOM.
+
+Contribution: **UniBOM-Verify**, a verifier that (a) extracts evidence from an unpacked device filesystem,
+(b) checks each BOM against that evidence, (c) checks the BOMs against each other, and (d) labels every finding
+CONFIRMED / REVIEW / UNVERIFIABLE. Plus a seeded synthetic benchmark with ground truth.
+
+## Pipeline
+collect (unpacked rootfs + three CycloneDX 1.6 JSON files) -> extract evidence -> normalise names, versions, licences
+-> apply rules per BOM -> apply cross-BOM rules -> label status -> structured JSON/Markdown report.
+
+Evidence extractors (static only): pip `dist-info`, dpkg status, version strings in ELF binaries (OpenSSL, BusyBox),
+model files (GGUF via `gguf`, safetensors header, ONNX via `onnx`, pickle opcodes via `pickletools`), PEM certificates
+(`cryptography`), crypto settings in `etc/*.conf`.
+
+## Verification taxonomy (the Track 2 list plus AI-specific and cross-BOM classes)
+| ID | Class | Needs | Typical status |
+|---|---|---|---|
+| C01 | Missing component (declared, not on device) | SBOM/AI-BOM + inventory | CONFIRMED / UNVERIFIABLE if no inventory |
+| C02 | Wrong component version (or not checkable) | SBOM + evidence | CONFIRMED / REVIEW (binary string) / UNVERIFIABLE (opaque) |
+| C03 | Undeclared dependency (on device, not in BOM) | SBOM/AI-BOM + inventory | CONFIRMED |
+| C04 | Vulnerable component | advisory list | CONFIRMED / REVIEW (declared only) |
+| C05 | Deprecated crypto primitive or protocol version | config, certs, CBOM | CONFIRMED |
+| C06 | Weak key size | certs, CBOM | CONFIRMED |
+| C07 | Expired or self-signed certificate | certs | CONFIRMED |
+| C08 | Missing AI model metadata | AI-BOM | CONFIRMED |
+| C09 | Inconsistent model/runtime dependency | AI-BOM + SBOM + device | CONFIRMED / REVIEW |
+| C10 | Model claim contradicted by file (digest, size, format, architecture) | AI-BOM + file | CONFIRMED |
+| C11 | Unverifiable provenance claim (file unreadable/encrypted) | AI-BOM + file | UNVERIFIABLE |
+| C12 | Wrong or missing licence | SBOM/AI-BOM + metadata | CONFIRMED |
+| C13 | Unsafe model format (code-executing pickle) | file | CONFIRMED |
+| C14 | CBOM inconsistent with device or with SBOM | CBOM + config + certs + SBOM | CONFIRMED |
+
+Cross-BOM rules (the novelty): C09 (AI-BOM runtime vs SBOM), C14 (CBOM TLS claim vs SBOM OpenSSL version; CBOM vs
+config; CBOM vs certificates).
+
+## Synthetic benchmark (`bench/generate.py`)
+- One bundle = unpacked device (`rootfs/`) + three BOMs + `truth.json`. Two styles: Debian-like (dpkg + pip) and
+  vendor-like (ELF blobs with version strings + pip). Three models per device in different formats.
+- Clean bundles contain **benign variations** that naive diffing flags: name case/underscores, Debian epochs and
+  revisions, licence aliases, lower-case licence strings in model metadata. They also contain **opaque** components
+  whose correct answer is UNVERIFIABLE.
+- Fault injection per class (0 to 3 faults per bundle, 14 classes, plus clean bundles). Each injection writes the
+  ground truth (class, subject, expected status).
+- `dev` seeds 0..59 and `test` seeds 1000..1059. Test uses fault variants not used on dev (for example different
+  weak-crypto settings, one uncovered on purpose), so frozen rules are checked on variants they were not tuned on.
+- All generated BOMs must validate against the CycloneDX 1.6 JSON schema (test this).
+- Limitation to state: the same author wrote generator and rules. Hence the real-artifact check below.
+
+## Baselines (compare in the paper)
+Run on a machine with internet access:
+- B0 CycloneDX schema validator (`cyclonedx-python-lib`): structure only.
+- B1 **Syft** on `rootfs/` to generate an SBOM, then diff against the declared SBOM (covers C01, C02, C03).
+- B2 **Grype** on the Syft SBOM (covers C04; uses real vulnerability data, so report it separately from the
+  synthetic advisories).
+- B3 **picklescan** on model files (covers C13).
+- B4 crypto stand-in: a plain script that checks certificates and greps configs (covers C05, C06, C07).
+- B5 union of B1+B3+B4 ("best single-domain tools combined").
+Say plainly which baselines are stand-ins. Report precision, recall, F1 per class and overall, status accuracy,
+runtime. UniBOM-only classes (C08-C12, C14) have no baseline: say so.
+
+## Ablations
+`--no-normalize` (shows false positives from benign variations), `--no-cross` (shows what cross-BOM rules add),
+and rules-only vs rules+status labelling.
+
+## Real-artifact check (do this, it answers "synthetic only")
+1. Download 2-3 tiny real models from Hugging Face (one GGUF, one safetensors, one ONNX if available), run the
+   extractors, compare digest and metadata with `sha256sum` and the library readers.
+2. Take a real Debian/Python container root filesystem (for example `docker export` of `python:3.12-slim`), run the
+   extractors, and compare the package inventory with Syft's. Report agreement.
+Keep it small; it supports the claim that extraction works on real data, not that detection rates transfer.
+
+## Metrics
+Per class and micro-average: precision, recall, F1 against ground truth on (class, subject). Status accuracy:
+share of true positives with the right status. Runtime per bundle (median, p95) and scaling with model size.
+Error analysis: list every false positive and false negative on the test split and explain it.
+
+## Limitations to state in the paper
+Synthetic benchmark; same author for generator and rules; no firmware unpacking (starts from an unpacked rootfs);
+no TFLite/TensorRT parsing; encrypted or opaque content is UNVERIFIABLE by design; advisory list is synthetic;
+static analysis only; CycloneDX only (SPDX not covered); weak DH groups and similar are not covered.
+Ethics: all inputs are synthetic or public; pickle files are never loaded; no exploitation.

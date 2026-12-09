@@ -1,0 +1,170 @@
+[
+ {
+  "id": "SYN-DEB-openssl",
+  "ecosystem": "deb",
+  "name": "openssl",
+  "introduced": "0",
+  "fixed": "1.1.1l"
+ },
+ {
+  "id": "SYN-DEB-libc6",
+  "ecosystem": "deb",
+  "name": "libc6",
+  "introduced": "0",
+  "fixed": "2.27"
+ },
+ {
+  "id": "SYN-DEB-busybox",
+  "ecosystem": "deb",
+  "name": "busybox",
+  "introduced": "0",
+  "fixed": "1.30.0"
+ },
+ {
+  "id": "SYN-DEB-zlib1g",
+  "ecosystem": "deb",
+  "name": "zlib1g",
+  "introduced": "0",
+  "fixed": "1.2.12"
+ },
+ {
+  "id": "SYN-DEB-curl",
+  "ecosystem": "deb",
+  "name": "curl",
+  "introduced": "0",
+  "fixed": "7.80.0"
+ },
+ {
+  "id": "SYN-DEB-dnsmasq",
+  "ecosystem": "deb",
+  "name": "dnsmasq",
+  "introduced": "0",
+  "fixed": "2.83"
+ },
+ {
+  "id": "SYN-DEB-dropbear",
+  "ecosystem": "deb",
+  "name": "dropbear",
+  "introduced": "0",
+  "fixed": "2020.81"
+ },
+ {
+  "id": "SYN-DEB-mosquitto",
+  "ecosystem": "deb",
+  "name": "mosquitto",
+  "introduced": "0",
+  "fixed": "1.6.15"
+ },
+ {
+  "id": "SYN-DEB-lighttpd",
+  "ecosystem": "deb",
+  "name": "lighttpd",
+  "introduced": "0",
+  "fixed": "1.4.55"
+ },
+ {
+  "id": "SYN-PYPI-numpy",
+  "ecosystem": "pypi",
+  "name": "numpy",
+  "introduced": "0",
+  "fixed": "1.22.0"
+ },
+ {
+  "id": "SYN-PYPI-onnxruntime",
+  "ecosystem": "pypi",
+  "name": "onnxruntime",
+  "introduced": "0",
+  "fixed": "1.14.0"
+ },
+ {
+  "id": "SYN-PYPI-safetensors",
+  "ecosystem": "pypi",
+  "name": "safetensors",
+  "introduced": "0",
+  "fixed": "0.3.2"
+ },
+ {
+  "id": "SYN-PYPI-torch",
+  "ecosystem": "pypi",
+  "name": "torch",
+  "introduced": "0",
+  "fixed": "1.13.1"
+ },
+ {
+  "id": "SYN-PYPI-transformers",
+  "ecosystem": "pypi",
+  "name": "transformers",
+  "introduced": "0",
+  "fixed": "4.30.0"
+ },
+ {
+  "id": "SYN-PYPI-llama-cpp-python",
+  "ecosystem": "pypi",
+  "name": "llama-cpp-python",
+  "introduced": "0",
+  "fixed": "0.2.30"
+ },
+ {
+  "id": "SYN-PYPI-cryptography",
+  "ecosystem": "pypi",
+  "name": "cryptography",
+  "introduced": "0",
+  "fixed": "39.0.1"
+ },
+ {
+  "id": "SYN-PYPI-requests",
+  "ecosystem": "pypi",
+  "name": "requests",
+  "introduced": "0",
+  "fixed": "2.31.0"
+ },
+ {
+  "id": "SYN-PYPI-pyyaml",
+  "ecosystem": "pypi",
+  "name": "PyYAML",
+  "introduced": "0",
+  "fixed": "5.4"
+ },
+ {
+  "id": "SYN-PYPI-flask",
+  "ecosystem": "pypi",
+  "name": "flask",
+  "introduced": "0",
+  "fixed": "2.2.5"
+ },
+ {
+  "id": "SYN-PYPI-paho-mqtt",
+  "ecosystem": "pypi",
+  "name": "paho-mqtt",
+  "introduced": "0",
+  "fixed": "1.5.1"
+ },
+ {
+  "id": "SYN-PYPI-pillow",
+  "ecosystem": "pypi",
+  "name": "pillow",
+  "introduced": "0",
+  "fixed": "9.0.0"
+ },
+ {
+  "id": "SYN-PYPI-scikit-learn",
+  "ecosystem": "pypi",
+  "name": "scikit-learn",
+  "introduced": "0",
+  "fixed": "1.0.1"
+ },
+ {
+  "id": "SYN-PYPI-tokenizers",
+  "ecosystem": "pypi",
+  "name": "tokenizers",
+  "introduced": "0",
+  "fixed": "0.13.3"
+ },
+ {
+  "id": "SYN-PYPI-opencv-python-headless",
+  "ecosystem": "pypi",
+  "name": "opencv-python-headless",
+  "introduced": "0",
+  "fixed": "4.5.5.62"
+ }
+]

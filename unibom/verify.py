@@ -1,0 +1,225 @@
+"""Verification rules: compare declared SBOM / CBOM / AI-BOM claims with device evidence.
+
+Every finding is labelled CONFIRMED, REVIEW or UNVERIFIABLE. The two ablation switches
+(``normalize``, ``cross``) exist so the paper can measure what normalisation and cross-BOM
+checking contribute.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .bomio import declared_crypto, declared_models, declared_software, load_bom
+from .extract import Evidence, scan
+from .model import CONFIRMED, REVIEW, UNVERIFIABLE, Finding, Report
+from .normalize import norm_license, norm_name, vkey, versions_equal
+
+RUNTIME_FOR_FORMAT = {
+    "gguf": ["llama-cpp-python", "llama.cpp", "ollama"],
+    "safetensors": ["safetensors", "transformers", "torch"],
+    "onnx": ["onnxruntime"],
+    "pickle": ["torch", "scikit-learn", "joblib"],
+}
+DEPRECATED = re.compile(
+    r"(?i)(?<![a-z0-9])(md5|md4|sha-?1|3des|des|rc4|rc2|ecb|null|export|sslv2|sslv3|"
+    r"tlsv1(?:\.[01])?(?![.\d])|tls ?1\.[01](?!\d))(?![a-z0-9])")
+TLS_KEYS = {"tls_min_version", "min_tls_version"}
+OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3"}
+
+
+def _tls_version(value: str):
+    m = re.search(r"(\d)\.(\d)", value)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def _in_range(v: str, intro: str, fixed: str, eco: str | None) -> bool:
+    return vkey(intro or "0", eco) <= vkey(v, eco) < vkey(fixed, eco)
+
+
+def load_advisories(path: Path | str | None) -> list[dict]:
+    if path is None or not Path(path).is_file():
+        return []
+    return json.loads(Path(path).read_text())
+
+
+def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: datetime | None = None,
+           normalize: bool = True, cross: bool = True) -> Report:
+    t0 = time.perf_counter()
+    bundle = Path(bundle)
+    root = bundle / "rootfs"
+    ref = ref_date or datetime.now(timezone.utc)
+    ev: Evidence = scan(root)
+    sbom = load_bom(bundle / "bom" / "sbom.cdx.json")
+    cbom = load_bom(bundle / "bom" / "cbom.cdx.json")
+    aibom = load_bom(bundle / "bom" / "aibom.cdx.json")
+    nn = norm_name if normalize else (lambda x: x)
+    veq = versions_equal if normalize else (lambda a, b, eco=None: a == b)
+    nl = norm_license if normalize else (lambda x: x)
+    F: list[Finding] = []
+    notes: list[str] = []
+
+    ds = declared_software(sbom) if sbom else []
+    dm = declared_models(aibom) if aibom else []
+    dc = declared_crypto(cbom) if cbom else []
+
+    # ------------------------------------------------------------- software (SBOM)
+    ev_idx = {}
+    for p in ev.packages:
+        ev_idx.setdefault((p.eco, nn(p.name)), p)
+    declared_keys = set()
+    if sbom:
+        for d in ds:
+            ecos = [d.eco] if d.eco in ("pypi", "deb") else (["pypi", "deb"] if d.eco is None else [])
+            p = next((ev_idx[(e, nn(d.name))] for e in ecos if (e, nn(d.name)) in ev_idx), None)
+            subj = f"{d.eco or 'any'}:{nn(d.name)}"
+            for e in ecos:
+                declared_keys.add((e, nn(d.name)))
+            if p:
+                subj = f"{p.eco}:{nn(p.name)}"
+                if not veq(d.version, p.version, p.eco):
+                    F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {p.version}", [p.source]))
+                if p.license and d.licenses and nl(d.licenses[0]) != nl(p.license):
+                    F.append(Finding("C12", subj, CONFIRMED, f"declared licence {d.licenses[0]}, package metadata says {p.license}", [p.source]))
+            elif d.eco == "generic" or d.props.get("unibom:path"):
+                path = d.props.get("unibom:path", "")
+                if not path or not (root / path).exists():
+                    F.append(Finding("C01", subj, CONFIRMED, f"declared file {path or '(none)'} not on device"))
+                else:
+                    hits = [b for b in ev.binstrs if b.path == path and nn(b.name) == nn(d.name)]
+                    if hits and veq(d.version, hits[0].version, None):
+                        pass
+                    elif hits:
+                        F.append(Finding("C02", subj, REVIEW, f"declared {d.version}, version string in binary says {hits[0].version}", [path]))
+                    else:
+                        F.append(Finding("C02", subj, UNVERIFIABLE, "opaque binary: no version evidence", [path]))
+            else:
+                have = ev.has_dpkg if d.eco == "deb" else ev.has_pip
+                F.append(Finding("C01", subj, CONFIRMED if have else UNVERIFIABLE,
+                                 "declared component not found on device" if have else "no package inventory on device to check against"))
+        for (eco, name), p in ev_idx.items():
+            if (eco, name) not in declared_keys:
+                F.append(Finding("C03", f"{eco}:{name}", CONFIRMED, f"{p.name} {p.version} on device but not in SBOM", [p.source]))
+
+    # ------------------------------------------------------------- vulnerabilities
+    for adv in advisories or []:
+        eco, name = adv["ecosystem"], nn(adv["name"])
+        p = ev_idx.get((eco, name))
+        if p and _in_range(p.version, adv.get("introduced", "0"), adv["fixed"], eco):
+            F.append(Finding("C04", f"{eco}:{name}", CONFIRMED, f"{p.version} affected by {adv['id']} (fixed in {adv['fixed']})", [p.source]))
+        elif not p:
+            for d in ds:
+                if d.eco == eco and nn(d.name) == name and d.version and _in_range(d.version, adv.get("introduced", "0"), adv["fixed"], eco):
+                    F.append(Finding("C04", f"{eco}:{name}", REVIEW, f"declared {d.version} affected by {adv['id']}; not found on device"))
+
+    # ------------------------------------------------------------- crypto evidence
+    for c in ev.certs:
+        if c.not_after < ref:
+            F.append(Finding("C07", c.path, CONFIRMED, f"expired {c.not_after:%Y-%m-%d}", [c.path]))
+        if c.self_signed and not c.is_ca:
+            F.append(Finding("C07", c.path, CONFIRMED, "self-signed end-entity certificate", [c.path]))
+        if (c.key_type == "RSA" and c.key_bits < 2048) or (c.key_type == "EC" and c.key_bits < 224):
+            F.append(Finding("C06", c.path, CONFIRMED, f"{c.key_type}-{c.key_bits} key", [c.path]))
+        if c.sig_hash in {"md5", "sha1"}:
+            F.append(Finding("C05", f"{c.path}:signature", CONFIRMED, f"certificate signed with {c.sig_hash}", [c.path]))
+    for cfg in ev.cfgs:
+        bad = False
+        if cfg.key in TLS_KEYS:
+            v = _tls_version(cfg.value)
+            bad = v is not None and v < (1, 2)
+        else:
+            bad = bool(DEPRECATED.search(cfg.value))
+        if bad:
+            F.append(Finding("C05", f"{cfg.path}:{cfg.key}", CONFIRMED, f"{cfg.key} = {cfg.value}", [cfg.path]))
+
+    # ------------------------------------------------------------- CBOM claims
+    if cbom:
+        for a in dc:
+            if a.asset_type == "algorithm":
+                size = (a.crypto.get("algorithmProperties", {}) or {}).get("parameterSetIdentifier", "")
+                if DEPRECATED.search(a.name):
+                    F.append(Finding("C05", f"cbom:{a.name}", CONFIRMED, f"CBOM lists deprecated {a.name}"))
+                if a.name.upper().startswith("RSA") and size.isdigit() and int(size) < 2048:
+                    F.append(Finding("C06", f"cbom:{a.name}", CONFIRMED, f"CBOM lists RSA-{size}"))
+        declared_files = {a.props.get("unibom:file"): a for a in dc if a.asset_type == "certificate"}
+        for c in ev.certs:
+            if c.is_ca:
+                continue
+            a = declared_files.get(c.path)
+            if a is None:
+                F.append(Finding("C14", f"undeclared-cert:{c.path}", CONFIRMED, "certificate on device not in CBOM", [c.path]))
+            else:
+                claim = a.props.get("unibom:key_bits")
+                if claim and claim.isdigit() and int(claim) != c.key_bits:
+                    F.append(Finding("C14", f"cert-claim:{c.path}", CONFIRMED, f"CBOM says {claim}-bit key, certificate has {c.key_bits}", [c.path]))
+        proto = next((a for a in dc if a.asset_type == "protocol"), None)
+        if proto:
+            claimed = _tls_version((proto.crypto.get("protocolProperties", {}) or {}).get("version", ""))
+            cfg = next((x for x in ev.cfgs if x.key in TLS_KEYS), None)
+            if cfg and claimed and _tls_version(cfg.value) and _tls_version(cfg.value) != claimed:
+                F.append(Finding("C14", "protocol:tls", CONFIRMED, f"CBOM says TLS >= {claimed[0]}.{claimed[1]}, config says {cfg.value}", [cfg.path]))
+            if cross and claimed and claimed >= (1, 3):
+                for d in ds:
+                    if nn(d.name) in OPENSSL_NAMES and d.version and vkey(d.version, d.eco) < vkey("1.1.1", d.eco):
+                        F.append(Finding("C14", "cross:tls-openssl", CONFIRMED,
+                                         f"CBOM claims TLS 1.3 but SBOM lists {d.name} {d.version}"))
+
+    # ------------------------------------------------------------- AI models (AI-BOM)
+    if aibom:
+        dmodels = {m.props.get("unibom:file"): m for m in dm}
+        evmodels = {m.path: m for m in ev.models}
+        installed = {nn(p.name) for p in ev.packages} | {nn(b.name) for b in ev.binstrs}
+        sbom_names = {nn(d.name) for d in ds}
+        for path, m in evmodels.items():
+            if path not in dmodels:
+                F.append(Finding("C03", path, CONFIRMED, "model file on device but not in AI-BOM", [path]))
+        for path, d in dmodels.items():
+            m = evmodels.get(path)
+            if m is None:
+                F.append(Finding("C01", str(path), CONFIRMED, "model declared in AI-BOM but file not on device"))
+                continue
+            missing = [k for k, ok in (
+                ("version", bool(d.version)), ("license", bool(d.licenses)), ("digest", bool(d.hashes)),
+                ("format", bool(d.props.get("unibom:format"))),
+                ("source", any(r.get("url") for r in d.refs))) if not ok]
+            if missing:
+                F.append(Finding("C08", path, CONFIRMED, "AI-BOM entry lacks: " + ", ".join(missing), [path]))
+            if not m.readable:
+                F.append(Finding("C11", path, UNVERIFIABLE, "model file unreadable (encrypted or unknown format): claims cannot be checked", [path]))
+                continue
+            sha = d.hashes.get("sha256")
+            if sha and sha.lower() != m.sha256:
+                F.append(Finding("C10", path, CONFIRMED, "declared SHA-256 does not match file", [path]))
+            elif d.props.get("unibom:size", "").isdigit() and int(d.props["unibom:size"]) != m.size:
+                F.append(Finding("C10", path, CONFIRMED, "declared size does not match file", [path]))
+            elif d.props.get("unibom:format") and d.props["unibom:format"] != m.fmt:
+                F.append(Finding("C10", path, CONFIRMED, f"declared format {d.props['unibom:format']}, file is {m.fmt}", [path]))
+            elif d.props.get("unibom:architecture") and m.meta.get("general.architecture") and \
+                    d.props["unibom:architecture"] != m.meta["general.architecture"]:
+                F.append(Finding("C10", path, CONFIRMED, "declared architecture differs from file metadata", [path]))
+            file_lic = m.meta.get("general.license") or m.meta.get("license")
+            if d.licenses and file_lic and nl(d.licenses[0]) != nl(str(file_lic)):
+                F.append(Finding("C12", path, CONFIRMED, f"AI-BOM licence {d.licenses[0]}, model file says {file_lic}", [path]))
+            if m.unsafe:
+                F.append(Finding("C13", path, CONFIRMED, "pickle imports code-executing callables: " + ", ".join(m.unsafe[:3]), [path]))
+            rt = d.props.get("unibom:runtime")
+            needed = [nn(x) for x in RUNTIME_FOR_FORMAT.get(m.fmt, [])]
+            if rt:
+                if needed and nn(rt) not in needed:
+                    F.append(Finding("C09", path, CONFIRMED, f"AI-BOM runtime {rt} cannot load a {m.fmt} model", [path]))
+                elif cross and sbom and nn(rt) not in sbom_names:
+                    F.append(Finding("C09", path, CONFIRMED, f"AI-BOM runtime {rt} is not listed in the SBOM"))
+            if needed and not (set(needed) & installed) and not (cross and set(needed) & sbom_names):
+                F.append(Finding("C09", path, REVIEW, f"no runtime for {m.fmt} found on device (may be statically linked)", [path]))
+
+    # de-duplicate by (class, subject), keeping the strongest status
+    rank = {CONFIRMED: 0, REVIEW: 1, UNVERIFIABLE: 2}
+    best: dict[tuple, Finding] = {}
+    for f in F:
+        k = f.key()
+        if k not in best or rank[f.status] < rank[best[k].status]:
+            best[k] = f
+    out = sorted(best.values(), key=lambda f: (f.cls, f.subject))
+    return Report(str(bundle), out, time.perf_counter() - t0, notes)

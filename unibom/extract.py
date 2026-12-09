@@ -1,0 +1,297 @@
+"""Evidence extraction from an unpacked device root filesystem (``<bundle>/rootfs``).
+
+Everything here is static: no model is loaded, no pickle is executed, no binary is run.
+Firmware unpacking itself is out of scope (see the limitations section of the paper).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import zipfile
+from dataclasses import dataclass, field
+from datetime import datetime
+from email.parser import Parser
+from pathlib import Path
+
+MODEL_EXT = {".gguf", ".safetensors", ".onnx", ".pt", ".pth", ".pkl", ".ckpt", ".enc"}
+PICKLE_EXT = {".pt", ".pth", ".pkl", ".ckpt", ".bin"}
+DANGEROUS_MODULES = {
+    "os", "posix", "nt", "subprocess", "builtins", "sys", "socket", "shutil", "pty", "importlib",
+    "runpy", "webbrowser", "urllib", "requests", "ctypes", "commands", "pickle", "marshal",
+}
+BIN_PATTERNS = [
+    (re.compile(rb"OpenSSL (\d+\.\d+\.\d+[a-z]?)"), "openssl"),
+    (re.compile(rb"BusyBox v(\d+\.\d+\.\d+)"), "busybox"),
+]
+CFG_SUFFIX = {".conf", ".cfg", ".ini", ".yaml", ".yml"}
+CRYPTO_KEYS = re.compile(
+    r"^(tls_min_version|min_tls_version|ssl_protocols|tls_ciphers|ciphers|cipher_suites|cipher_mode|"
+    r"integrity_hash|digest|hash_algorithm|model_digest|signature_algorithm|key_exchange|dh_params)$", re.I)
+CFG_LINE = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*[=:]\s*(.+?)\s*$")
+
+
+@dataclass
+class Pkg:
+    eco: str
+    name: str
+    version: str
+    license: str | None
+    source: str
+
+
+@dataclass
+class BinStr:
+    path: str
+    name: str
+    version: str
+
+
+@dataclass
+class ModelEv:
+    path: str
+    fmt: str
+    size: int
+    sha256: str
+    meta: dict
+    readable: bool
+    unsafe: list[str] = field(default_factory=list)
+    note: str = ""
+
+
+@dataclass
+class CertEv:
+    path: str
+    subject: str
+    issuer: str
+    is_ca: bool
+    self_signed: bool
+    not_after: datetime
+    key_type: str
+    key_bits: int
+    sig_hash: str
+
+
+@dataclass
+class CfgEv:
+    path: str
+    key: str
+    value: str
+
+
+@dataclass
+class Evidence:
+    packages: list[Pkg] = field(default_factory=list)
+    binstrs: list[BinStr] = field(default_factory=list)
+    models: list[ModelEv] = field(default_factory=list)
+    certs: list[CertEv] = field(default_factory=list)
+    cfgs: list[CfgEv] = field(default_factory=list)
+    has_dpkg: bool = False
+    has_pip: bool = False
+
+
+# ------------------------------------------------------------------ software
+def _pip_license(msg) -> str | None:
+    lic = msg.get("License-Expression") or msg.get("License")
+    if lic and lic.strip().upper() not in {"UNKNOWN", ""}:
+        return lic.strip().splitlines()[0]
+    for c in msg.get_all("Classifier") or []:
+        if c.startswith("License :: OSI Approved :: "):
+            return c.split("::")[-1].strip()
+    return None
+
+
+def extract_software(root: Path, ev: Evidence) -> None:
+    for meta in list(root.rglob("*.dist-info/METADATA")) + list(root.rglob("*.egg-info/PKG-INFO")):
+        try:
+            msg = Parser().parsestr(meta.read_text(errors="replace"), headersonly=True)
+        except Exception:
+            continue
+        if msg["Name"] and msg["Version"]:
+            ev.packages.append(Pkg("pypi", msg["Name"], msg["Version"], _pip_license(msg), str(meta.relative_to(root))))
+            ev.has_pip = True
+    status = root / "var/lib/dpkg/status"
+    if status.is_file():
+        ev.has_dpkg = True
+        for para in status.read_text(errors="replace").split("\n\n"):
+            f = {}
+            for line in para.splitlines():
+                if line and not line[0].isspace() and ":" in line:
+                    k, v = line.split(":", 1)
+                    f[k.strip()] = v.strip()
+            if f.get("Package") and f.get("Version") and "installed" in f.get("Status", "install ok installed"):
+                ev.packages.append(Pkg("deb", f["Package"], f["Version"], None, "var/lib/dpkg/status"))
+    for p in root.rglob("*"):
+        if not p.is_file() or p.is_symlink() or p.stat().st_size > 16_000_000:
+            continue
+        rel = str(p.relative_to(root))
+        if "dist-info" in rel or "egg-info" in rel or p.suffix in {".pem", ".json", ".py"}:
+            continue
+        try:
+            with p.open("rb") as fh:
+                head = fh.read(4)
+                if head != b"\x7fELF":
+                    continue
+                data = head + fh.read()
+        except OSError:
+            continue
+        for rx, name in BIN_PATTERNS:
+            m = rx.search(data)
+            if m:
+                ev.binstrs.append(BinStr(rel, name, m.group(1).decode()))
+
+
+# -------------------------------------------------------------------- models
+def _sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pickle_globals(data: bytes) -> list[str]:
+    """List the callables a pickle stream would import. Uses ``pickletools`` only (never loads)."""
+    import pickletools
+
+    strings: list[str] = []
+    out: list[str] = []
+    try:
+        for op, arg, _ in pickletools.genops(data):
+            n = op.name
+            if n in {"SHORT_BINUNICODE", "BINUNICODE", "UNICODE", "BINUNICODE8", "STRING", "BINSTRING", "SHORT_BINSTRING"}:
+                strings.append(str(arg))
+            elif n == "GLOBAL":
+                mod, _, name = str(arg).partition(" ")
+                out.append(f"{mod}.{name}")
+            elif n == "STACK_GLOBAL" and len(strings) >= 2:
+                out.append(f"{strings[-2]}.{strings[-1]}")
+    except Exception:
+        pass
+    return out
+
+
+def _gguf_field(reader, key: str):
+    f = reader.fields.get(key)
+    if f is None:
+        return None
+    try:
+        part = f.parts[f.data[0]]
+        if f.types and f.types[0].name == "STRING":
+            return bytes(part).decode("utf-8")
+        return part.tolist()[0] if hasattr(part, "tolist") else part
+    except Exception:
+        return None
+
+
+def _read_model(root: Path, p: Path) -> ModelEv:
+    rel = str(p.relative_to(root))
+    size = p.stat().st_size
+    sha = _sha256(p)
+    with p.open("rb") as fh:
+        head = fh.read(16)
+    suffix = p.suffix.lower()
+    if suffix == ".gguf" or head[:4] == b"GGUF":
+        try:
+            from gguf import GGUFReader
+
+            r = GGUFReader(str(p))
+            meta = {k: _gguf_field(r, k) for k in ("general.name", "general.architecture", "general.license")}
+            return ModelEv(rel, "gguf", size, sha, {k: v for k, v in meta.items() if v}, True)
+        except Exception as e:
+            return ModelEv(rel, "gguf", size, sha, {}, False, note=f"gguf parse failed: {e}")
+    if suffix == ".safetensors":
+        try:
+            n = int.from_bytes(head[:8], "little")
+            if n <= 0 or n > min(size - 8, 100_000_000):
+                raise ValueError("implausible header length")
+            with p.open("rb") as fh:
+                fh.seek(8)
+                header = json.loads(fh.read(n))
+            meta = header.get("__metadata__", {}) if isinstance(header, dict) else {}
+            return ModelEv(rel, "safetensors", size, sha, dict(meta), True)
+        except Exception as e:
+            return ModelEv(rel, "safetensors", size, sha, {}, False, note=f"safetensors parse failed: {e}")
+    if suffix == ".onnx":
+        try:
+            import onnx
+
+            m = onnx.load(str(p), load_external_data=False)
+            meta = {kv.key: kv.value for kv in m.metadata_props}
+            if m.producer_name:
+                meta["producer"] = m.producer_name
+            return ModelEv(rel, "onnx", size, sha, meta, True)
+        except Exception as e:
+            return ModelEv(rel, "onnx", size, sha, {}, False, note=f"onnx parse failed: {e}")
+    if suffix in PICKLE_EXT:
+        try:
+            data = p.read_bytes()
+            if zipfile.is_zipfile(p):
+                with zipfile.ZipFile(p) as z:
+                    names = [n for n in z.namelist() if n.endswith("data.pkl")]
+                    data = z.read(names[0]) if names else b""
+            globs = pickle_globals(data)
+            bad = sorted({g for g in globs if g.split(".")[0] in DANGEROUS_MODULES})
+            return ModelEv(rel, "pickle", size, sha, {}, True, unsafe=bad)
+        except Exception as e:
+            return ModelEv(rel, "pickle", size, sha, {}, False, note=f"pickle scan failed: {e}")
+    return ModelEv(rel, "unknown", size, sha, {}, False, note="unrecognised or encrypted content")
+
+
+def extract_models(root: Path, ev: Evidence) -> None:
+    for p in sorted(root.rglob("*")):
+        if not p.is_file() or p.is_symlink():
+            continue
+        parts = p.relative_to(root).parts
+        if any(x in {"site-packages", "dist-packages"} for x in parts):
+            continue
+        if p.suffix.lower() in MODEL_EXT or "models" in parts[:-1]:
+            ev.models.append(_read_model(root, p))
+
+
+# -------------------------------------------------------------------- crypto
+def extract_crypto(root: Path, ev: Evidence) -> None:
+    from cryptography import x509
+    from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
+
+    for p in sorted(root.rglob("*")):
+        if not p.is_file() or p.is_symlink():
+            continue
+        rel = str(p.relative_to(root))
+        if p.suffix.lower() in {".pem", ".crt", ".cer"}:
+            try:
+                certs = x509.load_pem_x509_certificates(p.read_bytes())
+            except Exception:
+                continue
+            for c in certs:
+                pub = c.public_key()
+                if isinstance(pub, rsa.RSAPublicKey):
+                    kt, kb = "RSA", pub.key_size
+                elif isinstance(pub, ec.EllipticCurvePublicKey):
+                    kt, kb = "EC", pub.curve.key_size
+                elif isinstance(pub, ed25519.Ed25519PublicKey):
+                    kt, kb = "Ed25519", 256
+                else:
+                    kt, kb = "other", 0
+                try:
+                    is_ca = c.extensions.get_extension_for_class(x509.BasicConstraints).value.ca
+                except Exception:
+                    is_ca = False
+                sig = c.signature_hash_algorithm.name if c.signature_hash_algorithm else "none"
+                ev.certs.append(CertEv(rel, c.subject.rfc4514_string(), c.issuer.rfc4514_string(), is_ca,
+                                       c.subject == c.issuer, c.not_valid_after_utc, kt, kb, sig))
+        elif p.suffix.lower() in CFG_SUFFIX and rel.startswith("etc"):
+            for line in p.read_text(errors="replace").splitlines():
+                if line.lstrip().startswith("#"):
+                    continue
+                m = CFG_LINE.match(line)
+                if m and CRYPTO_KEYS.match(m.group(1)):
+                    ev.cfgs.append(CfgEv(rel, m.group(1).lower(), m.group(2).strip().strip("'\"")))
+
+
+def scan(root: Path) -> Evidence:
+    ev = Evidence()
+    extract_software(root, ev)
+    extract_models(root, ev)
+    extract_crypto(root, ev)
+    return ev

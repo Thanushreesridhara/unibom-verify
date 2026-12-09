@@ -1,0 +1,755 @@
+"""Seeded generator of synthetic edge-AI device bundles with ground truth.
+
+Layout of one bundle::
+
+    <bundle>/rootfs/...          unpacked device filesystem (dpkg DB, pip metadata, ELF blobs, models, certs, config)
+    <bundle>/bom/{sbom,cbom,aibom}.cdx.json   declared CycloneDX 1.6 BOMs
+    <bundle>/truth.json          injected faults: class, subject, expected status
+
+Model files are written with the official ``gguf``, ``safetensors`` and ``onnx`` libraries; certificates with
+``cryptography``. The pickle model never gets loaded. ``variant="dev"`` and ``variant="test"`` use different
+fault variants, so rules developed on dev are checked on variants they were not designed around.
+All package names, versions and advisories are synthetic. Advisory IDs start with SYN- and are NOT real CVEs.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import json
+import os
+import pickle
+import random
+import shutil
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+REF_DATE = datetime(2026, 12, 9, tzinfo=timezone.utc)
+UTC = timezone.utc
+
+# name -> (safe versions, vulnerable versions, first fixed version)
+DEB = {
+    "openssl": (["1.1.1w", "3.0.12", "3.0.2"], ["1.0.2u", "1.1.1f"], "1.1.1l"),
+    "libc6": (["2.31", "2.36"], ["2.23"], "2.27"),
+    "busybox": (["1.35.0", "1.36.1"], ["1.27.2"], "1.30.0"),
+    "zlib1g": (["1.2.13", "1.3"], ["1.2.8"], "1.2.12"),
+    "curl": (["7.88.1", "8.1.2"], ["7.58.0"], "7.80.0"),
+    "dnsmasq": (["2.89", "2.90"], ["2.79"], "2.83"),
+    "dropbear": (["2022.83"], ["2016.74"], "2020.81"),
+    "mosquitto": (["2.0.11"], ["1.4.15"], "1.6.15"),
+    "lighttpd": (["1.4.69"], ["1.4.45"], "1.4.55"),
+    "ca-certificates": (["20230311"], [], "0"),
+}
+PIP = {
+    "numpy": (["1.26.4", "2.0.2"], ["1.19.5"], "1.22.0", "BSD-3-Clause"),
+    "onnxruntime": (["1.16.3", "1.18.0"], ["1.9.0"], "1.14.0", "MIT"),
+    "safetensors": (["0.4.2", "0.4.5"], ["0.2.8"], "0.3.2", "Apache-2.0"),
+    "torch": (["2.2.2", "2.4.1"], ["1.8.0"], "1.13.1", "BSD-3-Clause"),
+    "transformers": (["4.40.2", "4.44.0"], ["4.20.1"], "4.30.0", "Apache-2.0"),
+    "llama-cpp-python": (["0.2.76", "0.2.90"], ["0.1.60"], "0.2.30", "MIT"),
+    "cryptography": (["42.0.5", "43.0.1"], ["3.3.2"], "39.0.1", "Apache-2.0"),
+    "requests": (["2.31.0", "2.32.3"], ["2.19.1"], "2.31.0", "Apache-2.0"),
+    "PyYAML": (["6.0.1", "6.0.2"], ["5.3.1"], "5.4", "MIT"),
+    "flask": (["2.3.3", "3.0.3"], ["0.12.2"], "2.2.5", "BSD-3-Clause"),
+    "paho-mqtt": (["1.6.1", "2.1.0"], ["1.4.0"], "1.5.1", "EPL-2.0"),
+    "pillow": (["10.3.0", "10.4.0"], ["8.2.0"], "9.0.0", "HPND"),
+    "scikit-learn": (["1.3.2", "1.5.1"], ["0.24.2"], "1.0.1", "BSD-3-Clause"),
+    "tokenizers": (["0.19.1"], ["0.10.1"], "0.13.3", "Apache-2.0"),
+    "opencv-python-headless": (["4.9.0.80"], ["4.2.0.34"], "4.5.5.62", "Apache-2.0"),
+}
+RUNTIME_PKGS = {"onnxruntime", "safetensors", "transformers", "torch", "llama-cpp-python"}
+FORMAT_RUNTIME = {"gguf": ["llama-cpp-python"], "safetensors": ["safetensors", "transformers"],
+                  "onnx": ["onnxruntime"], "pickle": ["torch"]}
+LICENSE_ALIAS = {
+    "Apache-2.0": ["Apache-2.0", "Apache License 2.0", "Apache License, Version 2.0"],
+    "MIT": ["MIT", "MIT License"],
+    "BSD-3-Clause": ["BSD-3-Clause", "BSD 3-Clause License", "3-Clause BSD License"],
+    "EPL-2.0": ["EPL-2.0", "Eclipse Public License 2.0"],
+    "HPND": ["HPND", "Historical Permission Notice and Disclaimer"],
+}
+MODEL_NAMES = ["wakeword-small", "person-detector", "intent-classifier", "anomaly-net", "speech-tiny", "gesture-net"]
+MODEL_LICENSES = ["apache-2.0", "mit", "cc-by-4.0"]
+SPDX_FROM_LOWER = {"apache-2.0": "Apache-2.0", "mit": "MIT", "cc-by-4.0": "CC-BY-4.0"}
+
+_KEYS: dict = {}
+
+
+def keys():
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    if not _KEYS:
+        _KEYS["rsa2048"] = [rsa.generate_private_key(65537, 2048) for _ in range(3)]
+        _KEYS["rsa1024"] = [rsa.generate_private_key(65537, 1024) for _ in range(2)]
+        _KEYS["ec"] = [ec.generate_private_key(ec.SECP256R1()) for _ in range(4)]
+        _KEYS["ca"] = ec.generate_private_key(ec.SECP256R1())
+    return _KEYS
+
+
+def make_cert(cn, issuer_cn, pub, sign_key, nb, na, ca, sig_hash=None):
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.x509.oid import NameOID
+    sig_hash = sig_hash or hashes.SHA256()
+    b = (x509.CertificateBuilder()
+         .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn)]))
+         .issuer_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, issuer_cn)]))
+         .public_key(pub).serial_number(x509.random_serial_number())
+         .not_valid_before(nb).not_valid_after(na)
+         .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True))
+    return b.sign(sign_key, sig_hash)
+
+
+def pem(cert) -> bytes:
+    from cryptography.hazmat.primitives.serialization import Encoding
+    return cert.public_bytes(Encoding.PEM)
+
+
+def sha256_file(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+class Evil:
+    def __reduce__(self):
+        return (os.system, ("echo unibom-benchmark-never-executed",))
+
+
+def write_model(path: Path, fmt: str, name: str, lic: str, arch: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    w = np.zeros((4, 4), dtype=np.float32)
+    if fmt == "gguf":
+        from gguf import GGUFWriter
+        wr = GGUFWriter(str(path), arch)
+        wr.add_name(name)
+        wr.add_license(lic)
+        wr.add_tensor("w", w)
+        wr.write_header_to_file(); wr.write_kv_data_to_file(); wr.write_tensors_to_file(); wr.close()
+    elif fmt == "safetensors":
+        from safetensors.numpy import save_file
+        save_file({"w": w}, str(path), metadata={"license": lic, "format": "pt", "name": name})
+    elif fmt == "onnx":
+        import onnx
+        from onnx import TensorProto, helper
+        x = helper.make_tensor_value_info("X", TensorProto.FLOAT, [1, 4])
+        y = helper.make_tensor_value_info("Y", TensorProto.FLOAT, [1, 4])
+        g = helper.make_graph([helper.make_node("Identity", ["X"], ["Y"])], name, [x], [y])
+        m = helper.make_model(g, producer_name="unibom-bench")
+        onnx.helper.set_model_props(m, {"license": lic})
+        onnx.save(m, str(path))
+    elif fmt == "pickle":
+        path.write_bytes(pickle.dumps(collections.OrderedDict(w=[0.0, 1.0, 2.0])))
+
+
+class Ctx:
+    def __init__(self, rng, root, variant):
+        self.rng, self.root, self.variant = rng, root, variant
+        self.style = rng.choice(["debian", "vendor"])
+        self.deb: dict[str, str] = {}
+        self.pip: dict[str, dict] = {}
+        self.generic: list[dict] = []
+        self.models: list[dict] = []
+        self.sw: list[dict] = []
+        self.cbom: list[dict] = []
+        self.aibom: list[dict] = []
+        self.truth: list[dict] = []
+        self.used: set = set()
+        self.cfg: dict = {}
+
+    # --- helpers
+    def add_truth(self, cls, subject, status="CONFIRMED"):
+        self.truth.append({"class": cls, "subject": subject, "status": status})
+
+    def sw_comp(self, eco, name):
+        for c in self.sw:
+            if c.get("_key") == (eco, name):
+                return c
+        raise KeyError((eco, name))
+
+    def model_comp(self, path):
+        for c in self.aibom:
+            if prop(c, "unibom:file") == path:
+                return c
+        raise KeyError(path)
+
+
+def prop(c, name, default=None):
+    for p in c.get("properties", []):
+        if p["name"] == name:
+            return p["value"]
+    return default
+
+
+def set_prop(c, name, value):
+    for p in c.setdefault("properties", []):
+        if p["name"] == name:
+            p["value"] = value
+            return
+    c["properties"].append({"name": name, "value": value})
+
+
+def norm(n):
+    import re
+    return re.sub(r"[-_.]+", "-", n.lower())
+
+
+def lic_obj(rng, spdx):
+    alias = rng.choice(LICENSE_ALIAS.get(spdx, [spdx]))
+    if alias == spdx:
+        return [{"license": {"id": spdx}}]
+    return [{"license": {"name": alias}}]
+
+
+def deb_full(rng, name, ver):
+    epoch = "1:" if name in ("busybox", "zlib1g") else ""
+    extra = ".dfsg" if name == "zlib1g" else ""
+    return f"{epoch}{ver}{extra}-{rng.randint(1, 9)}+deb12u{rng.randint(1, 4)}"
+
+
+# ----------------------------------------------------------------------------- clean device
+def build_clean(ctx: Ctx):
+    rng, root = ctx.rng, ctx.root
+    # models first: they decide which runtimes must exist
+    fmts = rng.sample(["gguf", "safetensors", "onnx", "pickle"], 3)
+    names = rng.sample(MODEL_NAMES, 3)
+    needed_rt = set()
+    for fmt, name in zip(fmts, names):
+        ext = {"gguf": "gguf", "safetensors": "safetensors", "onnx": "onnx", "pickle": "pt"}[fmt]
+        rt = rng.choice(FORMAT_RUNTIME[fmt])
+        needed_rt.add(rt)
+        ctx.models.append({"path": f"opt/models/{name}.{ext}", "fmt": fmt, "name": name, "lic": rng.choice(MODEL_LICENSES),
+                           "arch": rng.choice(["llama", "qwen2", "gemma"]), "rt": rt})
+    non_rt = [p for p in PIP if p not in RUNTIME_PKGS]
+    chosen = set(rng.sample(non_rt, 6)) | needed_rt
+    for p in sorted(chosen):
+        ctx.pip[p] = {"version": rng.choice(PIP[p][0]), "license": PIP[p][3]}
+    if ctx.style == "debian":
+        for n in ["openssl", "libc6", "busybox", "zlib1g", "curl", "ca-certificates"] + rng.sample(
+                ["dnsmasq", "dropbear", "mosquitto", "lighttpd"], 2):
+            ctx.deb[n] = deb_full(rng, n, rng.choice(DEB[n][0]))
+    else:
+        ssl_v = rng.choice(["1.1.1w", "3.0.12", "3.0.2"])
+        bb_v = rng.choice(["1.35.0", "1.36.1"])
+        ctx.generic += [{"name": "openssl", "version": ssl_v, "path": "usr/lib/libssl.so.3", "mode": "strings"},
+                        {"name": "busybox", "version": bb_v, "path": "bin/busybox", "mode": "strings"}]
+    if rng.random() < 0.3:
+        ctx.generic.append({"name": "vendor-fw-blob", "version": "2.4.1", "path": "opt/vendor/blob.bin", "mode": "opaque"})
+        ctx.add_truth("C02", "generic:vendor-fw-blob", "UNVERIFIABLE")
+    ctx.cfg = {"tls_min_version": "1.2",
+               "ciphers": "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256",
+               "integrity_hash": "sha256"}
+
+
+def materialize(ctx: Ctx):
+    rng, root = ctx.rng, ctx.root
+    root.mkdir(parents=True, exist_ok=True)
+    # pip metadata
+    for name, d in ctx.pip.items():
+        p = root / f"usr/lib/python3/dist-packages/{norm(name).replace('-', '_')}-{d['version']}.dist-info"
+        p.mkdir(parents=True, exist_ok=True)
+        lic_line = f"License-Expression: {d['license']}" if rng.random() < 0.5 else f"License: {rng.choice(LICENSE_ALIAS[d['license']])}"
+        (p / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: {d['version']}\n{lic_line}\n")
+    # dpkg
+    if ctx.deb:
+        st = root / "var/lib/dpkg/status"
+        st.parent.mkdir(parents=True, exist_ok=True)
+        st.write_text("\n".join(f"Package: {n}\nStatus: install ok installed\nVersion: {v}\nArchitecture: amd64\n"
+                                for n, v in ctx.deb.items()))
+    # ELF blobs
+    for g in ctx.generic:
+        p = root / g["path"]
+        p.parent.mkdir(parents=True, exist_ok=True)
+        body = os.urandom(512) if False else bytes(rng.getrandbits(8) for _ in range(512))
+        if g["mode"] == "strings":
+            s = (f"OpenSSL {g['version']}  24 Oct 2023" if g["name"] == "openssl" else f"BusyBox v{g['version']} (2023-01-01)").encode()
+            body += b"\x00" + s + b"\x00"
+        p.write_bytes(b"\x7fELF" + body)
+    # models
+    for m in ctx.models:
+        write_model(root / m["path"], m["fmt"], m["name"], m["lic"], m["arch"])
+    # certs and config
+    k = keys()
+    nb, na = datetime(2025, 6, 1, tzinfo=UTC), datetime(2028, 6, 1, tzinfo=UTC)
+    (root / "etc/ssl").mkdir(parents=True, exist_ok=True)
+    ca = make_cert("UniBOM Bench CA", "UniBOM Bench CA", k["ca"].public_key(), k["ca"], nb, na, True)
+    (root / "etc/ssl/ca.pem").write_bytes(pem(ca))
+    leaf_key = rng.choice(k["ec"] + k["rsa2048"])
+    leaf = make_cert("device-01", "UniBOM Bench CA", leaf_key.public_key(), k["ca"], nb, na, False)
+    (root / "etc/ssl/device.pem").write_bytes(pem(leaf))
+    ctx.leaf_bits = leaf_key.key_size if hasattr(leaf_key, "key_size") else leaf_key.curve.key_size
+    ctx.leaf_type = "RSA" if hasattr(leaf_key, "key_size") else "EC"
+    write_cfg(ctx)
+
+
+def write_cfg(ctx: Ctx):
+    p = ctx.root / "etc/app/tls.conf"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("# transport security\n" + "".join(f"{k} = {v}\n" for k, v in ctx.cfg.items()))
+
+
+# ----------------------------------------------------------------------------- declared BOMs
+def build_declared(ctx: Ctx):
+    rng, root = ctx.rng, ctx.root
+    for name, d in ctx.pip.items():
+        variant_name = rng.choice([name, name.lower(), name.lower().replace("-", "_")])
+        ctx.sw.append({"_key": ("pypi", norm(name)), "type": "library", "name": name, "version": d["version"],
+                       "bom-ref": f"pypi-{norm(name)}", "purl": f"pkg:pypi/{variant_name}@{d['version']}",
+                       "licenses": lic_obj(rng, d["license"])})
+    for n, v in ctx.deb.items():
+        ver = v if rng.random() < 0.5 else __import__("unibom.normalize", fromlist=["x"]).deb_upstream(v)
+        ctx.sw.append({"_key": ("deb", norm(n)), "type": "library", "name": n, "version": ver, "bom-ref": f"deb-{n}",
+                       "purl": f"pkg:deb/debian/{n}@{ver}?arch=amd64"})
+    for g in ctx.generic:
+        ctx.sw.append({"_key": ("generic", norm(g["name"])), "type": "library", "name": g["name"], "version": g["version"],
+                       "bom-ref": f"gen-{g['name']}", "purl": f"pkg:generic/{g['name']}@{g['version']}",
+                       "properties": [{"name": "unibom:path", "value": g["path"]}]})
+    for m in ctx.models:
+        p = root / m["path"]
+        props = [{"name": "unibom:file", "value": m["path"]}, {"name": "unibom:format", "value": m["fmt"]},
+                 {"name": "unibom:runtime", "value": m["rt"]}, {"name": "unibom:size", "value": str(p.stat().st_size)}]
+        if m["fmt"] == "gguf":
+            props.append({"name": "unibom:architecture", "value": m["arch"]})
+        ctx.aibom.append({"type": "machine-learning-model", "name": m["name"], "version": "1.2.0", "bom-ref": f"model-{m['name']}",
+                          "hashes": [{"alg": "SHA-256", "content": sha256_file(p)}],
+                          "licenses": [{"license": {"id": SPDX_FROM_LOWER[m["lic"]]}}] if m["fmt"] != "pickle" or True else [],
+                          "externalReferences": [{"type": "distribution", "url": f"https://models.example.invalid/{m['name']}"}],
+                          "properties": props})
+    rebuild_cbom(ctx)
+
+
+def rebuild_cbom(ctx: Ctx, drop_cert=False, proto_version=None, key_bits=None, extra_algs=()):
+    tls = proto_version or ctx.cfg["tls_min_version"]
+    comps = [
+        {"type": "cryptographic-asset", "name": "AES-256-GCM", "bom-ref": "alg-aes",
+         "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "ae", "parameterSetIdentifier": "256", "mode": "gcm"}}},
+        {"type": "cryptographic-asset", "name": "SHA-256", "bom-ref": "alg-sha256",
+         "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "hash", "parameterSetIdentifier": "256"}}},
+        {"type": "cryptographic-asset", "name": "TLS", "bom-ref": "proto-tls",
+         "cryptoProperties": {"assetType": "protocol", "protocolProperties": {"type": "tls", "version": tls}}},
+    ]
+    for n, prim in extra_algs:
+        comps.append({"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
+                      "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": prim}}})
+    if not drop_cert:
+        comps.append({"type": "cryptographic-asset", "name": "device-01", "bom-ref": "cert-device",
+                      "cryptoProperties": {"assetType": "certificate", "certificateProperties": {"subjectName": "CN=device-01"}},
+                      "properties": [{"name": "unibom:file", "value": "etc/ssl/device.pem"},
+                                     {"name": "unibom:key_bits", "value": str(key_bits or ctx.leaf_bits)}]})
+    ctx.cbom = comps
+
+
+# ----------------------------------------------------------------------------- faults
+def free_models(ctx):
+    return [m for m in ctx.models if m["path"] not in ctx.used]
+
+
+def free_pip(ctx):
+    return [p for p in ctx.pip if p not in RUNTIME_PKGS and ("pip", p) not in ctx.used and p != "cryptography"]
+
+
+def rewrite_dist_version(ctx, name, ver):
+    old = ctx.pip[name]["version"]
+    d = ctx.root / f"usr/lib/python3/dist-packages/{norm(name).replace('-', '_')}-{old}.dist-info"
+    new = d.with_name(f"{norm(name).replace('-', '_')}-{ver}.dist-info")
+    d.rename(new)
+    f = new / "METADATA"
+    f.write_text(f.read_text().replace(f"Version: {old}", f"Version: {ver}"))
+    ctx.pip[name]["version"] = ver
+
+
+def rewrite_dpkg(ctx, name, full):
+    ctx.deb[name] = full
+    st = ctx.root / "var/lib/dpkg/status"
+    out, cur = [], None
+    for para in st.read_text().split("\n\n"):
+        if para.startswith(f"Package: {name}\n"):
+            para = "\n".join(f"Version: {full}" if l.startswith("Version:") else l for l in para.splitlines())
+        out.append(para)
+    st.write_text("\n\n".join(out))
+
+
+def f_C01(ctx):
+    rng = ctx.rng
+    if rng.random() < 0.5 and free_models(ctx):   # phantom model entry
+        m = free_models(ctx)[0]
+        ctx.used.add(m["path"])
+        ghost = f"opt/models/{m['name']}-v2.{m['path'].rsplit('.', 1)[1]}"
+        c = json.loads(json.dumps(ctx.model_comp(m["path"])))
+        c["name"] += "-v2"; c["bom-ref"] += "-v2"
+        set_prop(c, "unibom:file", ghost)
+        ctx.aibom.append(c)
+        ctx.add_truth("C01", ghost)
+        return True
+    cands = [p for p in PIP if p not in ctx.pip and p not in RUNTIME_PKGS]
+    n = rng.choice(cands)
+    v = rng.choice(PIP[n][0])
+    ctx.sw.append({"_key": ("pypi", norm(n)), "type": "library", "name": n, "version": v, "bom-ref": f"pypi-{norm(n)}",
+                   "purl": f"pkg:pypi/{n.lower()}@{v}", "licenses": lic_obj(rng, PIP[n][3])})
+    ctx.add_truth("C01", f"pypi:{norm(n)}")
+    return True
+
+
+def bump(v):
+    parts = v.split(".")
+    try:
+        parts[-1] = str(int(parts[-1]) + 1)
+    except ValueError:
+        parts.append("1")
+    return ".".join(parts)
+
+
+def f_C02(ctx):
+    rng = ctx.rng
+    if ctx.variant == "test" and ctx.style == "vendor" and rng.random() < 0.5:   # binary-string mismatch -> REVIEW
+        g = next(x for x in ctx.generic if x["mode"] == "strings" and x["name"] == "busybox")
+        c = ctx.sw_comp("generic", "busybox")
+        c["version"] = "1.31.0"; c["purl"] = "pkg:generic/busybox@1.31.0"
+        ctx.add_truth("C02", "generic:busybox", "REVIEW")
+        return True
+    if ctx.variant == "test" and ctx.deb and rng.random() < 0.5:
+        n = rng.choice([x for x in ctx.deb if x not in ("openssl",) and ("deb", x) not in ctx.used])
+        ctx.used.add(("deb", n))
+        c = ctx.sw_comp("deb", norm(n))
+        c["version"] = "9.9.9"; c["purl"] = f"pkg:deb/debian/{n}@9.9.9?arch=amd64"
+        ctx.add_truth("C02", f"deb:{norm(n)}")
+        return True
+    fp = free_pip(ctx)
+    if not fp:
+        return False
+    n = rng.choice(fp); ctx.used.add(("pip", n))
+    c = ctx.sw_comp("pypi", norm(n))
+    nv = bump(c["version"]) if ctx.variant == "dev" else "0." + c["version"]
+    c["version"] = nv; c["purl"] = f"pkg:pypi/{n.lower()}@{nv}"
+    ctx.add_truth("C02", f"pypi:{norm(n)}")
+    return True
+
+
+def f_C03(ctx):
+    rng = ctx.rng
+    if rng.random() < 0.4 and free_models(ctx):
+        m = free_models(ctx)[0]; ctx.used.add(m["path"])
+        ctx.aibom.remove(ctx.model_comp(m["path"]))
+        ctx.add_truth("C03", m["path"])
+        return True
+    fp = free_pip(ctx)
+    if not fp:
+        return False
+    n = rng.choice(fp); ctx.used.add(("pip", n))
+    ctx.sw.remove(ctx.sw_comp("pypi", norm(n)))
+    ctx.add_truth("C03", f"pypi:{norm(n)}")
+    return True
+
+
+def f_C04(ctx):
+    rng = ctx.rng
+    if ctx.deb and rng.random() < 0.5:
+        cands = [n for n in ctx.deb if DEB[n][1] and n != "openssl" and ("deb", n) not in ctx.used]
+        if cands:
+            n = rng.choice(cands); ctx.used.add(("deb", n))
+            v = rng.choice(DEB[n][1])
+            full = deb_full(rng, n, v)
+            rewrite_dpkg(ctx, n, full)
+            c = ctx.sw_comp("deb", norm(n)); c["version"] = full; c["purl"] = f"pkg:deb/debian/{n}@{full}?arch=amd64"
+            ctx.add_truth("C04", f"deb:{norm(n)}")
+            return True
+    fp = free_pip(ctx)
+    if not fp:
+        return False
+    n = rng.choice(fp); ctx.used.add(("pip", n))
+    v = rng.choice(PIP[n][1])
+    rewrite_dist_version(ctx, n, v)
+    c = ctx.sw_comp("pypi", norm(n)); c["version"] = v; c["purl"] = f"pkg:pypi/{n.lower()}@{v}"
+    ctx.add_truth("C04", f"pypi:{norm(n)}")
+    return True
+
+
+def f_C05(ctx):
+    rng = ctx.rng
+    if "tls" in ctx.used:
+        return False
+    if rng.random() < 0.2:   # CBOM itself lists a deprecated hash
+        n = rng.choice(["SHA-1", "MD5"] if ctx.variant == "dev" else ["3DES", "RC4"])
+        ctx.used.add("cbom-alg")
+        ctx.cbom.append({"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
+                         "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "hash" if n in ("SHA-1", "MD5") else "block-cipher"}}})
+        ctx.add_truth("C05", f"cbom:{n}")
+        return True
+    if ctx.variant == "dev":
+        opts = [("tls_min_version", "1.0"), ("ciphers", ctx.cfg["ciphers"] + ":RC4-SHA"), ("integrity_hash", "md5")]
+    else:
+        opts = [("ssl_protocols", "TLSv1 TLSv1.1 TLSv1.2"), ("cipher_mode", "ECB"), ("ciphers", "DES-CBC3-SHA:AES128-SHA"),
+                ("integrity_hash", "sha1"), ("dh_params", "DH-512")]
+    k, v = rng.choice(opts)
+    ctx.used.add("tls")
+    ctx.cfg[k] = v
+    write_cfg(ctx)
+    if k == "tls_min_version":
+        rebuild_cbom(ctx, proto_version=v)
+    if k == "dh_params":
+        ctx.add_truth("C06", f"etc/app/tls.conf:{k}")     # weak DH group: NOT covered by the rules, expected miss
+    else:
+        ctx.add_truth("C05", f"etc/app/tls.conf:{k}")
+    return True
+
+
+def replace_leaf(ctx, kind):
+    k = keys()
+    nb = datetime(2025, 6, 1, tzinfo=UTC)
+    if kind == "rsa1024":
+        key = k["rsa1024"][0]; cert = make_cert("device-01", "UniBOM Bench CA", key.public_key(), k["ca"], nb, datetime(2028, 6, 1, tzinfo=UTC), False)
+        bits = 1024
+    elif kind == "expired":
+        key = k["ec"][0]; cert = make_cert("device-01", "UniBOM Bench CA", key.public_key(), k["ca"], datetime(2024, 6, 1, tzinfo=UTC), datetime(2026, 6, 1, tzinfo=UTC), False)
+        bits = 256
+    elif kind == "selfsigned":
+        key = k["ec"][1]; cert = make_cert("device-01", "device-01", key.public_key(), key, nb, datetime(2028, 6, 1, tzinfo=UTC), False)
+        bits = 256
+    (ctx.root / "etc/ssl/device.pem").write_bytes(pem(cert))
+    ctx.leaf_bits = bits
+    rebuild_cbom(ctx, key_bits=bits)
+
+
+def f_C06(ctx):
+    if "cert" in ctx.used:
+        return False
+    ctx.used.add("cert")
+    replace_leaf(ctx, "rsa1024")
+    ctx.add_truth("C06", "etc/ssl/device.pem")
+    return True
+
+
+def f_C07(ctx):
+    if "cert" in ctx.used:
+        return False
+    ctx.used.add("cert")
+    replace_leaf(ctx, ctx.rng.choice(["expired", "selfsigned"]))
+    ctx.add_truth("C07", "etc/ssl/device.pem")
+    return True
+
+
+def f_C08(ctx):
+    m = free_models(ctx)
+    if not m:
+        return False
+    m = ctx.rng.choice(m); ctx.used.add(m["path"])
+    c = ctx.model_comp(m["path"])
+    field = ctx.rng.choice(["licenses", "hashes", "version", "externalReferences"] + (["format"] if ctx.variant == "test" else []))
+    if field == "format":
+        c["properties"] = [p for p in c["properties"] if p["name"] != "unibom:format"]
+    elif field == "version":
+        c["version"] = ""
+    else:
+        c.pop(field, None)
+    ctx.add_truth("C08", m["path"])
+    return True
+
+
+def f_C09(ctx):
+    rng = ctx.rng
+    ms = free_models(ctx)
+    if not ms:
+        return False
+    m = rng.choice(ms); ctx.used.add(m["path"])
+    c = ctx.model_comp(m["path"])
+    mode = rng.choice(["incompatible", "cross", "orphan"] if ctx.variant == "dev" else ["cross", "orphan", "incompatible"])
+    if mode == "cross":
+        alts = [r for r in FORMAT_RUNTIME[m["fmt"]] if r != m["rt"] and r not in ctx.pip]
+        if alts:
+            set_prop(c, "unibom:runtime", alts[0]); ctx.add_truth("C09", m["path"]); return True
+        mode = "incompatible"
+    if mode == "incompatible":
+        wrong = {"gguf": "onnxruntime", "safetensors": "llama-cpp-python", "onnx": "torch", "pickle": "onnxruntime"}[m["fmt"]]
+        set_prop(c, "unibom:runtime", wrong); ctx.add_truth("C09", m["path"]); return True
+    # orphan: remove the runtime package from device and SBOM; every model using it is affected
+    rt = m["rt"]
+    users = [x for x in ctx.models if x["rt"] == rt]
+    if any(x["path"] in ctx.used and x is not m for x in users) or any(
+            m2 for m2 in ctx.models if m2["fmt"] == m["fmt"] and m2["rt"] != rt and False):
+        set_prop(c, "unibom:runtime", {"gguf": "onnxruntime"}.get(m["fmt"], "tensorflow")); ctx.add_truth("C09", m["path"]); return True
+    old = ctx.pip.pop(rt)
+    shutil.rmtree(ctx.root / f"usr/lib/python3/dist-packages/{norm(rt).replace('-', '_')}-{old['version']}.dist-info")
+    ctx.sw.remove(ctx.sw_comp("pypi", norm(rt)))
+    for x in users:
+        ctx.used.add(x["path"])
+        ctx.add_truth("C09", x["path"])
+    return True
+
+
+def f_C10(ctx):
+    ms = free_models(ctx)
+    if not ms:
+        return False
+    rng = ctx.rng
+    m = rng.choice(ms); ctx.used.add(m["path"])
+    c = ctx.model_comp(m["path"])
+    modes = ["digest", "format"] + (["arch"] if m["fmt"] == "gguf" else [])
+    mode = rng.choice(modes)
+    if mode == "digest":
+        h = c["hashes"][0]["content"]
+        c["hashes"][0]["content"] = ("0" if h[0] != "0" else "1") + h[1:]
+    elif mode == "format":
+        set_prop(c, "unibom:format", {"gguf": "safetensors"}.get(m["fmt"], "gguf"))
+    else:
+        set_prop(c, "unibom:architecture", "mamba")
+    ctx.add_truth("C10", m["path"])
+    return True
+
+
+def f_C11(ctx):
+    ms = free_models(ctx)
+    if not ms:
+        return False
+    m = ctx.rng.choice(ms); ctx.used.add(m["path"])
+    old = ctx.root / m["path"]
+    new = old.with_suffix(".enc")
+    new.write_bytes(bytes(ctx.rng.getrandbits(8) for _ in range(2048)))
+    old.unlink()
+    c = ctx.model_comp(m["path"])
+    set_prop(c, "unibom:file", str(new.relative_to(ctx.root)))
+    ctx.add_truth("C11", str(new.relative_to(ctx.root)), "UNVERIFIABLE")
+    return True
+
+
+def f_C12(ctx):
+    rng = ctx.rng
+    ms = [m for m in free_models(ctx) if m["fmt"] != "pickle"]
+    if rng.random() < 0.5 and ms:
+        m = rng.choice(ms); ctx.used.add(m["path"])
+        c = ctx.model_comp(m["path"])
+        cur = c["licenses"][0]["license"].get("id")
+        c["licenses"] = [{"license": {"id": "CC-BY-4.0" if cur != "CC-BY-4.0" else "MIT"}}]
+        ctx.add_truth("C12", m["path"])
+        return True
+    fp = free_pip(ctx)
+    if not fp:
+        return False
+    n = rng.choice(fp); ctx.used.add(("pip", n))
+    c = ctx.sw_comp("pypi", norm(n))
+    c["licenses"] = [{"license": {"id": "GPL-3.0-only"}}]
+    ctx.add_truth("C12", f"pypi:{norm(n)}")
+    return True
+
+
+def f_C13(ctx):
+    ms = [m for m in free_models(ctx)]
+    if not ms:
+        return False
+    m = ctx.rng.choice(ms); ctx.used.add(m["path"])
+    # turn this model into a malicious pickle with consistent BOM claims (so only C13 fires)
+    old = ctx.root / m["path"]
+    new = old.with_suffix(".pt")
+    old.unlink()
+    new.write_bytes(pickle.dumps({"weights": [1.0, 2.0], "hook": Evil()}))
+    c = ctx.model_comp(m["path"])
+    set_prop(c, "unibom:file", str(new.relative_to(ctx.root)))
+    set_prop(c, "unibom:format", "pickle")
+    set_prop(c, "unibom:runtime", "torch")
+    set_prop(c, "unibom:size", str(new.stat().st_size))
+    c["hashes"] = [{"alg": "SHA-256", "content": sha256_file(new)}]
+    c.pop("licenses", None); c["licenses"] = [{"license": {"id": "MIT"}}]
+    if "torch" not in ctx.pip:
+        ctx.pip["torch"] = {"version": "2.4.1", "license": "BSD-3-Clause"}
+        d = ctx.root / "usr/lib/python3/dist-packages/torch-2.4.1.dist-info"; d.mkdir(parents=True, exist_ok=True)
+        (d / "METADATA").write_text("Metadata-Version: 2.1\nName: torch\nVersion: 2.4.1\nLicense-Expression: BSD-3-Clause\n")
+        ctx.sw.append({"_key": ("pypi", "torch"), "type": "library", "name": "torch", "version": "2.4.1", "bom-ref": "pypi-torch",
+                       "purl": "pkg:pypi/torch@2.4.1", "licenses": [{"license": {"id": "BSD-3-Clause"}}]})
+    ctx.add_truth("C13", str(new.relative_to(ctx.root)))
+    return True
+
+
+def f_C14(ctx):
+    rng = ctx.rng
+    mode = rng.choice(["undeclared", "claim", "proto", "cross"] if ctx.variant == "dev" else ["claim", "cross", "undeclared", "proto"])
+    if mode == "undeclared" and "cert" not in ctx.used:
+        ctx.used.add("cert"); rebuild_cbom(ctx, drop_cert=True)
+        ctx.add_truth("C14", "undeclared-cert:etc/ssl/device.pem"); return True
+    if mode == "claim" and "cert" not in ctx.used:
+        ctx.used.add("cert"); rebuild_cbom(ctx, key_bits=3072 if ctx.leaf_bits != 3072 else 4096)
+        ctx.add_truth("C14", "cert-claim:etc/ssl/device.pem"); return True
+    if mode == "proto" and "tls" not in ctx.used:
+        ctx.used.add("tls"); rebuild_cbom(ctx, proto_version="1.3")
+        ctx.add_truth("C14", "protocol:tls"); return True
+    if mode == "cross" and "tls" not in ctx.used:
+        ctx.used.add("tls")
+        ctx.cfg["tls_min_version"] = "1.3"; write_cfg(ctx); rebuild_cbom(ctx, proto_version="1.3")
+        if ctx.deb:
+            full = "1.0.2u-1+deb9u3"
+            rewrite_dpkg(ctx, "openssl", full)
+            c = ctx.sw_comp("deb", "openssl"); c["version"] = full; c["purl"] = f"pkg:deb/debian/openssl@{full}?arch=amd64"
+            ctx.add_truth("C04", "deb:openssl")      # a genuinely vulnerable OpenSSL as well
+        else:
+            g = next(x for x in ctx.generic if x["name"] == "openssl")
+            g["version"] = "1.0.2u"
+            p = ctx.root / g["path"]; b = p.read_bytes()
+            import re as _re
+            p.write_bytes(_re.sub(rb"OpenSSL \d+\.\d+\.\d+[a-z]?", b"OpenSSL 1.0.2u", b))
+            c = ctx.sw_comp("generic", "openssl"); c["version"] = "1.0.2u"; c["purl"] = "pkg:generic/openssl@1.0.2u"
+        ctx.add_truth("C14", "cross:tls-openssl"); return True
+    return False
+
+
+FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 15)}
+
+
+def write_boms(ctx: Ctx, bundle: Path, rng):
+    def wrap(components, name):
+        clean = [{k: v for k, v in c.items() if not k.startswith("_")} for c in components]
+        return {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+                "serialNumber": f"urn:uuid:{uuid.UUID(int=rng.getrandbits(128), version=4)}",
+                "metadata": {"timestamp": "2026-12-01T00:00:00Z", "component": {"type": "device", "name": name}},
+                "components": clean}
+    (bundle / "bom").mkdir(parents=True, exist_ok=True)
+    dev = f"edge-device-{bundle.name}"
+    (bundle / "bom/sbom.cdx.json").write_text(json.dumps(wrap(ctx.sw, dev), indent=1))
+    (bundle / "bom/cbom.cdx.json").write_text(json.dumps(wrap(ctx.cbom, dev), indent=1))
+    (bundle / "bom/aibom.cdx.json").write_text(json.dumps(wrap(ctx.aibom, dev), indent=1))
+
+
+def make_bundle(out: Path, seed: int, variant: str, force_faults=None) -> dict:
+    rng = random.Random(seed)
+    bundle = out / f"{variant}-{seed:04d}"
+    if bundle.exists():
+        shutil.rmtree(bundle)
+    ctx = Ctx(rng, bundle / "rootfs", variant)
+    build_clean(ctx)
+    materialize(ctx)
+    build_declared(ctx)
+    classes = force_faults
+    if classes is None:
+        n = rng.choices([0, 1, 2, 3], weights=[2, 4, 3, 1])[0]
+        classes = rng.sample(sorted(FAULTS), n)
+    applied = []
+    for c in classes:
+        if FAULTS[c](ctx):
+            applied.append(c)
+    write_boms(ctx, bundle, rng)
+    (bundle / "truth.json").write_text(json.dumps({"style": ctx.style, "faults": applied, "truth": ctx.truth}, indent=1))
+    return {"bundle": str(bundle), "faults": applied}
+
+
+def write_advisories(path: Path):
+    adv = []
+    for n, (_, vuln, fixed) in DEB.items():
+        if vuln:
+            adv.append({"id": f"SYN-DEB-{norm(n)}", "ecosystem": "deb", "name": n, "introduced": "0", "fixed": fixed})
+    for n, (_, vuln, fixed, _) in PIP.items():
+        adv.append({"id": f"SYN-PYPI-{norm(n)}", "ecosystem": "pypi", "name": n, "introduced": "0", "fixed": fixed})
+    path.write_text(json.dumps(adv, indent=1))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="bench/data")
+    ap.add_argument("--dev", type=int, default=60)
+    ap.add_argument("--test", type=int, default=60)
+    a = ap.parse_args()
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    write_advisories(Path("bench/advisories.json"))
+    for i in range(a.dev):
+        make_bundle(out, i, "dev")
+    for i in range(a.test):
+        make_bundle(out, 1000 + i, "test")
+
+
+if __name__ == "__main__":
+    main()
