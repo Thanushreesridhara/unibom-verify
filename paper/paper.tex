@@ -141,7 +141,7 @@ synthetic; advisory identifiers start with \texttt{SYN-}.
 
 
 \textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth.
-We report micro precision, recall and F1, status accuracy, false-negative rate (FNR), false-positive rate over (bundle, class) pairs (FPR), and wall-clock time per bundle; per-class numbers
+We report micro precision, recall and F1 (precision and recall with 95\% Wilson intervals), recall on the classes a baseline can emit, status accuracy, false-positive rate over (bundle, class) pairs (FPR), and wall-clock time per bundle; per-class numbers
 are in \texttt{results/}.
 
 \textbf{Baselines.} B0 CycloneDX schema validation (structure only); B1 Syft~v1.57.2 on the rootfs diffed

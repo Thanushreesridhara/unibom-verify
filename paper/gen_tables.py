@@ -10,16 +10,25 @@ b1, b1r, b2, b3, b4, b5, b0 = (L(t) for t in ("b1_normalized", "b1_raw", "b2", "
 f = lambda x: "--" if x is None else f"{x:.3f}"
 ms = lambda r: f"{r['runtime_s']['median'] * 1000:.0f}"
 
-# Table: overall
+# Table: overall (95% Wilson intervals for precision, recall and comparable-class recall)
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from stats import wilson
+from comparable_classes import comparable_counts
+def ci(k, n):
+    if n == 0:
+        return "--"
+    lo, hi = wilson(k, n)
+    return f"{k / n:.2f} [{lo:.2f}, {hi:.2f}]"
 rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-BOM rules", nc),
         ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
         ("B2 Grype (real CVE data)", b2), ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
-T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. FNR: misses over ground truth. FPR: share of (bundle, class) pairs with no ground truth that received a finding. Status accuracy is in the text. Median ms: wall-clock per bundle.}\\label{tab:overall}",
-     "\\small\\resizebox{\\columnwidth}{!}{\\begin{tabular}{@{}lrrrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & FNR & FPR & ms\\\\\\midrule"]
+T = ["\\begin{table*}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding. Status accuracy is in the text. Median ms: wall-clock per bundle.}\\label{tab:overall}",
+     "\\small\\begin{tabular}{@{}lrrrccrrr@{}}\\toprule", "Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & ms\\\\\\midrule"]
 for n, r in rows:
-    m = r["micro"]
-    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {f(m['precision'])} & {f(m['recall'])} & {f(m['f1'])} & {f(r['fnr'])} & {f(r['fpr_bundle_class'])} & {ms(r)}\\\\")
-T += ["\\bottomrule\\end{tabular}}\\end{table}", ""]
+    m = r["micro"]; cc = comparable_counts(r)
+    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {ci(m['tp'], m['tp'] + m['fp'])} & {ci(m['tp'], m['tp'] + m['fn'])} & {ci(cc['tp'], cc['n'])} & {f(r['fpr_bundle_class'])} & {ms(r)}\\\\")
+T += ["\\bottomrule\\end{tabular}\\end{table*}", ""]
 
 # Table: per class
 cls = sorted(u["per_class"])
