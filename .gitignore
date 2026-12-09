@@ -12,6 +12,7 @@ paper/*.bbl
 paper/*.blg
 paper/*.pdf
 !paper/fig_recall_test.pdf
+!paper/fig_v1_v2.pdf
 bench/data_v2
 
 # local-only
