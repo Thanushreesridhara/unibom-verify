@@ -14,7 +14,7 @@ ms = lambda r: f"{r['runtime_s']['median'] * 1000:.0f}"
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from stats import wilson
-from comparable_classes import comparable_counts
+from comparable_classes import comparable_counts, COMPARABLE
 def ci(k, n):
     if n == 0:
         return "--"
@@ -23,14 +23,18 @@ def ci(k, n):
 rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-BOM rules", nc),
         ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
         ("B2 Grype (real CVE data)", b2), ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
-T = ["\\begin{table*}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding. Status accuracy is in the text. Median ms: wall-clock per bundle.}\\label{tab:overall}",
-     "\\small\\begin{tabular}{@{}lrrrccrrr@{}}\\toprule", "Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & ms\\\\\\midrule"]
+T = ["\\begin{table*}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding; FP/bundle: false positives per bundle. FPR is not comparable across tools with different class scopes. Status accuracy is in the text. Median ms: wall-clock per bundle. $^\\dagger$Grype uses a real CVE database and reports @@G@@ matches, which are not comparable with the synthetic \\texttt{SYN-} advisories, so its counts are not shown.}\\label{tab:overall}".replace("@@G@@", str(b2["micro"]["fp"])),
+     "\\small\\begin{tabular}{@{}lrrrccrrrr@{}}\\toprule", "Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & FP/bundle & ms\\\\\\midrule"]
 for n, r in rows:
     m = r["micro"]; cc = comparable_counts(r)
-    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {ci(m['tp'], m['tp'] + m['fp'])} & {ci(m['tp'], m['tp'] + m['fn'])} & {ci(cc['tp'], cc['n'])} & {f(r['fpr_bundle_class'])} & {ms(r)}\\\\")
+    if r is b2:
+        T.append(f"{n}$^\\dagger$ & -- & -- & -- & -- & -- & -- & -- & -- & {ms(r)}\\\\")
+        continue
+    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {ci(m['tp'], m['tp'] + m['fp'])} & {ci(m['tp'], m['tp'] + m['fn'])} & {ci(cc['tp'], cc['n'])} & {f(r['fpr_bundle_class'])} & {m['fp'] / r['n_bundles']:.2f} & {ms(r)}\\\\")
 T += ["\\bottomrule\\end{tabular}\\end{table*}", ""]
 
-# Table: per class
+# Table: per class (appendix)
+Toverall = T; T = []
 cls = sorted(u["per_class"])
 T += ["\\begin{table}[t]\\caption{Per-class results on the test split (synthetic). n: ground-truth findings. UniBOM columns: TP/FP/FN. Union: TP of B5. -- : no baseline can emit the class.}\\label{tab:perclass}",
       "\\small\\begin{tabular}{@{}lrcr@{}}\\toprule", "Class & n & UniBOM TP/FP/FN & B5 TP\\\\\\midrule"]
@@ -58,7 +62,8 @@ for name, cs in MAP:
 ic = u["informational_c15"]
 T.append(f"Post-quantum migration planning, informational & C15 & {ic['tp']+ic['fn']} & {ic['tp']}/{ic['fp']}\\\\")
 T += ["\\bottomrule\\end{tabularx}\\end{table}", ""]
-(Path(__file__).parent / "tables.tex").write_text("\n".join(Tmain))
+(Path(__file__).parent / "tables.tex").write_text("\n".join(Toverall))
+(Path(__file__).parent / "tables_perclass.tex").write_text("\n".join(Tmain))
 (Path(__file__).parent / "tables_map.tex").write_text("\n".join(T))
 
 px = json.load(open(RR / "v2" / "pqc_exposure.json"))
@@ -97,7 +102,8 @@ rng = lambda xs, nd=2: (f"{min(xs):.{nd}f}" if f"{min(xs):.{nd}f}" == f"{max(xs)
 owc = [100 * v["CONFIRMED"] / sum(v.values()) for k, v in cv.items() if k.startswith("openwrt")]
 owu = [100 * v.get("UNVERIFIABLE", 0) / sum(v.values()) for k, v in cv.items() if k.startswith("openwrt")]
 cbN = sum(u["per_class"][c]["tp"] + u["per_class"][c]["fn"] for c in ("C09", "C14", "C18"))
-N2 = {"cmpN": cu["n"], "cmpU": cu["tp"], "cmpUlo": Ulo, "cmpUhi": Uhi, "cmpB": cb["tp"], "cmpBlo": Blo, "cmpBhi": Bhi,
+cmpSet = ", ".join(f"{c}~{u['per_class'][c]['tp'] + u['per_class'][c]['fn']}" for c in COMPARABLE)
+N2 = {"cmpSet": cmpSet, "cfourN": u["per_class"]["C04"]["tp"] + u["per_class"]["C04"]["fn"], "cmpN": cu["n"], "cmpU": cu["tp"], "cmpUlo": Ulo, "cmpUhi": Uhi, "cmpB": cb["tp"], "cmpBlo": Blo, "cmpBhi": Bhi,
       "cmpBone": comparable_counts(b1)["tp"],
       "bCtwoN": b1c("C02")["tp"] + b1c("C02")["fn"], "bCtwoTP": b1c("C02")["tp"], "bCtwoGen": generic_fn,
       "bConeN": b1c("C01")["tp"] + b1c("C01")["fn"], "bConeTP": b1c("C01")["tp"],
@@ -109,6 +115,8 @@ N2 = {"cmpN": cu["n"], "cmpU": cu["tp"], "cmpUlo": Ulo, "cmpUhi": Uhi, "cmpB": c
       "rvM": rng([v["verify_peak_rss_mib"] for v in list(ow) + [ps]], 0), "rsT": rng([v["syft_s_median"] for v in list(ow) + [ps]], 1),
       "rsM": rng([v["syft_peak_rss_mib"] for v in list(ow) + [ps]], 0), "ruT": rng([v["unpack_s_median"] for v in ow]),
       "cvOwC": rng(owc, 1), "cvOwU": rng(owu, 1), "cvPsC": f"{100 * cv['python-3.12-slim']['CONFIRMED'] / sum(cv['python-3.12-slim'].values()):.1f}"}
+th = json.load(open(R / "cbomkit_theia.json"))
+N2.update({"theTP": th["tp"], "theN": th["tp"] + th["fn"], "theFP": th["fp"], "theFPb": th["without_selfsigned_rule"]["fp"], "theTPb": th["without_selfsigned_rule"]["tp"]})
 N.update(N2)
 (Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))
 print(N)

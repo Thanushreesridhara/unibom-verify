@@ -1,36 +1,14 @@
-\begin{table*}[t]\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding. Status accuracy is in the text. Median ms: wall-clock per bundle.}\label{tab:overall}
-\small\begin{tabular}{@{}lrrrccrrr@{}}\toprule
-Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & ms\\\midrule
-UniBOM-Verify & 94 & 0 & 0 & 1.00 [0.96, 1.00] & 1.00 [0.96, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 7\\
-\ \ no normalisation & 93 & 684 & 1 & 0.12 [0.10, 0.14] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.190 & 6\\
-\ \ no cross-BOM rules & 93 & 0 & 1 & 1.00 [0.96, 1.00] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 7\\
-B0 schema validator & 0 & 0 & 94 & -- & 0.00 [0.00, 0.04] & 0.00 [0.00, 0.07] & 0.000 & 5\\
-B1 Syft+diff (normalised) & 6 & 0 & 88 & 1.00 [0.61, 1.00] & 0.06 [0.03, 0.13] & 0.12 [0.06, 0.23] & 0.000 & 1093\\
-B1 Syft+diff (raw) & 6 & 231 & 88 & 0.03 [0.01, 0.05] & 0.06 [0.03, 0.13] & 0.12 [0.06, 0.23] & 0.117 & 1110\\
-B2 Grype (real CVE data) & 3 & 259 & 91 & 0.01 [0.00, 0.03] & 0.03 [0.01, 0.09] & 0.00 [0.00, 0.07] & 0.059 & 2562\\
-B3 picklescan & 8 & 0 & 86 & 1.00 [0.68, 1.00] & 0.09 [0.04, 0.16] & 0.16 [0.08, 0.28] & 0.000 & 1\\
-B4 crypto stand-in & 13 & 0 & 81 & 1.00 [0.77, 1.00] & 0.14 [0.08, 0.22] & 0.25 [0.16, 0.39] & 0.000 & 1\\
-B5 union (B1+B3+B4) & 27 & 0 & 67 & 1.00 [0.88, 1.00] & 0.29 [0.21, 0.39] & 0.53 [0.40, 0.66] & 0.000 & 1121\\
+\begin{table*}[t]\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding; FP/bundle: false positives per bundle. FPR is not comparable across tools with different class scopes. Status accuracy is in the text. Median ms: wall-clock per bundle. $^\dagger$Grype uses a real CVE database and reports 259 matches, which are not comparable with the synthetic \texttt{SYN-} advisories, so its counts are not shown.}\label{tab:overall}
+\small\begin{tabular}{@{}lrrrccrrrr@{}}\toprule
+Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & FP/bundle & ms\\\midrule
+UniBOM-Verify & 94 & 0 & 0 & 1.00 [0.96, 1.00] & 1.00 [0.96, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 0.00 & 7\\
+\ \ no normalisation & 93 & 684 & 1 & 0.12 [0.10, 0.14] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.190 & 11.40 & 6\\
+\ \ no cross-BOM rules & 93 & 0 & 1 & 1.00 [0.96, 1.00] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 0.00 & 7\\
+B0 schema validator & 0 & 0 & 94 & -- & 0.00 [0.00, 0.04] & 0.00 [0.00, 0.07] & 0.000 & 0.00 & 5\\
+B1 Syft+diff (normalised) & 6 & 0 & 88 & 1.00 [0.61, 1.00] & 0.06 [0.03, 0.13] & 0.12 [0.06, 0.23] & 0.000 & 0.00 & 1093\\
+B1 Syft+diff (raw) & 6 & 231 & 88 & 0.03 [0.01, 0.05] & 0.06 [0.03, 0.13] & 0.12 [0.06, 0.23] & 0.117 & 3.85 & 1110\\
+B2 Grype (real CVE data)$^\dagger$ & -- & -- & -- & -- & -- & -- & -- & -- & 2562\\
+B3 picklescan & 8 & 0 & 86 & 1.00 [0.68, 1.00] & 0.09 [0.04, 0.16] & 0.16 [0.08, 0.28] & 0.000 & 0.00 & 1\\
+B4 crypto stand-in & 13 & 0 & 81 & 1.00 [0.77, 1.00] & 0.14 [0.08, 0.22] & 0.25 [0.16, 0.39] & 0.000 & 0.00 & 1\\
+B5 union (B1+B3+B4) & 27 & 0 & 67 & 1.00 [0.88, 1.00] & 0.29 [0.21, 0.39] & 0.53 [0.40, 0.66] & 0.000 & 0.00 & 1121\\
 \bottomrule\end{tabular}\end{table*}
-
-\begin{table}[t]\caption{Per-class results on the test split (synthetic). n: ground-truth findings. UniBOM columns: TP/FP/FN. Union: TP of B5. -- : no baseline can emit the class.}\label{tab:perclass}
-\small\begin{tabular}{@{}lrcr@{}}\toprule
-Class & n & UniBOM TP/FP/FN & B5 TP\\\midrule
-C01 & 4 & 4/0/0 & 1\\
-C02 & 21 & 21/0/0 & 1\\
-C03 & 5 & 5/0/0 & 4\\
-C04 & 5 & 5/0/0 & --\\
-C05 & 5 & 5/0/0 & 5\\
-C06 & 1 & 1/0/0 & 1\\
-C07 & 7 & 7/0/0 & 7\\
-C08 & 5 & 5/0/0 & --\\
-C09 & 4 & 4/0/0 & --\\
-C10 & 4 & 4/0/0 & --\\
-C11 & 4 & 4/0/0 & --\\
-C12 & 3 & 3/0/0 & --\\
-C13 & 8 & 8/0/0 & 8\\
-C14 & 5 & 5/0/0 & --\\
-C16 & 8 & 8/0/0 & --\\
-C17 & 2 & 2/0/0 & --\\
-C18 & 3 & 3/0/0 & --\\
-\bottomrule\end{tabular}\end{table}

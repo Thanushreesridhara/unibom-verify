@@ -5,7 +5,7 @@
 \input{numbers.tex}
 
 \begin{document}
-\title{UniBOM-Verify: Checking SBOM, CBOM and AI-BOM Claims Against the Device, and Against Each Other}
+\title{UniBOM-Verify: Checking SBOM, CBOM and AI-BOM Claims Against Device Evidence}
 
 \author{Thanushree Sridhara}
 \affiliation{\institution{Technische Universit\"at Ilmenau}\country{}}
@@ -13,12 +13,12 @@
 
 \begin{abstract}
 A bill of materials is a claim, and an SBOM, a CBOM and an AI-BOM can each look valid yet contradict one another or the device:
-a CBOM that claims TLS~1.3 next to an SBOM that lists OpenSSL~1.0.2. To our knowledge, no existing tool checks all three BOMs against device evidence and against each other.
+a CBOM that claims TLS~1.3 next to an SBOM that lists OpenSSL~1.0.2. To our knowledge, no existing tool checks all three BOMs against device evidence.
 We present UniBOM-Verify, an open-source verifier for CycloneDX~1.6 that extracts static evidence from an unpacked IoT filesystem, checks each BOM against it,
-and checks the BOMs against one another; every finding is labelled \textsc{confirmed}, \textsc{review} or \textsc{unverifiable}. Real firmware taught the main lesson:
+and adds one check that reads two BOMs; every finding is labelled \textsc{confirmed}, \textsc{review} or \textsc{unverifiable}. Real firmware taught the main lesson:
 our initial rules scored \nvTP{} of \nvGT{} on a synthetic split but found none of the injected faults on OpenWrt images, because they could not read its package database.
 The revised rules, frozen before a fresh synthetic split, find \nrwThree{} of \nrwThreeN{} injected faults and \nrwTwo{} of \nrwTwoN{} version differences on OpenWrt
-(tuned after the failures) and \nhoTP{} of \nhoN{} injected faults on one image from a different family, held out and run once. On the fresh synthetic split, run once,
+(tuned after the failures) and raised \nhoAlarm{} false alarms on the \nhoPk{} packages of one held-out Ubuntu Base image (Debian family), run once. On the fresh synthetic split, run once,
 they find all \ncmpU{} findings (recall 95\% Wilson interval [\ncmpUlo, \ncmpUhi]) in the classes where a baseline can emit findings, against \ncmpB{} of \ncmpN{} ([\ncmpBlo, \ncmpBhi]) for the union of Syft, picklescan and a crypto stand-in.
 The synthetic benchmark was written by the rules' author, so these results show agreement with it, not detection rates on real devices; the real-firmware samples are small.
 \end{abstract}
@@ -35,10 +35,9 @@ one by one. A CBOM that claims TLS~1.3 next to an SBOM that lists OpenSSL~1.0.2,
 from the SBOM, is invisible to a tool that reads one BOM at a time.
 
 We contribute (i) UniBOM-Verify, a verifier with an 18-class taxonomy (17 fault classes and one informational class) that separates what is verified automatically,
-what needs review and what stays unverifiable, including cross-BOM consistency rules; (ii) an open, seeded synthetic
+what needs review and what stays unverifiable, with BOM-versus-device-evidence checks and one cross-BOM check; (ii) an open, seeded synthetic
 benchmark with ground truth and a frozen-rules protocol; (iii) an evaluation against existing tools and ablations, with a
-full error analysis; and (iv) an account of how real firmware and evasion tests exposed weaknesses that a synthetic split had hidden. We do not claim novelty for individual checks such as digest or expiry; the claim is the unified
-verification and the benchmark.
+full error analysis; and (iv) an account of how real firmware and evasion tests exposed weaknesses that a synthetic split had hidden. We do not claim novelty for individual checks such as digest or expiry; the claim is verifying all three BOM types against device evidence in one tool, and the benchmark.
 
 \section{Background and Related Work}
 CycloneDX~1.6, standardised as ECMA-424~\cite{ecma424}, represents software, cryptographic assets
@@ -46,15 +45,16 @@ CycloneDX~1.6, standardised as ECMA-424~\cite{ecma424}, represents software, cry
 elements~\cite{ntia2021minimum} define what an SBOM must contain, not whether the content is correct. Empirical work on
 SBOMs~\cite{xia2023sbom,zahan2023sbom} and on AI-BOM completeness~\cite{erfan2026aibom} studies BOM content and generation, not
 verification against device evidence. Malicious code in pre-trained model hubs~\cite{zhao2024modelsarecodes} motivates our unsafe-pickle check.
-Post-quantum migration is a further reason to inventory cryptographic assets: NIST has standardised ML-KEM, ML-DSA and SLH-DSA~\cite{nistfips203,nistfips204,nistfips205} and its final transition report (October 2026, replacing the 2024 draft) identifies RSA, elliptic-curve and finite-field Diffie--Hellman schemes as quantum-vulnerable~\cite{nistir8547}. Planning that migration needs to know where such algorithms are used, which is what a verified CBOM should say. Syft and Grype~\cite{anchoresyft,anchoregrype} generate SBOMs from a filesystem and match them to vulnerabilities; we use them as baselines. Table~\ref{tab:tools} places the tools we ran, and cdxgen~\cite{cdxgen}, by capability as stated in their documentation; to our knowledge none of them checks BOM claims against device evidence or across BOMs.
+Post-quantum migration is a further reason to inventory cryptographic assets: NIST has standardised ML-KEM, ML-DSA and SLH-DSA~\cite{nistfips203,nistfips204,nistfips205} and its final transition report (October 2026, replacing the 2024 draft) identifies RSA, elliptic-curve and finite-field Diffie--Hellman schemes as quantum-vulnerable~\cite{nistir8547}. Planning that migration needs to know where such algorithms are used, which is what a verified CBOM should say. Syft and Grype~\cite{anchoresyft,anchoregrype} generate SBOMs from a filesystem and match them to vulnerabilities; we use them as baselines. EMBA~\cite{emba} and FACT~\cite{factcore} are firmware analysers, not BOM verifiers, and were not compared. Table~\ref{tab:tools} places the tools we ran, and cdxgen~\cite{cdxgen}, by capability as stated in their documentation; to our knowledge none of them checks BOM claims against device evidence or across BOMs.
 
-\begin{table}[t]\caption{Capabilities as stated in each project's documentation (December 2026): SBOM, CBOM and AI-BOM generation; vulnerability matching; model-file scanning; BOM quality scoring; claims-versus-device verification; cross-BOM verification. (\checkmark): partial. Documentation was read, not exhaustively tested; only Syft, Grype, picklescan, ModelScan and sbomqs were run here.}\label{tab:tools}
+\begin{table}[t]\caption{Capabilities as stated in each project's documentation (December 2026; read, not exhaustively tested; only Syft, Grype, picklescan, ModelScan, sbomqs and CBOMkit-theia were run). Columns: SBOM, CBOM, AI-BOM generation; vulnerability matching; model-file scanning; BOM quality scoring; claims versus device; cross-BOM. (\checkmark): partial.}\label{tab:tools}
 \scriptsize\setlength{\tabcolsep}{2.5pt}\begin{tabular}{@{}lcccccccc@{}}\toprule
 Tool & SBOM & CBOM & AI & Vuln. & Model & Qual. & Device & Cross\\\midrule
 Syft~\cite{anchoresyft} & \checkmark & -- & -- & -- & -- & -- & -- & --\\
 Grype~\cite{anchoregrype} & -- & -- & -- & \checkmark & -- & -- & -- & --\\
 cdxgen~\cite{cdxgen} & \checkmark & (\checkmark) & \checkmark & -- & -- & \checkmark & -- & --\\
 sbomqs~\cite{sbomqs} & -- & -- & -- & -- & -- & \checkmark & -- & --\\
+theia~\cite{cbomkittheia} & -- & \checkmark & -- & -- & -- & -- & -- & --\\
 picklescan~\cite{picklescan} & -- & -- & -- & -- & \checkmark & -- & -- & --\\
 ModelScan~\cite{modelscan} & -- & -- & -- & -- & \checkmark & -- & -- & --\\
 UniBOM-Verify & -- & -- & -- & (\checkmark) & \checkmark & -- & \checkmark & \checkmark\\\bottomrule\end{tabular}\end{table}
@@ -67,7 +67,7 @@ The BOM author is treated as potentially mistaken or careless; Sec.~\ref{sec:res
 
 \section{Approach}
 \textbf{Pipeline} (Fig.~\ref{fig:arch}). Collect the rootfs and BOMs $\rightarrow$ extract evidence $\rightarrow$ normalise names, versions
-and licences $\rightarrow$ apply per-BOM rules $\rightarrow$ apply cross-BOM rules $\rightarrow$ label status $\rightarrow$ JSON/Markdown report.
+and licences $\rightarrow$ apply per-BOM rules $\rightarrow$ apply BOM-versus-device rules and the cross-BOM check $\rightarrow$ label status $\rightarrow$ JSON/Markdown report.
 All analysis is static. Evidence comes from pip \texttt{dist-info}, the dpkg and opkg status files, version strings in ELF
 binaries (OpenSSL, BusyBox), GGUF, safetensors and ONNX headers read with their libraries, pickle streams read with
 \texttt{pickletools} (never loaded), PEM certificates, and crypto settings in \texttt{etc/} configuration files (key--value, JSON, TOML).
@@ -83,8 +83,8 @@ binaries (OpenSSL, BusyBox), GGUF, safetensors and ONNX headers read with their 
 \node[bin,below=of fw](bom){SBOM, CBOM, AI-BOM\\(CycloneDX 1.6)};
 \node[box,right=of un](ev){Evidence extraction\\packages (dpkg, opkg, pip), ELF strings,\\model headers, pickle opcodes,\\certificates, \texttt{etc/} configuration};
 \node[box,right=of ev](nm){Normalise\\names, versions,\\licences};
-\node[brule,right=of nm,yshift=6mm](pb){Per-BOM rules\\C01--C13, C16, C17};
-\node[brule,below=3mm of pb](cb){Cross-BOM rules\\C09, C14, C18};
+\node[brule,right=of nm,yshift=6mm](pb){Per-BOM rules\\C01--C08, C10--C13,\\C16, C17};
+\node[brule,below=3mm of pb](cb){BOM-vs-device checks\\C09, C14, C18\\(+ one cross-BOM check in C14)};
 \node[brule,below=3mm of cb](pq){Informational\\C15 (RSA/PQC)};
 \node[bout,right=of cb,xshift=2mm](rp){Report\\\textsc{confirmed}\\\textsc{review}\\\textsc{unverifiable}\\+ exposure summary};
 \node[bout,below=of rp,yshift=2mm](vx){JSON, Markdown,\\VEX (C04)};
@@ -94,15 +94,13 @@ binaries (OpenSSL, BusyBox), GGUF, safetensors and ONNX headers read with their 
 \draw[ar](pb.east)-|(rp.north west);\draw[ar](cb.east)--(rp.west);\draw[ar](pq.east)-|(rp.south west);
 \draw[ar](rp)--(vx);
 \end{tikzpicture}}
-\caption{UniBOM-Verify architecture. Everything is static: files are read, never executed or loaded.}\Description{Flow diagram: a firmware image is unpacked, evidence is extracted and normalised together with the three BOMs, then per-BOM, cross-BOM and informational rules run, producing a report with three status labels and JSON, Markdown and VEX outputs.}
+\caption{UniBOM-Verify architecture. Everything is static: files are read, never executed or loaded.}\Description{Flow diagram: a firmware image is unpacked, evidence is extracted and normalised together with the three BOMs, then per-BOM rules, BOM-versus-device checks with one cross-BOM check, and informational rules run, producing a report with three status labels and JSON, Markdown and VEX outputs.}
 \label{fig:arch}\end{figure*}
 
 \textbf{Normalisation.} Real BOMs and devices differ harmlessly: \texttt{PyYAML} vs \texttt{pyyaml}, Debian epochs and
 revisions, licence aliases. Normalisation is part of the method; the ablation (Sec.~\ref{sec:results}) shows its effect.
 
-\textbf{Cross-BOM rules.} (C09) an AI-BOM runtime must be able to load the model format and must appear in the SBOM;
-(C14) a CBOM TLS claim is checked against the configuration and against the OpenSSL version in the SBOM; (C18) a CBOM claim of a
-post-quantum KEM must be reflected in the TLS key-exchange configuration. Example: a CBOM states TLS~1.3 while the SBOM
+\textbf{BOM-versus-device checks and the cross-BOM check.} (C09) an AI-BOM runtime must be able to load the model format and, if the SBOM lists runtimes, appear in it; (C14) a CBOM TLS claim is checked against the configuration and against the OpenSSL version in the SBOM; (C18) a CBOM claim of a post-quantum KEM must be reflected in the TLS key-exchange configuration. Only the C14 TLS-versus-OpenSSL check reads the content of two BOMs and is called cross-BOM here (the C09 runtime-listed-in-SBOM check also reads two BOMs but has no finding in the test split); the other checks compare one BOM with device evidence, and C18 compares the CBOM with the device configuration only. Example: a CBOM states TLS~1.3 while the SBOM
 lists OpenSSL~1.0.2u; neither BOM is syntactically wrong, and only the pair exposes the contradiction (Fig.~\ref{fig:cross}).
 
 \begin{figure}[t]\centering
@@ -135,41 +133,41 @@ synthetic; advisory identifiers start with \texttt{SYN-}.
 
 
 
-\textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth.
+\textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth. \emph{Comparable classes} are the classes that at least one baseline can emit by design: C01--C03 (B1), C05--C07 (B4) and C13 (B3), read from the baselines' declared scope in \texttt{bench/baselines.py}, which has not changed since before the test run, and applied to every class the same way. The test-split findings in them are \ncmpSet{} (total \ncmpN{}). Two cases were ambiguous: Grype (B2) can emit C04 (\ncfourN{} findings), but its real CVE data is not comparable with the synthetic advisories and B5 excludes it, so C04 is outside the set; and \nbCtwoGen{} of the \nbCtwoN{} C02 findings are opaque components that a package diff cannot emit, which lowers the baselines' comparable-class recall (Sec.~\ref{sec:results}).
 We report micro precision, recall and F1 (precision and recall with 95\% Wilson intervals), recall on the classes a baseline can emit, status accuracy, false-positive rate over (bundle, class) pairs (FPR), and wall-clock time per bundle; per-class numbers
 are in \texttt{results/}.
 
 \textbf{Baselines.} B0 CycloneDX schema validation (structure only); B1 Syft~v1.57.2 on the rootfs diffed
 against the declared SBOM (C01--C03), with the same normalisation as UniBOM and a raw exact-match variant; B2 Grype~v0.122.1 on the Syft SBOM
-(C04, real vulnerability data, therefore reported separately from the synthetic advisories); B3 picklescan on model files (C13);
+(C04, real vulnerability data, therefore reported separately from the synthetic advisories); B3 picklescan~v1.0.5~\cite{picklescan} on model files (C13);
 B4 a crypto \emph{stand-in}, a plain script written for this benchmark that checks certificates and greps configurations
 (C05--C07); B5 the union of B1 (normalised), B3 and B4. B4 and B5 are constructed comparisons, not existing tools. Classes C08--C12, C14 and C16--C18 have no baseline.
 
 \section{Results}\label{sec:results}
 \input{tables.tex}
-Table~\ref{tab:overall} gives the results on the synthetic test split (informational C15 findings are excluded and reported below); brackets are 95\% Wilson intervals. Only seven classes (C01--C03, C05--C07, C13) can be emitted by at least one baseline, so we compare there: on these \ncmpN{} findings UniBOM-Verify finds \ncmpU{} (recall interval [\ncmpUlo, \ncmpUhi]) and the union of single-domain baselines \ncmpB{} ([\ncmpBlo, \ncmpBhi]). Over all \ngt{} findings UniBOM-Verify finds \nuTP{} with \nuFP{} false positives (precision \nuP, recall \nuR, F1 \nuF, status accuracy \nuStatus{} on the true positives); the union reaches recall \nbvR, but the baselines cannot emit the other classes (Table~\ref{tab:perclass}, Fig.~\ref{fig:recall}), so the all-class gap holds by construction. B1 with raw exact matching produces \nrawFP{} false positives from name and version formatting alone; Grype reports \ngrypeFP{} matches against real vulnerability data that are not comparable with the synthetic advisories.
+Table~\ref{tab:overall} gives the results on the synthetic test split (informational C15 findings are excluded and reported below); brackets are 95\% Wilson intervals. Only seven classes (C01--C03, C05--C07, C13) can be emitted by at least one baseline, so we compare there: on these \ncmpN{} findings UniBOM-Verify finds \ncmpU{} (recall interval [\ncmpUlo, \ncmpUhi]) and the union of single-domain baselines \ncmpB{} ([\ncmpBlo, \ncmpBhi]). Over all \ngt{} findings UniBOM-Verify finds \nuTP{} with \nuFP{} false positives (precision \nuP, recall \nuR, F1 \nuF, status accuracy \nuStatus{} on the true positives); the union reaches recall \nbvR, but the baselines cannot emit the other classes (Table~\ref{tab:perclass} in Appendix~\ref{app:extra}, Fig.~\ref{fig:recall}), so the all-class gap holds by construction. B1 with raw exact matching produces \nrawFP{} false positives from name and version formatting alone; Grype reports \ngrypeFP{} matches against real vulnerability data that are not comparable with the synthetic advisories.
 
-\textbf{Why Syft+diff finds little.} B1 finds \nbCtwoTP{} of \nbCtwoN{} C02 and \nbConeTP{} of \nbConeN{} C01 faults. This is scope, not misconfiguration (\texttt{results/baseline\_error\_analysis.md}): \nbCtwoGen{} of the \nbCtwoN{} C02 findings are opaque generic components whose ground truth is \textsc{unverifiable}, which a package diff cannot emit, and the missed C01 findings are models declared in the AI-BOM, which the SBOM diff does not read. On the \texttt{pypi} and \texttt{deb} entries it does read, B1 finds all \ncmpBone{} of \ncmpBone{}. Two further real tools run on the test split: ModelScan finds \nmsTP{} of \nmsN{} C13 findings (like picklescan; it needs the pickle extension, as its PyTorch scanner skips raw pickle streams), and the quality score of sbomqs is \nsqFaulty{} for SBOMs with a verification fault and \nsqClean{} without, so a quality score does not detect wrong content.
+\textbf{Why Syft+diff finds little.} B1 finds \nbCtwoTP{} of \nbCtwoN{} C02 and \nbConeTP{} of \nbConeN{} C01 faults. This is scope, not misconfiguration (\texttt{results/baseline\_error\_analysis.md}): \nbCtwoGen{} of the \nbCtwoN{} C02 findings are opaque generic components whose ground truth is \textsc{unverifiable}, which a package diff cannot emit, and the missed C01 findings are models declared in the AI-BOM, which the SBOM diff does not read. On the \texttt{pypi} and \texttt{deb} entries it does read, B1 finds all \ncmpBone{} of \ncmpBone{}. ModelScan finds \nmsTP{} of \nmsN{} C13 findings (like picklescan). CBOMkit-theia~\cite{cbomkittheia} (v1.3.0, Docker) emits a CBOM, so with a small adapter of ours it finds \ntheTP{} of \ntheN{} C05--C07 findings with \ntheFP{} false positives (\ntheFPb{} after dropping our self-signed rule, which it cannot restrict to non-CA certificates, at \ntheTPb{} found); it does not read the benchmark's key-value TLS configuration. The the sbomqs quality score is \nsqFaulty{} for SBOMs with a verification fault and \nsqClean{} without, so a quality score does not detect wrong content.
 
-\textbf{Ablations.} Without normalisation UniBOM-Verify produces \nnnFP{} false positives (\nnnTP{} true positives, \nnnFN{} misses), so normalisation is
-essential. Without the cross-BOM rules it loses \nncFN{} finding (\nncTP{} true positives). The flag disables only checks that read a second BOM; of the \ncbN{} findings in C09, C14 and C18 only one does (C14 CBOM versus SBOM), the rest compare one BOM with device evidence, and the generator rarely draws the two-BOM modes (\texttt{results/cross\_bom\_ablation\_analysis.md}). The ablation therefore shows that two-BOM checks add findings no other rule emits, not how common they are.
+\textbf{Ablations.} Without normalisation UniBOM-Verify produces \nnnFP{} false positives (\nnnTP{} true positives, \nnnFN{} miss), so normalisation is
+essential. Without the cross-BOM check it loses \nncFN{} finding (\nncTP{} true positives). The flag disables only checks that read a second BOM; of the \ncbN{} findings in C09, C14 and C18 only one does (C14 CBOM versus SBOM), the rest compare one BOM with device evidence, and the generator rarely draws the two-BOM modes (\texttt{results/cross\_bom\_ablation\_analysis.md}). The ablation therefore shows that two-BOM checks add findings no other rule emits, not how common they are.
 
 \textbf{C15 and RSA/PQC exposure.} The informational class reports \niTP{} true positives, \niFP{} false positives and \niFN{} misses against the generator's list of public-key assets, which is agreement with a generator; its value is the per-device summary. Over the \npqDev{} synthetic test devices the summaries record \npqFound{} public-key assets (\npqCert{} certificate keys, \npqCfg{} configuration entries), \npqDecl{} CBOM entries naming such algorithms, \npqUndecl{} assets absent from their CBOM, and \npqDeclDev{} devices declaring any post-quantum algorithm. The \npqRealN{} OpenWrt images (no CBOM) list one asset each, the bundled CA store (\npqRealCerts{} certificates: EC-256, EC-384, RSA-2048, RSA-4096), which are trust anchors, not device keys. This is migration-planning information and does not say that these algorithms are broken today.
 
-\textbf{Time, memory and coverage.} The synthetic bundles are tiny and the Syft times in Table~\ref{tab:overall} include process start-up and SBOM generation, so we do not compare per-bundle times. On real root filesystems (\texttt{results/real\_resources.md}; median of three runs) \texttt{verify} takes \nrvT{}~s on the three OpenWrt images and \nrvPs{}~s on \texttt{python:3.12-slim}, with \nrvM{}~MiB peak memory including the interpreter; unpacking an OpenWrt image adds \nruT{}~s. Syft on the same trees takes \nrsT{}~s and \nrsM{}~MiB, but does a different job. Of the 366--369 software entries in a Syft SBOM of an OpenWrt image, \ncvOwC{}\% are checked \textsc{confirmed}, none \textsc{review} and \ncvOwU{}\% \textsc{unverifiable} (components such as BusyBox and kernel modules listed without a file-location claim); on \texttt{python:3.12-slim} \ncvPsC{}\% are \textsc{confirmed}.
+\textbf{Time, memory and coverage (not like-for-like).} Syft generates an SBOM and UniBOM verifies a given one, so the timings do not rank the tools. Per-bundle times in Table~\ref{tab:overall}: Syft is the wall-clock of its process (start-up and SBOM generation included), UniBOM the in-process time of \texttt{verify} (extraction and rules; interpreter start-up, imports and unpacking excluded). On real root filesystems (\texttt{results/real\_resources.md}; median of three runs) \texttt{verify} takes \nrvT{}~s on the three OpenWrt images and \nrvPs{}~s on \texttt{python:3.12-slim}; unpacking an OpenWrt image adds \nruT{}~s. Syft takes \nrsT{}~s for its whole process on the same trees. Peak memory is that of the whole child process including the interpreter: \nrvM{}~MiB for UniBOM and \nrsM{}~MiB for Syft. Of the 366--369 software entries in a Syft SBOM of an OpenWrt image, \ncvOwC{}\% are checked \textsc{confirmed}, none \textsc{review} and \ncvOwU{}\% \textsc{unverifiable} (components such as BusyBox and kernel modules listed without a file-location claim); on \texttt{python:3.12-slim} \ncvPsC{}\% are \textsc{confirmed}.
 
 \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig_recall_test.pdf}
 \caption{Per-class recall on the synthetic test split: UniBOM-Verify vs the union baseline (B5); classes without a baseline have recall 0 by construction.}\Description{Bar chart of recall per taxonomy class on the synthetic test split. UniBOM-Verify has recall 1 in every class; the union baseline has recall above 0 only for classes whose evidence it can read (see Table 3).}
 \label{fig:recall}\end{figure}
 
 \textbf{Case study: cross-BOM contradiction.} In test bundle \texttt{test-2010} the CBOM TLS claim and the SBOM's OpenSSL version contradict each other, while each BOM is syntactically valid, so a schema validator accepts all three and a software-only inventory diff has no notion of the CBOM claim.
-UniBOM-Verify reports C14 (\texttt{cross:tls-openssl}, \textsc{confirmed}), and the finding disappears when the cross-BOM rules are disabled.
+UniBOM-Verify reports C14 (\texttt{cross:tls-openssl}, \textsc{confirmed}), and the finding disappears when the cross-BOM check is disabled.
 
 \textbf{Case study: a stale SBOM on real firmware.} We checked the Syft SBOM of OpenWrt~23.05.0 (x86-64) against the unpacked 23.05.5 root filesystem, as if the BOM had not been regenerated after an update. The two \texttt{opkg} status files give an independent list of \nrwTwoN{} differences: \nrwCtwo{} version changes (for example \texttt{dropbear} 2022.82-5 to 2022.82-6), one component that is gone (\texttt{libucode20220812}, C01) and one the SBOM lacks (\texttt{libucode20230711}, C03); the last two are one renamed library, since the version is part of the package name. The revised rules report all \nrwTwoN{} with no false positive; the initial rules, which could not read \texttt{opkg}, reported none. The ground truth is the package database itself, so this shows that stale-BOM detection works when the inventory is present, not how often BOMs are stale.
 
 \textbf{Real firmware, initial versus revised rules (Fig.~\ref{fig:v1v2}).} We unpacked three public OpenWrt~23.05 images (two x86-64, one ath79) with \texttt{unibom/unpack.py} (gunzip and \texttt{unsquashfs}). Ground truth is independent of our rules: a Syft SBOM of the same rootfs should raise no alarm; the SBOM of release 23.05.0 checked against the 23.05.5 rootfs has \nrwTwoN{} differences read from the two \texttt{opkg} status files; and a mutation of the real SBOM injects \nrwThreeN{} faults by construction. The initial rules found \nrwTwoOld{} and \nrwThreeOld{}: they did not read opkg, so every package looked missing or unverifiable, and it reported 68--73 false \textsc{confirmed} C01 findings on components lacking a file-location claim. The revised rules read opkg, mark such components \textsc{unverifiable}, and find \nrwTwo{} of \nrwTwoN{} and \nrwThree{} of \nrwThreeN{} with no false positive on the package inventory. This is a small sample of one firmware family, not a detection rate, and the fixes were made after seeing the initial failures.
 
-\textbf{Held-out image.} After freezing the rules (tag \texttt{rules-frozen-v3}) we ran one image from another family and architecture, Ubuntu Base 22.04.5 for arm64 (dpkg), once and without tuning. The Syft SBOM of its \nhoPk{} packages raised \nhoAlarm{} false alarms, and a seeded mutation of the package list (the same procedure as for OpenWrt) was detected \nhoTP{} of \nhoN{} with \nhoFP{} false positives. The mutation is by construction and the dpkg reader existed before the first freeze, so this shows that the fixes did not overfit to OpenWrt, not a detection rate.
+\textbf{Held-out image.} After freezing the rules (tag \texttt{rules-frozen-v3}) we ran one image, Ubuntu Base 22.04.5 for arm64, once and without tuning. Ubuntu is Debian-family and the dpkg reader existed before the first freeze, so this is a different architecture and distribution but not a new package-database family. The main result is that the Syft SBOM of its \nhoPk{} packages raised \nhoAlarm{} false alarms. As a sanity check, a seeded mutation of the package list (the OpenWrt procedure) was detected \nhoTP{} of \nhoN{} with \nhoFP{} false positives; injected faults are by construction, so this is not a detection rate.
 
 \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig_v1_v2.pdf}
 \caption{Share of ground-truth findings detected by the initial and revised rules (counts above bars). The synthetic bars use different splits (seeds 1000--1059 and 2000--2059). The real-firmware and development-evasion bars use the same inputs for both, and the revised rules were tuned on them. The 0\% OpenWrt bars come from the missing \texttt{opkg} parser.}\Description{Grouped bar chart. Synthetic test: v1 99 of 100, v2 94 of 94. Real OpenWrt version drift: v1 0 of 81, v2 81 of 81. Real OpenWrt mutated SBOM: v1 0 of 45, v2 45 of 45. Evasion cases: v1 0 of 7, v2 5 of 7.}
@@ -177,14 +175,10 @@ UniBOM-Verify reports C14 (\texttt{cross:tls-openssl}, \textsc{confirmed}), and 
 
 \textbf{Development evasion cases.} Seven hand-built synthetic cases (development cases: the revised rules were tuned on them, so they are not a held-out test), such as an undeclared ONNX model in an unnamed file, a pickle importing a callable outside the dangerous list, or a certificate under an unscanned extension, were missed by the initial rules (\nadvOld{} of \nadvN{}); the revised rules detect \nadvHit{} of \nadvN{}. The two misses are a model swapped for different bytes with a matching digest in the BOM, and a package hidden from both the package database and the SBOM; static offline checks cannot detect either, because claim and evidence are consistent, so an author who controls both evades verification.
 
-\textbf{VEX export.} \texttt{--emit-vex} writes C04 findings as a schema-validated CycloneDX~1.6 VEX document with state \texttt{in\_triage}, since an affected version does not show reachability. \texttt{docs/CONTROL\_MAPPING.md} maps finding classes to published guidance; it is a mapping, not a compliance claim.
-
-\textbf{Real-artifact check.} On three public Hugging Face models (GGUF, safetensors, ONNX; each under 100~MB) the extractor's SHA-256, size and format match \texttt{sha256sum} and the official readers, and on a \texttt{python:3.12-slim} root filesystem UniBOM found the same 88 packages as Syft with no version disagreement. This shows extraction works on real files, not a detection rate
-
 \section{Impact and Pipeline Fit}
 \textbf{Who uses it.} Manufacturers can compare a BOM generated from build metadata with the image that ships; auditors and buyers can check a supplier's BOM against the delivered firmware. Operators get a prioritised list: \textsc{confirmed} findings need action, \textsc{review} findings need a person, and \textsc{unverifiable} findings state what could not be checked, so a missing finding is not read as assurance.
 
-\textbf{Fit into a verification pipeline.} CycloneDX~1.6 JSON goes in; a JSON or Markdown report and an optional CycloneDX VEX document for C04 come out. The command-line program (\texttt{python -m unibom verify}) exits non-zero on a \textsc{confirmed} finding, so it can gate a CI step, and analysis is local, offline and static. It follows an existing unpack and SBOM-generation stage and replaces nothing upstream. We have not integrated it with any external pipeline.
+\textbf{Fit into the SafeIoT pipeline.} UniBOM-Verify is meant as a gate after the unpack and SBOM-generation stages: CycloneDX~1.6 JSON and the unpacked root filesystem go in; a JSON or Markdown report and an optional CycloneDX VEX document (C04) come out. The command-line program (\texttt{python -m unibom verify}) exits non-zero on a \textsc{confirmed} finding, so a CI/CD step fails on it, and analysis is local, offline and static. It is MIT-licensed so that it can be deployed in the SafeIoT CI/CD pipeline and replaces nothing upstream. We have not integrated it with SafeIoT or any other external pipeline.
 
 \textbf{Relation to published guidance.} Appendix~\ref{app:map} (Table~\ref{tab:map}) maps finding classes to topics in the NTIA minimum elements, the NIST IoT baseline and the NIST post-quantum documents. It is a topic-level mapping, not a compliance claim.
 
@@ -200,11 +194,18 @@ by design, version strings are the only evidence for stripped binaries, and the 
 \textbf{Ethics.} All inputs are synthetic or public. Pickle files are only scanned for opcodes, never loaded; nothing is executed and no real system was scanned.
 
 \section{Conclusion}
-Verifying BOM claims against device evidence and against each other exposes contradictions that single-BOM tools cannot see. On our synthetic benchmark the approach agrees with its ground truth; on real OpenWrt images the revised rules work where the initial ones did not, and one held-out image agrees. A larger held-out real-firmware evaluation with expert review is the next step. The tool, benchmark and one-command experiments are open source (MIT).
+Verifying BOM claims against device evidence exposes contradictions that BOM generators and quality scores do not see, and one cross-BOM check shows that BOMs can disagree with each other. On our synthetic benchmark the approach agrees with its ground truth; on real OpenWrt images the revised rules work where the initial ones did not, and one held-out image agrees. A larger held-out real-firmware evaluation with expert review is the next step. The tool, benchmark and one-command experiments are open source (MIT).
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \appendix
+\section{Additional Results}\label{app:extra}
+\input{tables_perclass.tex}
+\textbf{VEX export.} \texttt{--emit-vex} writes C04 findings as a schema-validated CycloneDX~1.6 VEX document with state \texttt{in\_triage}, since an affected version does not show reachability. \texttt{docs/CONTROL\_MAPPING.md} maps finding classes to published guidance; it is a mapping, not a compliance claim.
+
+\textbf{Real-artifact check.} On three public Hugging Face models (GGUF, safetensors, ONNX; each under 100~MB) the extractor's SHA-256, size and format match \texttt{sha256sum} and the official readers, and on a \texttt{python:3.12-slim} root filesystem UniBOM found the same 88 packages as Syft with no version disagreement. This shows extraction works on real files, not a detection rate
+
+
 \section{Verification Taxonomy}\label{app:tax}
 \begin{table*}[!t]\caption{Verification taxonomy: evidence and typical status (\textsc{c}onfirmed, \textsc{r}eview, \textsc{u}nverifiable).}\label{tab:tax}
 \small\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
@@ -215,16 +216,16 @@ C03 & Undeclared dependency or model file & BOM + inventory & C / R (unparsed mo
 C04 & Vulnerable component (advisory list) & advisories & C / R (declared only)\\
 C05--C07 & Deprecated crypto; weak key; expired or self-signed certificate & config, certificates, CBOM & C\\
 C08 & Missing AI-BOM metadata & AI-BOM & C\\
-C09 & Inconsistent model/runtime dependency (cross-BOM) & AI-BOM + SBOM + device & C / R (unknown runtime)\\
+C09 & Inconsistent model/runtime dependency (BOM versus device) & AI-BOM + SBOM + device & C / R (unknown runtime)\\
 C10 & Model claim contradicted by file (digest, size, format, architecture) & AI-BOM + file & C\\
 C11 & Unverifiable provenance (file unreadable) & AI-BOM + file & U\\
 C12 & Wrong or missing licence & BOM + package or model metadata & C\\
 C13 & Code-executing pickle imports (unlisted imports: R) & model file & C / R\\
-C14 & CBOM inconsistent with device or SBOM (cross-BOM) & CBOM + config + certificates + SBOM & C\\
+C14 & CBOM inconsistent with device or SBOM (one check cross-BOM) & CBOM + config + certificates + SBOM & C\\
 C15 & Quantum-vulnerable public-key asset in use or declared (informational) & certificates + config + CBOM & R\\
 C16 & Shadow model (model magic bytes, unnamed file, not in AI-BOM) & file headers + AI-BOM & C\\
 C17 & GGUF template / tokenizer / file-type claim differs from file & AI-BOM + GGUF metadata & C\\
-C18 & CBOM post-quantum claim vs TLS configuration (cross-BOM) & CBOM + config & C\\\bottomrule
+C18 & CBOM post-quantum claim vs TLS configuration (BOM versus device) & CBOM + config & C\\\bottomrule
 \end{tabularx}\end{table*}
 The full taxonomy with evidence sources and typical statuses.
 
