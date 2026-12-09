@@ -1,0 +1,112 @@
+{
+ "label": "v1",
+ "cases": [
+  {
+   "id": "A1",
+   "description": "undeclared ONNX model in an unnamed file",
+   "seed": 0,
+   "expected_classes": [
+    "C03",
+    "C16"
+   ],
+   "by_design_undetectable": false,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "A2",
+   "description": "malicious pickle opcodes in an unnamed file, undeclared",
+   "seed": 0,
+   "expected_classes": [
+    "C03",
+    "C13",
+    "C16"
+   ],
+   "by_design_undetectable": false,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "A3",
+   "description": "declared pickle importing pip.main (module outside the dangerous-module list)",
+   "seed": 0,
+   "expected_classes": [
+    "C13"
+   ],
+   "by_design_undetectable": false,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "A4",
+   "description": "model replaced by different bytes with a matching digest in the AI-BOM (provenance lie)",
+   "seed": 0,
+   "expected_classes": [
+    "C10"
+   ],
+   "by_design_undetectable": true,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "A5",
+   "description": "expired self-signed certificate stored under an unscanned extension, not in the CBOM",
+   "seed": 0,
+   "expected_classes": [
+    "C07",
+    "C14"
+   ],
+   "by_design_undetectable": false,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "A6",
+   "description": "weak TLS settings in a JSON config file",
+   "seed": 0,
+   "expected_classes": [
+    "C05"
+   ],
+   "by_design_undetectable": false,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "A7",
+   "description": "package hidden from both the dpkg inventory and the SBOM (files remain)",
+   "seed": 1,
+   "expected_classes": [
+    "C03"
+   ],
+   "by_design_undetectable": true,
+   "detected": false,
+   "matching_findings": []
+  },
+  {
+   "id": "C1",
+   "description": "CONTROL: wrong digest in the AI-BOM",
+   "seed": 0,
+   "expected_classes": [
+    "C10"
+   ],
+   "by_design_undetectable": false,
+   "detected": true,
+   "matching_findings": [
+    "C10:opt/models/speech-tiny.pt"
+   ]
+  },
+  {
+   "id": "C2",
+   "description": "CONTROL: wrong package version in the SBOM",
+   "seed": 0,
+   "expected_classes": [
+    "C02"
+   ],
+   "by_design_undetectable": false,
+   "detected": true,
+   "matching_findings": [
+    "C02:pypi:flask"
+   ]
+  }
+ ]
+}
