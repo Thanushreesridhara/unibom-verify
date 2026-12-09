@@ -7,6 +7,248 @@
   "recall": 1.0
  },
  "sbomqs": {
+  "per_bundle": {
+   "test-2000": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2001": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2002": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2003": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2004": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2005": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2006": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2007": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2008": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2009": {
+    "has_sbom_fault": true,
+    "score": 4.062084257206207
+   },
+   "test-2010": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-2011": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2012": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2013": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2014": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2015": {
+    "has_sbom_fault": true,
+    "score": 4.06599713055954
+   },
+   "test-2016": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2017": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2018": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2019": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2020": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2021": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-2022": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2023": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2024": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2025": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2026": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2027": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2028": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-2029": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2030": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2031": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-2032": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2033": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2034": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2035": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-2036": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2037": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-2038": {
+    "has_sbom_fault": true,
+    "score": 4.06599713055954
+   },
+   "test-2039": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-2040": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2041": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2042": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2043": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2044": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-2045": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-2046": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2047": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2048": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2049": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2050": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2051": {
+    "has_sbom_fault": true,
+    "score": 4.090821566110398
+   },
+   "test-2052": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2053": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2054": {
+    "has_sbom_fault": false,
+    "score": 4.090821566110398
+   },
+   "test-2055": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-2056": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-2057": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-2058": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-2059": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   }
+  },
   "n_faulty_sbom": 31,
   "n_clean_sbom": 29,
   "mean_score_faulty": 4.079070831230371,

@@ -43,16 +43,19 @@ def sbomqs(sbom: Path) -> float:
 def main():
     tp = fp = fn = 0
     faulty, clean = [], []
+    per_bundle = {}
     for b in sorted(DATA.glob("test-*")):
         truth = json.loads((b / "truth.json").read_text())["truth"]
         T = {x["subject"] for x in truth if x["class"] == "C13"}
         P = modelscan(b / "rootfs")
         tp += len(T & P); fp += len(P - T); fn += len(T - P)
         has = any(x["class"] in SBOM_FAULTS for x in truth)
-        (faulty if has else clean).append(sbomqs(b / "bom/sbom.cdx.json"))
+        sc = sbomqs(b / "bom/sbom.cdx.json")      # each bundle's own SBOM file, scored once
+        per_bundle[b.name] = {"has_sbom_fault": has, "score": sc}
+        (faulty if has else clean).append(sc)
     prec = tp / (tp + fp) if tp + fp else None
     res = {"modelscan_C13": {"tp": tp, "fp": fp, "fn": fn, "precision": prec, "recall": tp / (tp + fn) if tp + fn else None},
-           "sbomqs": {"n_faulty_sbom": len(faulty), "n_clean_sbom": len(clean),
+           "sbomqs": {"per_bundle": per_bundle, "n_faulty_sbom": len(faulty), "n_clean_sbom": len(clean),
                       "mean_score_faulty": statistics.mean(faulty) if faulty else None, "mean_score_clean": statistics.mean(clean) if clean else None,
                       "min_faulty": min(faulty) if faulty else None, "max_faulty": max(faulty) if faulty else None,
                       "min_clean": min(clean) if clean else None, "max_clean": max(clean) if clean else None},
