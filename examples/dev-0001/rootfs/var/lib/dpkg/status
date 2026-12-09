@@ -1,0 +1,39 @@
+Package: openssl
+Status: install ok installed
+Version: 1.0.2u-1+deb9u3
+Architecture: amd64
+
+Package: libc6
+Status: install ok installed
+Version: 2.36-1+deb12u4
+Architecture: amd64
+
+Package: busybox
+Status: install ok installed
+Version: 1:1.35.0-3+deb12u3
+Architecture: amd64
+
+Package: zlib1g
+Status: install ok installed
+Version: 1:1.2.13.dfsg-6+deb12u4
+Architecture: amd64
+
+Package: curl
+Status: install ok installed
+Version: 7.88.1-5+deb12u3
+Architecture: amd64
+
+Package: ca-certificates
+Status: install ok installed
+Version: 20230311-9+deb12u4
+Architecture: amd64
+
+Package: mosquitto
+Status: install ok installed
+Version: 2.0.11-8+deb12u2
+Architecture: amd64
+
+Package: dnsmasq
+Status: install ok installed
+Version: 2.90-7+deb12u2
+Architecture: amd64

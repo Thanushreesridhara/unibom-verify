@@ -1,11 +1,14 @@
-cryptography
-gguf
-safetensors
-onnx
-numpy
-packaging
-cyclonedx-python-lib
-jsonschema
-picklescan
-pytest
-matplotlib
+# Pinned for reproducibility (tested on Python 3.12). Python >= 3.10 is supported; CI runs 3.10-3.12.
+cryptography==51.0.1
+gguf==0.19.0
+safetensors==0.8.0
+onnx==1.23.2
+numpy==2.5.5
+packaging==26.4
+cyclonedx-python-lib==11.14.0
+jsonschema==4.26.0
+picklescan==1.0.5
+pytest==9.2.0
+matplotlib==3.11.2
+# only for scripts/real_check.py
+huggingface-hub==2.6.0

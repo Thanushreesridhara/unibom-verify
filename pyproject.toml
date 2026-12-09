@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unibom-verify"
+version = "0.1.0"
+description = "Verify SBOM, CBOM and AI-BOM (CycloneDX 1.6) claims against device evidence and against each other"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Thanushree Sridhara" }]
+dependencies = ["cryptography", "gguf", "safetensors", "onnx", "numpy", "packaging"]
+
+[project.optional-dependencies]
+bench = ["cyclonedx-python-lib", "jsonschema", "picklescan", "pytest", "matplotlib", "huggingface-hub"]
+
+[project.scripts]
+unibom = "unibom.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["unibom*", "bench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,24 @@
+{
+ "style": "debian",
+ "faults": [
+  "C07",
+  "C14"
+ ],
+ "truth": [
+  {
+   "class": "C07",
+   "subject": "etc/ssl/device.pem",
+   "status": "CONFIRMED"
+  },
+  {
+   "class": "C04",
+   "subject": "deb:openssl",
+   "status": "CONFIRMED"
+  },
+  {
+   "class": "C14",
+   "subject": "cross:tls-openssl",
+   "status": "CONFIRMED"
+  }
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "version": 1,
+ "serialNumber": "urn:uuid:8ded3c96-91eb-49fa-9d5f-576cdeb8fc4c",
+ "metadata": {
+  "timestamp": "2026-12-01T00:00:00Z",
+  "component": {
+   "type": "device",
+   "name": "edge-device-dev-0001"
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "PyYAML",
+   "version": "6.0.1",
+   "bom-ref": "pypi-pyyaml",
+   "purl": "pkg:pypi/pyyaml@6.0.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT License"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "cryptography",
+   "version": "43.0.1",
+   "bom-ref": "pypi-cryptography",
+   "purl": "pkg:pypi/cryptography@43.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "llama-cpp-python",
+   "version": "0.2.76",
+   "bom-ref": "pypi-llama-cpp-python",
+   "purl": "pkg:pypi/llama-cpp-python@0.2.76",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "numpy",
+   "version": "2.0.2",
+   "bom-ref": "pypi-numpy",
+   "purl": "pkg:pypi/numpy@2.0.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "paho-mqtt",
+   "version": "1.6.1",
+   "bom-ref": "pypi-paho-mqtt",
+   "purl": "pkg:pypi/paho_mqtt@1.6.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "EPL-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pillow",
+   "version": "10.3.0",
+   "bom-ref": "pypi-pillow",
+   "purl": "pkg:pypi/pillow@10.3.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "Historical Permission Notice and Disclaimer"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "scikit-learn",
+   "version": "1.5.1",
+   "bom-ref": "pypi-scikit-learn",
+   "purl": "pkg:pypi/scikit_learn@1.5.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD 3-Clause License"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "torch",
+   "version": "2.4.1",
+   "bom-ref": "pypi-torch",
+   "purl": "pkg:pypi/torch@2.4.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD 3-Clause License"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "transformers",
+   "version": "4.40.2",
+   "bom-ref": "pypi-transformers",
+   "purl": "pkg:pypi/transformers@4.40.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache License, Version 2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "openssl",
+   "version": "1.0.2u-1+deb9u3",
+   "bom-ref": "deb-openssl",
+   "purl": "pkg:deb/debian/openssl@1.0.2u-1+deb9u3?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "libc6",
+   "version": "2.36",
+   "bom-ref": "deb-libc6",
+   "purl": "pkg:deb/debian/libc6@2.36?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "busybox",
+   "version": "1:1.35.0-3+deb12u3",
+   "bom-ref": "deb-busybox",
+   "purl": "pkg:deb/debian/busybox@1:1.35.0-3+deb12u3?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "zlib1g",
+   "version": "1.2.13",
+   "bom-ref": "deb-zlib1g",
+   "purl": "pkg:deb/debian/zlib1g@1.2.13?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "curl",
+   "version": "7.88.1",
+   "bom-ref": "deb-curl",
+   "purl": "pkg:deb/debian/curl@7.88.1?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "ca-certificates",
+   "version": "20230311",
+   "bom-ref": "deb-ca-certificates",
+   "purl": "pkg:deb/debian/ca-certificates@20230311?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "mosquitto",
+   "version": "2.0.11",
+   "bom-ref": "deb-mosquitto",
+   "purl": "pkg:deb/debian/mosquitto@2.0.11?arch=amd64"
+  },
+  {
+   "type": "library",
+   "name": "dnsmasq",
+   "version": "2.90-7+deb12u2",
+   "bom-ref": "deb-dnsmasq",
+   "purl": "pkg:deb/debian/dnsmasq@2.90-7+deb12u2?arch=amd64"
+  }
+ ]
+}

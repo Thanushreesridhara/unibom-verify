@@ -1,0 +1,73 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "version": 1,
+ "serialNumber": "urn:uuid:69d495dd-8135-4c53-b0e6-42f43328ad08",
+ "metadata": {
+  "timestamp": "2026-12-01T00:00:00Z",
+  "component": {
+   "type": "device",
+   "name": "edge-device-dev-0001"
+  }
+ },
+ "components": [
+  {
+   "type": "cryptographic-asset",
+   "name": "AES-256-GCM",
+   "bom-ref": "alg-aes",
+   "cryptoProperties": {
+    "assetType": "algorithm",
+    "algorithmProperties": {
+     "primitive": "ae",
+     "parameterSetIdentifier": "256",
+     "mode": "gcm"
+    }
+   }
+  },
+  {
+   "type": "cryptographic-asset",
+   "name": "SHA-256",
+   "bom-ref": "alg-sha256",
+   "cryptoProperties": {
+    "assetType": "algorithm",
+    "algorithmProperties": {
+     "primitive": "hash",
+     "parameterSetIdentifier": "256"
+    }
+   }
+  },
+  {
+   "type": "cryptographic-asset",
+   "name": "TLS",
+   "bom-ref": "proto-tls",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.3"
+    }
+   }
+  },
+  {
+   "type": "cryptographic-asset",
+   "name": "device-01",
+   "bom-ref": "cert-device",
+   "cryptoProperties": {
+    "assetType": "certificate",
+    "certificateProperties": {
+     "subjectName": "CN=device-01"
+    }
+   },
+   "properties": [
+    {
+     "name": "unibom:file",
+     "value": "etc/ssl/device.pem"
+    },
+    {
+     "name": "unibom:key_bits",
+     "value": "256"
+    }
+   ]
+  }
+ ]
+}

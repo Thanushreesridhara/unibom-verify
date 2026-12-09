@@ -1,0 +1,160 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "version": 1,
+ "serialNumber": "urn:uuid:6a17b9af-5b56-4643-9037-cdff7c240d49",
+ "metadata": {
+  "timestamp": "2026-12-01T00:00:00Z",
+  "component": {
+   "type": "device",
+   "name": "edge-device-dev-0001"
+  }
+ },
+ "components": [
+  {
+   "type": "machine-learning-model",
+   "name": "anomaly-net",
+   "version": "1.2.0",
+   "bom-ref": "model-anomaly-net",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "1a413378b96e39dee4e0cbc6652846fd5c294d4d4d69e2a39316f5e102080162"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://models.example.invalid/anomaly-net"
+    }
+   ],
+   "properties": [
+    {
+     "name": "unibom:file",
+     "value": "opt/models/anomaly-net.gguf"
+    },
+    {
+     "name": "unibom:format",
+     "value": "gguf"
+    },
+    {
+     "name": "unibom:runtime",
+     "value": "llama-cpp-python"
+    },
+    {
+     "name": "unibom:size",
+     "value": "448"
+    },
+    {
+     "name": "unibom:architecture",
+     "value": "llama"
+    },
+    {
+     "name": "unibom:chat_template_sha256",
+     "value": "77610a86fd6c30cc32ecf9668cfd847bf0df73c271e6a31bb26f2532f7c5e217"
+    },
+    {
+     "name": "unibom:tokenizer",
+     "value": "llama"
+    },
+    {
+     "name": "unibom:file_type",
+     "value": "7"
+    }
+   ]
+  },
+  {
+   "type": "machine-learning-model",
+   "name": "gesture-net",
+   "version": "1.2.0",
+   "bom-ref": "model-gesture-net",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "b1d3a34c9999eb360aee21577822b3176d26080abac6274ef90ed603a276d587"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "CC-BY-4.0"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://models.example.invalid/gesture-net"
+    }
+   ],
+   "properties": [
+    {
+     "name": "unibom:file",
+     "value": "opt/models/gesture-net.safetensors"
+    },
+    {
+     "name": "unibom:format",
+     "value": "safetensors"
+    },
+    {
+     "name": "unibom:runtime",
+     "value": "transformers"
+    },
+    {
+     "name": "unibom:size",
+     "value": "208"
+    }
+   ]
+  },
+  {
+   "type": "machine-learning-model",
+   "name": "speech-tiny",
+   "version": "1.2.0",
+   "bom-ref": "model-speech-tiny",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e5a818d66aa331cbbc245fbc0a895f1574fda86942a00ceb4490743ea2e876b7"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://models.example.invalid/speech-tiny"
+    }
+   ],
+   "properties": [
+    {
+     "name": "unibom:file",
+     "value": "opt/models/speech-tiny.pt"
+    },
+    {
+     "name": "unibom:format",
+     "value": "pickle"
+    },
+    {
+     "name": "unibom:runtime",
+     "value": "torch"
+    },
+    {
+     "name": "unibom:size",
+     "value": "81"
+    }
+   ]
+  }
+ ]
+}
