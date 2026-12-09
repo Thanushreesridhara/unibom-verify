@@ -65,6 +65,7 @@ Everything below is in `results/` and every number comes from `python -m bench.e
 and `python -m bench.adversarial`. The benchmark is synthetic and written by the same author as the rules, so the
 perfect scores below show that the rules agree with the generator, not that they would score 1.0 on real devices.
 
+- On the classes a baseline can emit (C01-C03, C05-C07, C13; 51 test findings) UniBOM-Verify finds 51 and the union of baselines 27 (95% Wilson recall intervals [0.93, 1.00] and [0.40, 0.66]; `results/v2/test/comparable_classes.md`). Held-out Ubuntu Base image (Debian family, tag `rules-frozen-v3`): 0 false alarms on 101 packages (`results/heldout_v3.md`).
 - Synthetic v2 test split (60 bundles, 94 ground-truth fault findings): UniBOM-Verify 94 TP, 0 FP, 0 FN; union of
   baselines B0-B5 27 TP (`results/v2/test/summary_test.md`). Informational C15 findings are reported separately
   (376 TP, 0 FP, 0 FN).

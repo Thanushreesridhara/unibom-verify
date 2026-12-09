@@ -20,10 +20,10 @@ comes from `results/` (synthetic test split: 60 bundles, 94 ground-truth finding
 
 ## Slide 3: Approach (1:05-1:45)
 - Unpacked device filesystem plus three CycloneDX 1.6 BOMs
-- Extract evidence, normalise, apply rules, then cross-BOM rules
+- Extract evidence, normalise, check each BOM against the device; one cross-BOM check
 - Static only: no model is ever loaded or executed
 
-**Script.** UniBOM-Verify takes an unpacked device filesystem and the three CycloneDX BOMs. It extracts static evidence: packages, binary version strings, model headers, certificates and configuration. It normalises names and versions, checks each BOM against the evidence, then checks the BOMs against each other. Pickle files are only scanned, never loaded.
+**Script.** UniBOM-Verify takes an unpacked device filesystem and the three CycloneDX BOMs. It extracts static evidence: packages, binary version strings, model headers, certificates and configuration. It normalises names and versions and checks each BOM against the evidence. One check, a TLS claim in the CBOM against the OpenSSL version in the SBOM, reads two BOMs. Pickle files are only scanned, never loaded.
 
 ## Slide 4: Taxonomy and honesty about automation (1:45-2:25)
 - 17 fault classes: Track 2 list plus shadow models, GGUF claims, post-quantum claims
@@ -31,21 +31,22 @@ comes from `results/` (synthetic test split: 60 bundles, 94 ground-truth finding
 - CONFIRMED: deterministic evidence
 - REVIEW: heuristic. UNVERIFIABLE: evidence not accessible
 
-**Script.** We define seventeen fault classes, from missing components and weak crypto to unsafe pickles. An eighteenth, informational class lists every RSA, elliptic-curve and Diffie-Hellman asset for post-quantum migration planning. It does not say those algorithms are broken today. Every finding carries a status. Confirmed means deterministic evidence. Review means a human should look. Unverifiable means the evidence is encrypted or opaque, and we say so instead of guessing. Three classes are cross-BOM checks, which no single-BOM tool can make.
+**Script.** We define seventeen fault classes, from missing components and weak crypto to unsafe pickles. An eighteenth, informational class lists every RSA, elliptic-curve and Diffie-Hellman asset for post-quantum migration planning. It does not say those algorithms are broken today. Every finding carries a status. Confirmed means deterministic evidence. Review means a human should look. Unverifiable means the evidence is encrypted or opaque, and we say so instead of guessing. One check reads two BOMs, which no single-BOM tool can make.
 
 ## Slide 5: Benchmark and baselines (2:25-3:05)
 - Seeded synthetic benchmark, ground truth, dev/test split
 - Rules frozen by git tag before the test split; revised after real firmware exposed failures, then frozen again
 - Baselines: Syft diff, Grype, picklescan, crypto stand-in
 
-**Script.** We built a seeded synthetic benchmark with ground truth. Rules were developed on the dev split, frozen with a git tag, and the test split was run once. Then we tried those rules on real OpenWrt firmware, and they failed. We fixed the causes, froze the revised rules under a new tag, and ran a fresh test split once. We compare with Syft plus a diff, Grype, picklescan, a crypto script we wrote as a stand-in, and their union. All devices and advisories are synthetic.
+**Script.** We built a seeded synthetic benchmark with ground truth. Rules were developed on a dev split, frozen with a git tag, and tested once. They then failed on real OpenWrt firmware, so we fixed them, froze the revised rules under a new tag, and ran a fresh test split once. Baselines are Syft plus a diff, Grype, picklescan, a crypto stand-in we wrote, and their union. Everything here is synthetic.
 
 ## Slide 6: Results (3:05-3:50)
-- Fresh synthetic test split: 94 of 94 found, 0 false positives; union of baselines: 27 of 94
-- Real OpenWrt images: 81 of 81 version differences, 45 of 45 injected faults (initial rules: 0 and 0)
-- Evasion cases: 5 of 7 caught; the other 2 cannot be caught statically
+- Classes a baseline can emit (51 findings, fresh synthetic split): UniBOM 51 of 51, interval [0.93, 1.00]; union of baselines 27 of 51, [0.40, 0.66]
+- Held-out Ubuntu Base image (Debian family): 0 false alarms on 101 packages
+- Real OpenWrt: verification 0.18 s, 35-43 MiB (Syft generates an SBOM: not like-for-like)
+- Revised rules tuned on OpenWrt failures; 5 of 7 development evasion cases caught (tuned on them)
 
-**Script.** On a fresh synthetic test split, UniBOM-Verify finds ninety-four of ninety-four ground-truth findings with no false positives. The union of the best single-domain baselines finds twenty-seven. Without normalisation there are six hundred and eighty-four false positives. Now the honest part. Our first frozen rules scored well on synthetic data but found none of the injected faults on real OpenWrt firmware. We fixed the causes. The revised rules find eighty-one of eighty-one version differences and forty-five of forty-five injected faults, on a small sample of one firmware family, and we tuned them after seeing the failures. Of seven hand-built evasion cases, five are caught; the other two need an author who controls both claim and evidence, which static checks cannot detect.
+**Script.** On a fresh synthetic split, in the classes where a baseline can emit findings, UniBOM-Verify finds fifty-one of fifty-one, with a ninety-five percent interval from 0.93 to 1.00. The union of Syft, picklescan and our crypto stand-in finds twenty-seven of fifty-one, interval 0.40 to 0.66. Now the real data. Our first frozen rules found none of the injected faults on real OpenWrt firmware. We fixed the causes, so the revised rules find eighty-one of eighty-one version differences and forty-five of forty-five injected faults, but we tuned them on those failures. On one held-out Ubuntu Base image, a Debian-family system, they raised zero false alarms on one hundred and one packages. On OpenWrt, verification takes under a fifth of a second and about forty megabytes; Syft generates an SBOM instead, so that is not a like-for-like comparison. Five of seven development evasion cases are caught, and we tuned on those too.
 
 ## Slide 7: Demo, one cross-BOM finding (3:50-4:15)
 - `python -m unibom verify examples/dev-0001`
@@ -59,9 +60,9 @@ comes from `results/` (synthetic test split: 60 bundles, 94 ground-truth finding
 - Real files: three OpenWrt images, three public models, a Debian image; one firmware family
 - Open source, MIT: add devices, formats and rules
 
-**Script.** The limits are clear: the benchmark is synthetic, so this is not a real-world detection rate. As checks on real files, our extractors matched sha256sum and the official readers on three public models, matched Syft's package list on a Debian Python image, and handled three OpenWrt images. That is a small sample, not detection rates. Manufacturers, auditors and buyers could run this on every release. It exports a CycloneDX VEX document and is open source under MIT. Add your own device, format or rule.
+**Script.** The limits: the benchmark is synthetic, so this is not a real-world detection rate. Our extractors matched sha256sum and the official readers on three public models, and Syft's package list on a Debian Python image. That is a small sample. Manufacturers, auditors and buyers could run this on every release. It exports a CycloneDX VEX document and is open source under MIT. Add your own device, format or rule.
 
 ---
 ## Recording notes
-- Script is about 574 words (about 4.4 minutes at 130 words per minute), measured on the script lines; the limit is 5:00.
+- Script is about 586 words (about 4.5 minutes at 130 words per minute), measured on the script lines; the limit is 5:00.
 - Do not say "detection rate on real devices". Do not call the crypto baseline an existing tool.
