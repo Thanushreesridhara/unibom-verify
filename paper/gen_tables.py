@@ -53,6 +53,7 @@ N = {
     "advHit": sum(1 for c in ad2 if c["id"].startswith("A") and c["detected"]), "advN": sum(1 for c in ad2 if c["id"].startswith("A")),
     "advOld": sum(1 for c in ad1 if c["id"].startswith("A") and c["detected"]),
     "pqDev": sx["devices"], "pqFound": sx["assets found"], "pqCert": sx["certificate keys"], "pqCfg": sx["config entries"], "pqDecl": sx["declared in CBOM"], "pqUndecl": sx["undeclared"], "pqDeclDev": sx["devices_declaring_pqc"], "pqRealN": len(rx), "pqRealCerts": sorted({c["detail"].split("(")[-1].rstrip(")") for v in rx.values() for c in v["c15"]})[0],
+    "rwCtwo": fw2["r2_drift"]["truth_by_class"]["C02"], "rwCone": fw2["r2_drift"]["truth_by_class"]["C01"], "rwCthree": fw2["r2_drift"]["truth_by_class"]["C03"],
     "syftMed": f"{b1['runtime_s']['median'] * 1000:.0f}", "rawFP": b1r["micro"]["fp"], "grypeFP": b2["micro"]["fp"],
 }
 (Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))

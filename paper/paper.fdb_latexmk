@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex paper"] 1796833529.14844 "paper.aux" "paper.bbl" "paper" 1796833529.7299 0
+["bibtex paper"] 1796833561.82591 "paper.aux" "paper.bbl" "paper" 1796833562.4068 0
   "./references.bib" 1796833029.90723 3480 ed3dd62bdd56aede11329e4e617c9bbf ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/acmart/ACM-Reference-Format.bst" 1680299675 90332 18dc4e5c9b5c2ddd337e9f97727d04f1 ""
-  "paper.aux" 1796833529.65247 6505 f9a7ddeca5e0612ba90e63a123e7c2cc "pdflatex"
+  "paper.aux" 1796833562.3221 6505 96786069501b918adf490a4baa5d7eae "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1796833529.16338 "paper.tex" "paper.pdf" "paper" 1796833529.73005 0
+["pdflatex"] 1796833561.83995 "paper.tex" "paper.pdf" "paper" 1796833562.40694 0
   "/etc/texmf/web2c/texmf.cnf" 1796830029.27403 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
@@ -225,14 +225,14 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1796830054.38723 165012 f177baa1c39a3ebd62c3096a43521a0d ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796830058 6830994 3780480f25d13af0844b58ba37993094 ""
-  "fig_recall_test.pdf" 1796833512.37099 14888 5d3ed38142938ac6792d03d88cb4ccca ""
+  "fig_recall_test.pdf" 1796833561.05867 14888 dbf7178a2de86f5f1a903b3cafc9d584 ""
   "fig_v1_v2.pdf" 1796833157.57388 17821 13a449a3da844a8ecfaace5086eb9ad5 ""
-  "numbers.tex" 1796833511.88291 1158 4d223f756ee89243552a56636a358c27 ""
-  "paper.aux" 1796833529.65247 6505 f9a7ddeca5e0612ba90e63a123e7c2cc "pdflatex"
-  "paper.bbl" 1796833529.16047 7159 af484ac37b0e2e4a47cf4f24f600dac8 "bibtex paper"
-  "paper.out" 1796833529.65247 1658 a164786dcd968c755696ab6d1f54eba1 "pdflatex"
-  "paper.tex" 1796833528.42444 25593 391eb016311d103d2b9544260cf828ae ""
-  "tables.tex" 1796833511.88182 2064 e295ff7d2221290850dfd20dc958148f ""
+  "numbers.tex" 1796833560.68751 1236 90887d97f3ccda6ce117606d94376b2d ""
+  "paper.aux" 1796833562.3221 6505 96786069501b918adf490a4baa5d7eae "pdflatex"
+  "paper.bbl" 1796833561.83741 7159 af484ac37b0e2e4a47cf4f24f600dac8 "bibtex paper"
+  "paper.out" 1796833562.3221 1658 a164786dcd968c755696ab6d1f54eba1 "pdflatex"
+  "paper.tex" 1796833560.66915 26724 f7336cb834dea3734b240501780ebd9d ""
+  "tables.tex" 1796833560.68704 2064 e295ff7d2221290850dfd20dc958148f ""
   (generated)
   "paper.aux"
   "paper.log"
