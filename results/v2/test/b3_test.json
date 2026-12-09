@@ -1,0 +1,736 @@
+{
+ "tool": "b3",
+ "split": "test",
+ "n_bundles": 60,
+ "micro": {
+  "tp": 8,
+  "fp": 0,
+  "fn": 86,
+  "precision": 1.0,
+  "recall": 0.0851063829787234,
+  "f1": 0.1568627450980392
+ },
+ "per_class": {
+  "C01": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C02": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 21,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C03": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C04": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C05": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C06": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 1,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C07": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 7,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C08": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C09": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C10": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C11": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C12": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C13": {
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C14": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C16": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 8,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C17": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  },
+  "C18": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null
+  }
+ },
+ "status_accuracy": 1.0,
+ "fnr": 0.9148936170212766,
+ "fpr_bundle_class": 0.0,
+ "classes_with_any_output": [
+  "C13"
+ ],
+ "runtime_s": {
+  "median": 0.0008295774996440741,
+  "p95": 0.0011229530009586597
+ },
+ "informational_c15": {
+  "tp": 0,
+  "fp": 0,
+  "fn": 376,
+  "precision": null,
+  "recall": 0.0,
+  "f1": null
+ },
+ "lists": {
+  "tp": [
+   [
+    "test-2002",
+    "C13",
+    "opt/models/gesture-net.pt"
+   ],
+   [
+    "test-2017",
+    "C13",
+    "opt/models/person-detector.pt"
+   ],
+   [
+    "test-2031",
+    "C13",
+    "opt/models/person-detector.pt"
+   ],
+   [
+    "test-2032",
+    "C13",
+    "opt/models/speech-tiny.pt"
+   ],
+   [
+    "test-2037",
+    "C13",
+    "opt/models/wakeword-small.pt"
+   ],
+   [
+    "test-2047",
+    "C13",
+    "opt/models/anomaly-net.pt"
+   ],
+   [
+    "test-2053",
+    "C13",
+    "opt/models/anomaly-net.pt"
+   ],
+   [
+    "test-2054",
+    "C13",
+    "opt/models/person-detector.pt"
+   ]
+  ],
+  "fp": [],
+  "fn": [
+   [
+    "test-2000",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2000",
+    "C08",
+    "opt/models/person-detector.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "test-2000",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2000",
+    "C05",
+    "etc/app/tls.conf:integrity_hash",
+    "CONFIRMED"
+   ],
+   [
+    "test-2001",
+    "C05",
+    "etc/app/tls.conf:cipher_mode",
+    "CONFIRMED"
+   ],
+   [
+    "test-2002",
+    "C04",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "test-2002",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2002",
+    "C18",
+    "etc/app/tls.conf:key_exchange",
+    "CONFIRMED"
+   ],
+   [
+    "test-2005",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2007",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2007",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2007",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2007",
+    "C14",
+    "protocol:tls",
+    "CONFIRMED"
+   ],
+   [
+    "test-2008",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2008",
+    "C08",
+    "opt/models/anomaly-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "test-2008",
+    "C18",
+    "etc/app/tls.conf:key_exchange",
+    "CONFIRMED"
+   ],
+   [
+    "test-2009",
+    "C03",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "test-2010",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2010",
+    "C04",
+    "deb:openssl",
+    "CONFIRMED"
+   ],
+   [
+    "test-2010",
+    "C14",
+    "cross:tls-openssl",
+    "CONFIRMED"
+   ],
+   [
+    "test-2011",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2011",
+    "C11",
+    "opt/models/wakeword-small.enc",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2011",
+    "C18",
+    "etc/app/tls.conf:key_exchange",
+    "CONFIRMED"
+   ],
+   [
+    "test-2012",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2014",
+    "C11",
+    "opt/models/anomaly-net.enc",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2015",
+    "C03",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2016",
+    "C17",
+    "opt/models/wakeword-small.gguf:chat_template",
+    "CONFIRMED"
+   ],
+   [
+    "test-2017",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2017",
+    "C01",
+    "opt/models/speech-tiny-v2.pt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2018",
+    "C09",
+    "opt/models/wakeword-small.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "test-2019",
+    "C04",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "test-2019",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2020",
+    "C08",
+    "opt/models/person-detector.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2021",
+    "C08",
+    "opt/models/wakeword-small.pt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2021",
+    "C04",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "test-2021",
+    "C10",
+    "opt/models/anomaly-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2024",
+    "C09",
+    "opt/models/intent-classifier.pt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2025",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2026",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2027",
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2028",
+    "C02",
+    "generic:busybox",
+    "REVIEW"
+   ],
+   [
+    "test-2029",
+    "C05",
+    "etc/app/tls.conf:integrity_hash",
+    "CONFIRMED"
+   ],
+   [
+    "test-2031",
+    "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "test-2031",
+    "C03",
+    "opt/models/anomaly-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2032",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2033",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2034",
+    "C10",
+    "opt/models/wakeword-small.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "test-2034",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2035",
+    "C02",
+    "generic:busybox",
+    "REVIEW"
+   ],
+   [
+    "test-2036",
+    "C11",
+    "opt/models/speech-tiny.enc",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2037",
+    "C03",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "test-2038",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2038",
+    "C03",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2038",
+    "C12",
+    "opt/models/wakeword-small.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2039",
+    "C14",
+    "cert-claim:etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2039",
+    "C17",
+    "opt/models/intent-classifier.gguf:chat_template",
+    "CONFIRMED"
+   ],
+   [
+    "test-2039",
+    "C01",
+    "opt/models/speech-tiny-v2.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2040",
+    "C05",
+    "etc/app/tls.conf:ssl_protocols",
+    "CONFIRMED"
+   ],
+   [
+    "test-2041",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2042",
+    "C06",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2044",
+    "C01",
+    "opt/models/anomaly-net-v2.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2045",
+    "C09",
+    "opt/models/wakeword-small.pt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2045",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "test-2046",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2046",
+    "C04",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "test-2047",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2048",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2048",
+    "C14",
+    "cert-claim:etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2050",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2050",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2050",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2051",
+    "C01",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "test-2051",
+    "C10",
+    "opt/models/wakeword-small.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2051",
+    "C12",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "test-2052",
+    "C07",
+    "etc/ssl/device.pem",
+    "CONFIRMED"
+   ],
+   [
+    "test-2054",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2054",
+    "C05",
+    "etc/app/tls.conf:ssl_protocols",
+    "CONFIRMED"
+   ],
+   [
+    "test-2055",
+    "C11",
+    "opt/models/wakeword-small.enc",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2056",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2057",
+    "C10",
+    "opt/models/gesture-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2058",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2058",
+    "C02",
+    "generic:vendor-fw-blob",
+    "UNVERIFIABLE"
+   ],
+   [
+    "test-2058",
+    "C08",
+    "opt/models/intent-classifier.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "test-2059",
+    "C09",
+    "opt/models/anomaly-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "test-2059",
+    "C16",
+    "var/lib/app/cache.dat",
+    "CONFIRMED"
+   ],
+   [
+    "test-2059",
+    "C02",
+    "generic:busybox",
+    "REVIEW"
+   ]
+  ]
+ },
+ "meta": {
+  "commit": "e44aacaacfa9cf5f274e49a11d515b0d9b7ecebd",
+  "rules_frozen_commit": "e44aacaacfa9cf5f274e49a11d515b0d9b7ecebd"
+ }
+}
