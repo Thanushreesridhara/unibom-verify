@@ -49,7 +49,7 @@ MAP = [("SBOM minimum elements~\\cite{ntia2021minimum}", ["C01","C02","C03","C12
        ("Cryptography inventory (CBOM)", ["C05","C06","C07","C14"]),
        ("Post-quantum transition~\\cite{nistfips203,nistir8547}", ["C18"]),
        ("AI model transparency (AI-BOM)", ["C08","C09","C10","C11","C13","C16","C17"])]
-T += ["\\begin{table}[t]\\caption{Topic-level mapping of finding classes to published guidance (synthetic test split). This is a mapping of which findings give evidence on a topic, not a compliance claim. n: ground-truth findings.}\\label{tab:map}",
+T += ["\\begin{table}[H]\\caption{Topic-level mapping of finding classes to published guidance (synthetic test split). This is a mapping of which findings give evidence on a topic, not a compliance claim. n: ground-truth findings.}\\label{tab:map}",
       "\\small\\begin{tabularx}{\\columnwidth}{@{}p{0.40\\columnwidth}p{0.30\\columnwidth}rr@{}}\\toprule", "Topic & Classes & n & TP/FP\\\\\\midrule"]
 for name, cs in MAP:
     tp = sum(u["per_class"][c]["tp"] for c in cs); fp = sum(u["per_class"][c]["fp"] for c in cs)
@@ -83,6 +83,33 @@ N = {
     "rwCtwo": fw2["r2_drift"]["truth_by_class"]["C02"], "rwCone": fw2["r2_drift"]["truth_by_class"]["C01"], "rwCthree": fw2["r2_drift"]["truth_by_class"]["C03"],
     "syftMed": f"{b1['runtime_s']['median'] * 1000:.0f}", "rawFP": b1r["micro"]["fp"], "grypeFP": b2["micro"]["fp"],
 }
+
+# --- v3 additions: comparable classes, baseline analysis, extra baselines, held-out image, resources, coverage
+cu, cb = comparable_counts(u), comparable_counts(b5)
+Ulo, Uhi = (f"{x:.2f}" for x in wilson(cu["tp"], cu["n"])); Blo, Bhi = (f"{x:.2f}" for x in wilson(cb["tp"], cb["n"]))
+b1c = lambda c: b1["per_class"].get(c, {"tp": 0, "fn": 0})
+generic_fn = sum(1 for x in b1["lists"]["fn"] if x[1] == "C02" and x[2].startswith("generic:"))
+ex = json.load(open(R / "extra_baselines.json"))
+ho = json.load(open(RR / "heldout_v3.json"))
+rr = json.load(open(RR / "real_resources.json")); cv = json.load(open(RR / "real_coverage.json"))
+ow = [v for k, v in rr.items() if k.startswith("openwrt")]; ps = rr["python-3.12-slim"]
+rng = lambda xs, nd=2: (f"{min(xs):.{nd}f}" if f"{min(xs):.{nd}f}" == f"{max(xs):.{nd}f}" else f"{min(xs):.{nd}f}--{max(xs):.{nd}f}")
+owc = [100 * v["CONFIRMED"] / sum(v.values()) for k, v in cv.items() if k.startswith("openwrt")]
+owu = [100 * v.get("UNVERIFIABLE", 0) / sum(v.values()) for k, v in cv.items() if k.startswith("openwrt")]
+cbN = sum(u["per_class"][c]["tp"] + u["per_class"][c]["fn"] for c in ("C09", "C14", "C18"))
+N2 = {"cmpN": cu["n"], "cmpU": cu["tp"], "cmpUlo": Ulo, "cmpUhi": Uhi, "cmpB": cb["tp"], "cmpBlo": Blo, "cmpBhi": Bhi,
+      "cmpBone": comparable_counts(b1)["tp"],
+      "bCtwoN": b1c("C02")["tp"] + b1c("C02")["fn"], "bCtwoTP": b1c("C02")["tp"], "bCtwoGen": generic_fn,
+      "bConeN": b1c("C01")["tp"] + b1c("C01")["fn"], "bConeTP": b1c("C01")["tp"],
+      "cbN": cbN, "msTP": ex["modelscan_C13"]["tp"], "msN": ex["modelscan_C13"]["tp"] + ex["modelscan_C13"]["fn"],
+      "sqFaulty": f"{ex['sbomqs']['mean_score_faulty']:.2f}", "sqClean": f"{ex['sbomqs']['mean_score_clean']:.2f}",
+      "hoTP": ho["h2_mutation"]["tp"], "hoN": ho["h2_mutation"]["truth"], "hoFP": ho["h2_mutation"]["fp"], "hoPk": ho["dpkg_packages"],
+      "hoAlarm": ho["h1_self_consistency"]["false_alarms_confirmed_or_review"],
+      "rvT": rng([v["verify_s_median"] for v in ow]), "rvPs": f"{ps['verify_s_median']:.2f}",
+      "rvM": rng([v["verify_peak_rss_mib"] for v in list(ow) + [ps]], 0), "rsT": rng([v["syft_s_median"] for v in list(ow) + [ps]], 1),
+      "rsM": rng([v["syft_peak_rss_mib"] for v in list(ow) + [ps]], 0), "ruT": rng([v["unpack_s_median"] for v in ow]),
+      "cvOwC": rng(owc, 1), "cvOwU": rng(owu, 1), "cvPsC": f"{100 * cv['python-3.12-slim']['CONFIRMED'] / sum(cv['python-3.12-slim'].values()):.1f}"}
+N.update(N2)
 (Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))
 print(N)
 
