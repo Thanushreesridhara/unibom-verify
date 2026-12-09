@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex paper"] 1796832685.37989 "paper.aux" "paper.bbl" "paper" 1796832686.21909 0
+["bibtex paper"] 1796832829.42804 "paper.aux" "paper.bbl" "paper" 1796832830.31735 0
   "./references.bib" 1796831688.76474 2462 07524a5730cde548965d2de2930c4336 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/acmart/ACM-Reference-Format.bst" 1680299675 90332 18dc4e5c9b5c2ddd337e9f97727d04f1 ""
-  "paper.aux" 1796832686.10537 4855 af8a7a44a11dd8070743833c0dcc925f "pdflatex"
+  "paper.aux" 1796832830.21465 5521 3b9914fd556ab45d265e6a4883a1e8a9 "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1796832685.39894 "paper.tex" "paper.pdf" "paper" 1796832686.21925 0
+["pdflatex"] 1796832829.44906 "paper.tex" "paper.pdf" "paper" 1796832830.31753 0
   "/etc/texmf/web2c/texmf.cnf" 1796830029.27403 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
@@ -46,6 +46,7 @@
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb" 1248133631 32001 6aeea3afe875097b1eb0da29acd61e28 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1248133631 35752 024fb6c41858982481f6968b5fc26508 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb" 1248133631 32722 d7379af29a190c3f453aba36302ff5a9 ""
+  "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb" 1248133631 32734 69e00a6b65cedb993666e42eedb3d48f ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb" 1248133631 32762 224316ccc9ad3ca0423a14971cfa7fc1 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb" 1248133631 32726 0a1aea6fcd6468ee2cf64d891f5c43c8 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb" 1248133631 33993 9b89b85fd2d9df0482bd47194d1d3bf3 ""
@@ -226,10 +227,10 @@
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796830058 6830994 3780480f25d13af0844b58ba37993094 ""
   "fig_recall_test.pdf" 1796831646.48109 14853 01600a7005b67e76889e138d87fbc71a ""
   "numbers.tex" 1796831602.89169 911 e58673245dec2b0aea2886928b31940b ""
-  "paper.aux" 1796832686.10537 4855 af8a7a44a11dd8070743833c0dcc925f "pdflatex"
-  "paper.bbl" 1796832685.39185 5412 46bef8e4728e9985ca80474883d06159 "bibtex paper"
-  "paper.out" 1796832686.10537 1658 17622bcbba316f6c30949b3e09a1ad23 "pdflatex"
-  "paper.tex" 1796832684.39775 22550 9b9a832f5925f66a750207fcc58d38b8 ""
+  "paper.aux" 1796832830.21465 5521 3b9914fd556ab45d265e6a4883a1e8a9 "pdflatex"
+  "paper.bbl" 1796832829.44267 5412 46bef8e4728e9985ca80474883d06159 "bibtex paper"
+  "paper.out" 1796832830.21465 1658 a164786dcd968c755696ab6d1f54eba1 "pdflatex"
+  "paper.tex" 1796832828.30722 24608 d37f81b3473857b78e99cc0162c13470 ""
   "tables.tex" 1796831602.891 1776 9046a09d66a9500cd8998bb1dc460cb1 ""
   (generated)
   "paper.aux"

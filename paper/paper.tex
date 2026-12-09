@@ -89,7 +89,21 @@ revisions, licence aliases. Normalisation is part of the method; the ablation (S
 \textbf{Cross-BOM rules.} (C09) an AI-BOM runtime must be able to load the model format and must appear in the SBOM;
 (C14) a CBOM TLS claim is checked against the configuration and against the OpenSSL version in the SBOM; (C18) a CBOM claim of a
 post-quantum KEM must be reflected in the TLS key-exchange configuration. Example: a CBOM states TLS~1.3 while the SBOM
-lists OpenSSL~1.0.2u; neither BOM is syntactically wrong, and only the pair exposes the contradiction.
+lists OpenSSL~1.0.2u; neither BOM is syntactically wrong, and only the pair exposes the contradiction (Fig.~\ref{fig:cross}).
+
+\begin{figure}[t]\centering
+\resizebox{\columnwidth}{!}{\begin{tikzpicture}[font=\scriptsize,
+  b/.style={draw,rounded corners=2pt,align=center,inner sep=3pt,fill=gray!8},ar/.style={-{Stealth[length=1.8mm]},thick}]
+\node[b,fill=blue!8](sb){SBOM\\OpenSSL 1.0.2u};
+\node[b,fill=blue!8,right=14mm of sb](cb){CBOM\\TLS 1.3 claimed};
+\node[b,below=6mm of sb](dv){Device\\ELF string, config};
+\node[b,fill=orange!15,below=6mm of cb](fd){C14 cross-BOM\\\textsc{confirmed}};
+\draw[ar,red!70!black](sb)--node[above]{contradict}(cb);
+\draw[ar](sb)--(dv);\draw[ar](cb)--(fd);\draw[ar](dv)--(fd);
+\end{tikzpicture}}
+\caption{A cross-BOM contradiction: each BOM is valid alone; the pair is not.}\Description{Two BOM boxes, SBOM with OpenSSL 1.0.2u and CBOM claiming TLS 1.3, contradict each other; with the device evidence they yield a confirmed C14 finding.}
+\label{fig:cross}\end{figure}
+
 
 \textbf{Taxonomy.} Table~\ref{tab:tax} lists the classes. C01--C12 follow the Track~2 list; C13 (code-executing pickle),
 C14 and C18 (CBOM consistency) and C16--C17 (shadow models; GGUF tokenizer, chat-template and file-type claims) are additions. C15 is informational: it lists every RSA, elliptic-curve or Diffie--Hellman asset in certificates, configuration and the CBOM (status \textsc{review}) for migration planning, and each report carries an RSA/PQC exposure summary. It does not say that these algorithms are broken today; RSA below 2048 bits remains C06.
@@ -121,9 +135,25 @@ The generator builds one bundle per seed: an unpacked device (\texttt{rootfs/}),
 in different formats per device. Clean bundles carry benign variations that naive diffing flags (name case and underscores, Debian
 epochs, licence aliases) and opaque components whose correct answer is \textsc{unverifiable}. Each bundle receives
 0--3 injected faults from the 17 fault classes; RSA-heavy device variants (different on dev and test) supply the C15 ground truth. The BOMs of ten sampled dev seeds validate against the CycloneDX~1.6 JSON schema in the test suite.
-\textbf{Protocol and v1/v2.} Dev seeds 0--59 were used for developing rules; the rules were frozen (git tag \texttt{rules-frozen}, v1) and test seeds
+\textbf{Protocol and v1/v2} (Fig.~\ref{fig:proto}). Dev seeds 0--59 were used for developing rules; the rules were frozen (git tag \texttt{rules-frozen}, v1) and test seeds
 1000--1059 were evaluated once. We then ran v1 on real OpenWrt firmware and on hand-built evasion cases, which exposed failures (below). The fixes, plus the C15 class, form v2, frozen under a new tag (\texttt{rules-frozen-v2}) before a fresh split, test seeds 2000--2059 with variants not used on dev, was generated and evaluated once. Tables and numbers in this paper are from the v2 run; v1 numbers are from its own run. We did not run v1 rules on the v2 split. (An earlier smoke run of the initial code on the v1 test split preceded all rule changes and is not a result.) All devices, versions and advisories are
 synthetic; advisory identifiers start with \texttt{SYN-}.
+
+
+\begin{figure}[t]\centering
+\resizebox{\columnwidth}{!}{\begin{tikzpicture}[font=\scriptsize,
+  b/.style={draw,rounded corners=2pt,align=center,inner sep=3pt,minimum height=8mm},ar/.style={-{Stealth[length=1.8mm]},thick}]
+\node[b,fill=blue!8](d){Dev seeds 0--59\\develop rules};
+\node[b,fill=gray!15,right=5mm of d](f1){Freeze v1\\tag};
+\node[b,fill=green!10,right=5mm of f1](t1){Test 1000--1059\\once: 99/100};
+\node[b,fill=red!10,below=6mm of t1](rw){Real OpenWrt +\\evasion cases: v1 fails};
+\node[b,fill=blue!8,left=5mm of rw](fx){Fix, add C15\\(dev only)};
+\node[b,fill=gray!15,left=5mm of fx](f2){Freeze v2\\tag};
+\node[b,fill=green!10,below=6mm of f2](t2){Fresh test\\2000--2059, once};
+\draw[ar](d)--(f1);\draw[ar](f1)--(t1);\draw[ar](t1)--(rw);\draw[ar](rw)--(fx);\draw[ar](fx)--(f2);\draw[ar](f2)--(t2);
+\end{tikzpicture}}
+\caption{Evaluation protocol. Each frozen version is tested on a split generated after its freeze, once.}\Description{Flow: develop on dev seeds, freeze v1, run test once, find failures on real firmware and evasion cases, fix, freeze v2, run a fresh test split once.}
+\label{fig:proto}\end{figure}
 
 \textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth.
 We report micro precision, recall and F1, status accuracy, the false-negative rate, and wall-clock time per bundle; per-class numbers
