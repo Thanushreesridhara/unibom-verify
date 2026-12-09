@@ -26,8 +26,20 @@ RUNTIME_FOR_FORMAT = {
 DEPRECATED = re.compile(
     r"(?i)(?<![a-z0-9])(md5|md4|sha-?1|3des|des|rc4|rc2|ecb|null|export|sslv2|sslv3|"
     r"tlsv1(?:\.[01])?(?![.\d])|tls ?1\.[01](?!\d))(?![a-z0-9])")
+KNOWN_RUNTIMES = {r for rts in RUNTIME_FOR_FORMAT.values() for r in rts}
+EXCLUSION = re.compile(r"!\+?[A-Za-z0-9_@=.\-]+")  # OpenSSL cipher-string exclusions, e.g. "!MD5:!aNULL"
 TLS_KEYS = {"tls_min_version", "min_tls_version"}
 OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3"}
+
+
+def _lic_set(values, nl) -> set[str]:
+    """Normalised licence identifiers, splitting SPDX-style expressions on OR / AND / WITH."""
+    out = set()
+    for v in values:
+        for part in re.split(r"\s+(?:OR|AND|WITH)\s+|[()]", v, flags=re.I):
+            if part.strip():
+                out.add(nl(part))
+    return out
 
 
 def _tls_version(value: str):
@@ -81,8 +93,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 subj = f"{p.eco}:{nn(p.name)}"
                 if not veq(d.version, p.version, p.eco):
                     F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {p.version}", [p.source]))
-                if p.license and d.licenses and nl(d.licenses[0]) != nl(p.license):
-                    F.append(Finding("C12", subj, CONFIRMED, f"declared licence {d.licenses[0]}, package metadata says {p.license}", [p.source]))
+                if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)):
+                    F.append(Finding("C12", subj, CONFIRMED, f"declared licence {", ".join(d.licenses)}, package metadata says {p.license}", [p.source]))
             elif d.eco == "generic" or d.props.get("unibom:path"):
                 path = d.props.get("unibom:path", "")
                 if not path or not (root / path).exists():
@@ -122,7 +134,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             F.append(Finding("C07", c.path, CONFIRMED, "self-signed end-entity certificate", [c.path]))
         if (c.key_type == "RSA" and c.key_bits < 2048) or (c.key_type == "EC" and c.key_bits < 224):
             F.append(Finding("C06", c.path, CONFIRMED, f"{c.key_type}-{c.key_bits} key", [c.path]))
-        if c.sig_hash in {"md5", "sha1"}:
+        if c.sig_hash in {"md5", "sha1"} and not c.is_ca:
             F.append(Finding("C05", f"{c.path}:signature", CONFIRMED, f"certificate signed with {c.sig_hash}", [c.path]))
     for cfg in ev.cfgs:
         bad = False
@@ -130,7 +142,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             v = _tls_version(cfg.value)
             bad = v is not None and v < (1, 2)
         else:
-            bad = bool(DEPRECATED.search(cfg.value))
+            bad = bool(DEPRECATED.search(EXCLUSION.sub("", cfg.value)))
         if bad:
             F.append(Finding("C05", f"{cfg.path}:{cfg.key}", CONFIRMED, f"{cfg.key} = {cfg.value}", [cfg.path]))
 
@@ -154,6 +166,10 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 claim = a.props.get("unibom:key_bits")
                 if claim and claim.isdigit() and int(claim) != c.key_bits:
                     F.append(Finding("C14", f"cert-claim:{c.path}", CONFIRMED, f"CBOM says {claim}-bit key, certificate has {c.key_bits}", [c.path]))
+        on_device = {c.path for c in ev.certs}
+        for fpath, a in declared_files.items():
+            if fpath and fpath not in on_device:
+                F.append(Finding("C14", f"declared-cert-missing:{fpath}", CONFIRMED, "certificate declared in CBOM not found on device"))
         proto = next((a for a in dc if a.asset_type == "protocol"), None)
         if proto:
             claimed = _tls_version((proto.crypto.get("protocolProperties", {}) or {}).get("version", ""))
@@ -174,7 +190,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
         sbom_names = {nn(d.name) for d in ds}
         for path, m in evmodels.items():
             if path not in dmodels:
-                F.append(Finding("C03", path, CONFIRMED, "model file on device but not in AI-BOM", [path]))
+                F.append(Finding("C03", path, CONFIRMED if m.readable else REVIEW,
+                                 "model file on device but not in AI-BOM" if m.readable
+                                 else "model-like file on device (unparsed) but not in AI-BOM", [path]))
         for path, d in dmodels.items():
             m = evmodels.get(path)
             if m is None:
@@ -208,7 +226,10 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             needed = [nn(x) for x in RUNTIME_FOR_FORMAT.get(m.fmt, [])]
             if rt:
                 if needed and nn(rt) not in needed:
-                    F.append(Finding("C09", path, CONFIRMED, f"AI-BOM runtime {rt} cannot load a {m.fmt} model", [path]))
+                    known = nn(rt) in {nn(x) for x in KNOWN_RUNTIMES}
+                    F.append(Finding("C09", path, CONFIRMED if known else REVIEW,
+                                     f"AI-BOM runtime {rt} cannot load a {m.fmt} model" if known
+                                     else f"AI-BOM runtime {rt} is not in the runtime table for {m.fmt}; check manually", [path]))
                 elif cross and sbom and nn(rt) not in sbom_names:
                     F.append(Finding("C09", path, CONFIRMED, f"AI-BOM runtime {rt} is not listed in the SBOM"))
             if needed and not (set(needed) & installed) and not (cross and set(needed) & sbom_names):
