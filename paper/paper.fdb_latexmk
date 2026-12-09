@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex paper"] 1796831931.67837 "paper.aux" "paper.bbl" "paper" 1796831932.53421 0
+["bibtex paper"] 1796832685.37989 "paper.aux" "paper.bbl" "paper" 1796832686.21909 0
   "./references.bib" 1796831688.76474 2462 07524a5730cde548965d2de2930c4336 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/acmart/ACM-Reference-Format.bst" 1680299675 90332 18dc4e5c9b5c2ddd337e9f97727d04f1 ""
-  "paper.aux" 1796831932.43762 4735 cace2e3a907675f2853e038387f5837c "pdflatex"
+  "paper.aux" 1796832686.10537 4855 af8a7a44a11dd8070743833c0dcc925f "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1796831931.70144 "paper.tex" "paper.pdf" "paper" 1796831932.53445 0
+["pdflatex"] 1796832685.39894 "paper.tex" "paper.pdf" "paper" 1796832686.21925 0
   "/etc/texmf/web2c/texmf.cnf" 1796830029.27403 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
@@ -226,10 +226,10 @@
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796830058 6830994 3780480f25d13af0844b58ba37993094 ""
   "fig_recall_test.pdf" 1796831646.48109 14853 01600a7005b67e76889e138d87fbc71a ""
   "numbers.tex" 1796831602.89169 911 e58673245dec2b0aea2886928b31940b ""
-  "paper.aux" 1796831932.43762 4735 cace2e3a907675f2853e038387f5837c "pdflatex"
-  "paper.bbl" 1796831931.69768 5412 46bef8e4728e9985ca80474883d06159 "bibtex paper"
-  "paper.out" 1796831932.43762 1477 551d0184ed73ff404f9ecb359a45400a "pdflatex"
-  "paper.tex" 1796831930.66814 20441 4902a3edc3721aad250ade209db70d46 ""
+  "paper.aux" 1796832686.10537 4855 af8a7a44a11dd8070743833c0dcc925f "pdflatex"
+  "paper.bbl" 1796832685.39185 5412 46bef8e4728e9985ca80474883d06159 "bibtex paper"
+  "paper.out" 1796832686.10537 1658 17622bcbba316f6c30949b3e09a1ad23 "pdflatex"
+  "paper.tex" 1796832684.39775 22550 9b9a832f5925f66a750207fcc58d38b8 ""
   "tables.tex" 1796831602.891 1776 9046a09d66a9500cd8998bb1dc460cb1 ""
   (generated)
   "paper.aux"
