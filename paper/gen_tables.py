@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-R = Path(__file__).resolve().parent.parent / "results"
+RR = Path(__file__).resolve().parent.parent / "results"
+R = RR / "v2" / "test"          # v2 test split (rules-frozen-v2); v1 results stay in results/
 L = lambda t: json.load(open(R / f"{t}_test.json"))
 u, nn, nc = L("unibom"), L("unibom_no_normalize"), L("unibom_no_cross")
 b1, b1r, b2, b3, b4, b5, b0 = (L(t) for t in ("b1_normalized", "b1_raw", "b2", "b3", "b4", "b5", "b0"))
@@ -13,7 +14,7 @@ ms = lambda r: f"{r['runtime_s']['median'] * 1000:.0f}"
 rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-BOM rules", nc),
         ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
         ("B2 Grype (real CVE data)", b2), ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
-T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 100 ground-truth findings). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\\label{tab:overall}",
+T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\\label{tab:overall}",
      "\\small\\begin{tabular}{@{}lrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & ms\\\\\\midrule"]
 for n, r in rows:
     m = r["micro"]
@@ -33,6 +34,9 @@ for c in cls:
 T += ["\\bottomrule\\end{tabular}\\end{table}", ""]
 (Path(__file__).parent / "tables.tex").write_text("\n".join(T))
 
+v1 = json.load(open(RR / "unibom_test.json"))
+fw1, fw2 = (json.load(open(RR / f"real_firmware_{v}.json")) for v in ("v1", "v2"))
+ad1, ad2 = (json.load(open(RR / f"adversarial_{v}.json"))["cases"] for v in ("v1", "v2"))
 m = u["micro"]
 N = {
     "uTP": m["tp"], "uFP": m["fp"], "uFN": m["fn"], "uP": f(m["precision"]), "uR": f(m["recall"]), "uF": f(m["f1"]),
@@ -40,6 +44,12 @@ N = {
     "nnFP": nn["micro"]["fp"], "nnFN": nn["micro"]["fn"], "nnTP": nn["micro"]["tp"],
     "ncTP": nc["micro"]["tp"], "ncFN": nc["micro"]["fn"],
     "bvTP": b5["micro"]["tp"], "bvFN": b5["micro"]["fn"], "bvR": f(b5["micro"]["recall"]),
+    "gt": m["tp"] + m["fn"], "iTP": u["informational_c15"]["tp"], "iFP": u["informational_c15"]["fp"], "iFN": u["informational_c15"]["fn"],
+    "vTP": v1["micro"]["tp"], "vFP": v1["micro"]["fp"], "vFN": v1["micro"]["fn"], "vGT": v1["micro"]["tp"] + v1["micro"]["fn"],
+    "rwTwo": fw2["r2_drift"]["tp"], "rwTwoN": fw2["r2_drift"]["truth"], "rwThree": fw2["r3_mutation"]["tp"], "rwThreeN": fw2["r3_mutation"]["truth"],
+    "rwTwoOld": fw1["r2_drift"]["tp"], "rwThreeOld": fw1["r3_mutation"]["tp"],
+    "advHit": sum(1 for c in ad2 if c["id"].startswith("A") and c["detected"]), "advN": sum(1 for c in ad2 if c["id"].startswith("A")),
+    "advOld": sum(1 for c in ad1 if c["id"].startswith("A") and c["detected"]),
     "syftMed": f"{b1['runtime_s']['median'] * 1000:.0f}", "rawFP": b1r["micro"]["fp"], "grypeFP": b2["micro"]["fp"],
 }
 (Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))
