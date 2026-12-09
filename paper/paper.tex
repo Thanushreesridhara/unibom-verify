@@ -42,7 +42,7 @@ CycloneDX~1.6, standardised as ECMA-424~\cite{ecma424}, represents software, cry
 elements~\cite{ntia2021minimum} define what an SBOM must contain, not whether the content is correct. Empirical work on
 SBOMs~\cite{xia2023sbom,zahan2023sbom} and on AI-BOM completeness~\cite{erfan2026aibom} studies BOM content and generation, not
 verification against device evidence. Malicious code in pre-trained model hubs~\cite{zhao2024modelsarecodes} motivates our unsafe-pickle check.
-Syft and Grype~\cite{anchoresyft,anchoregrype} generate SBOMs from a filesystem and match them to vulnerabilities; we use them as baselines.
+Post-quantum migration is a further reason to inventory cryptographic assets: NIST has standardised ML-KEM, ML-DSA and SLH-DSA~\cite{nistfips203,nistfips204,nistfips205} and has published a draft transition plan that identifies RSA, elliptic-curve and finite-field Diffie--Hellman algorithms as quantum-vulnerable~\cite{nistir8547}. Planning that migration needs to know where such algorithms are used, which is what a verified CBOM should say. Syft and Grype~\cite{anchoresyft,anchoregrype} generate SBOMs from a filesystem and match them to vulnerabilities; we use them as baselines.
 
 \section{Problem Definition and Threat Model}
 Given an unpacked device root filesystem and its three BOMs, decide for each claim whether the device supports it.
@@ -176,7 +176,7 @@ Grype reports \ngrypeFP{} matches against real vulnerability data that are not c
 \textbf{Ablations.} Without normalisation UniBOM-Verify produces \nnnFP{} false positives (\nnnTP{} true positives, \nnnFN{} misses), so normalisation is
 essential. Without the cross-BOM rules it loses a cross-BOM finding (\nncTP{} true positives, \nncFN{} miss on this split), which no single-BOM tool can emit; the effect is small here because few injected faults are cross-BOM.
 
-\textbf{C15 and RSA/PQC exposure.} The informational class reports \niTP{} true positives, \niFP{} false positives and \niFN{} misses against the generator's list of public-key assets. This is agreement with a generator, again, and its value is the per-device summary (assets found, declared, undeclared, PQC declared), not a detection rate.
+\textbf{C15 and RSA/PQC exposure.} The informational class reports \niTP{} true positives, \niFP{} false positives and \niFN{} misses against the generator's list of public-key assets. This is agreement with a generator, again, and its value is the per-device summary, not a detection rate. Over the \npqDev{} synthetic test devices the summaries record \npqFound{} public-key assets on the devices (\npqCert{} certificate keys, \npqCfg{} configuration entries), \npqDecl{} CBOM entries that name such algorithms, \npqUndecl{} assets found on a device but absent from its CBOM, and \npqDeclDev{} devices that declare any post-quantum algorithm. On the \npqRealN{} real OpenWrt images (no CBOM) the readout lists one asset each, the bundled CA certificate store (\npqRealCerts{} certificates, with EC-256, EC-384, RSA-2048 and RSA-4096 keys); these are trust anchors, not device keys, and the readout is an observation, not a rate. It is migration-planning information and does not say that these algorithms are broken today.
 
 \textbf{Runtime.} Median time was \nuMed{}~ms per bundle (p95 \nuPnn{}~ms).
 Syft needs \nsyftMed{}~ms per bundle. The bundles are tiny; these numbers say nothing about real firmware images.

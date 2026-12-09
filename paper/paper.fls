@@ -367,11 +367,11 @@ INPUT /usr/share/texlive/texmf-dist/tex/latex/cmap/ot1tt.cmap
 INPUT /usr/share/texlive/texmf-dist/tex/latex/cmap/ot1tt.cmap
 INPUT /usr/share/texlive/texmf-dist/tex/latex/cmap/ot1tt.cmap
 INPUT /usr/share/texlive/texmf-dist/tex/latex/cmap/ot1tt.cmap
+INPUT /var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 INPUT /usr/share/texlive/texmf-dist/tex/latex/cmap/ot1tt.cmap
 INPUT /usr/share/texlive/texmf-dist/tex/latex/cmap/ot1tt.cmap
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmcsc10.tfm
-INPUT /var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmcsc10.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx9.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr8.tfm
@@ -381,8 +381,6 @@ INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm10.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmti9.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss9.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss8.tfm
 INPUT ./tables.tex
 INPUT ./tables.tex
 INPUT tables.tex
@@ -391,6 +389,8 @@ INPUT ./fig_recall_test.pdf
 INPUT ./fig_recall_test.pdf
 INPUT ./fig_recall_test.pdf
 INPUT ./fig_recall_test.pdf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss9.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss8.tfm
 INPUT ./paper.bbl
 INPUT ./paper.bbl
 INPUT paper.bbl

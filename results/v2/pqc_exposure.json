@@ -1,0 +1,68 @@
+{
+ "synthetic_v2_test": {
+  "devices": 60,
+  "assets found": 251,
+  "certificate keys": 120,
+  "config entries": 131,
+  "declared in CBOM": 126,
+  "undeclared": 87,
+  "RSA < 2048 (C06)": 1,
+  "devices_declaring_pqc": 3
+ },
+ "real_openwrt": {
+  "x86-23.05.0": {
+   "summary": {
+    "assets_found_total": 1,
+    "certificate_keys": 1,
+    "config_entries": 0,
+    "declared_in_cbom": 0,
+    "undeclared": 1,
+    "rsa_below_2048": 0,
+    "pqc_declared": false,
+    "pqc_algorithms": []
+   },
+   "c15": [
+    {
+     "subject": "etc/ssl/certs/ca-certificates.crt",
+     "detail": "certificate key(s) EC-256, EC-384, RSA-2048, RSA-4096 at etc/ssl/certs/ca-certificates.crt (140)"
+    }
+   ]
+  },
+  "x86-23.05.5": {
+   "summary": {
+    "assets_found_total": 1,
+    "certificate_keys": 1,
+    "config_entries": 0,
+    "declared_in_cbom": 0,
+    "undeclared": 1,
+    "rsa_below_2048": 0,
+    "pqc_declared": false,
+    "pqc_algorithms": []
+   },
+   "c15": [
+    {
+     "subject": "etc/ssl/certs/ca-certificates.crt",
+     "detail": "certificate key(s) EC-256, EC-384, RSA-2048, RSA-4096 at etc/ssl/certs/ca-certificates.crt (140)"
+    }
+   ]
+  },
+  "ath79-23.05.5": {
+   "summary": {
+    "assets_found_total": 1,
+    "certificate_keys": 1,
+    "config_entries": 0,
+    "declared_in_cbom": 0,
+    "undeclared": 1,
+    "rsa_below_2048": 0,
+    "pqc_declared": false,
+    "pqc_algorithms": []
+   },
+   "c15": [
+    {
+     "subject": "etc/ssl/certs/ca-certificates.crt",
+     "detail": "certificate key(s) EC-256, EC-384, RSA-2048, RSA-4096 at etc/ssl/certs/ca-certificates.crt (140)"
+    }
+   ]
+  }
+ }
+}

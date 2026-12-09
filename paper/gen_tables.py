@@ -34,6 +34,8 @@ for c in cls:
 T += ["\\bottomrule\\end{tabular}\\end{table}", ""]
 (Path(__file__).parent / "tables.tex").write_text("\n".join(T))
 
+px = json.load(open(RR / "v2" / "pqc_exposure.json"))
+sx, rx = px["synthetic_v2_test"], px["real_openwrt"]
 v1 = json.load(open(RR / "unibom_test.json"))
 fw1, fw2 = (json.load(open(RR / f"real_firmware_{v}.json")) for v in ("v1", "v2"))
 ad1, ad2 = (json.load(open(RR / f"adversarial_{v}.json"))["cases"] for v in ("v1", "v2"))
@@ -50,6 +52,7 @@ N = {
     "rwTwoOld": fw1["r2_drift"]["tp"], "rwThreeOld": fw1["r3_mutation"]["tp"],
     "advHit": sum(1 for c in ad2 if c["id"].startswith("A") and c["detected"]), "advN": sum(1 for c in ad2 if c["id"].startswith("A")),
     "advOld": sum(1 for c in ad1 if c["id"].startswith("A") and c["detected"]),
+    "pqDev": sx["devices"], "pqFound": sx["assets found"], "pqCert": sx["certificate keys"], "pqCfg": sx["config entries"], "pqDecl": sx["declared in CBOM"], "pqUndecl": sx["undeclared"], "pqDeclDev": sx["devices_declaring_pqc"], "pqRealN": len(rx), "pqRealCerts": sorted({c["detail"].split("(")[-1].rstrip(")") for v in rx.values() for c in v["c15"]})[0],
     "syftMed": f"{b1['runtime_s']['median'] * 1000:.0f}", "rawFP": b1r["micro"]["fp"], "grypeFP": b2["micro"]["fp"],
 }
 (Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))
