@@ -14,7 +14,7 @@ Produced after the git tag `rules-frozen` (commit 3be5142). The test split was r
 The miss is reported as it came out and counted in recall (0.990). It was not corrected after the test run, because the
 generator is frozen (project rule: dev/test discipline). Without the artefact the recall on this split would be 1.000, but that
 corrected figure is not a result of this evaluation. An earlier run of the unmodified starter on this split missed a
-different case (an uncovered weak DH group, C06); the frozen generator no longer produces that variant on this split.
+different case (an uncovered weak DH group, C06); that variant did not occur on this split in the frozen run.
 
 Status accuracy on the true positives: 1.000. Per-class counts (TP/FP/FN) are in `results/unibom_test.json`.
 
