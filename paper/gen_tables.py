@@ -1,0 +1,46 @@
+"""Build paper/tables.tex and paper/numbers.tex from results/*_test.json (no number is typed by hand)."""
+import json
+from pathlib import Path
+
+R = Path(__file__).resolve().parent.parent / "results"
+L = lambda t: json.load(open(R / f"{t}_test.json"))
+u, nn, nc = L("unibom"), L("unibom_no_normalize"), L("unibom_no_cross")
+b1, b1r, b2, b3, b4, b5, b0 = (L(t) for t in ("b1_normalized", "b1_raw", "b2", "b3", "b4", "b5", "b0"))
+f = lambda x: "--" if x is None else f"{x:.3f}"
+ms = lambda r: f"{r['runtime_s']['median'] * 1000:.0f}"
+
+# Table: overall
+rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-BOM rules", nc),
+        ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
+        ("B2 Grype (real CVE data)", b2), ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
+T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 100 ground-truth findings). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\\label{tab:overall}",
+     "\\small\\begin{tabular}{@{}lrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & ms\\\\\\midrule"]
+for n, r in rows:
+    m = r["micro"]
+    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {f(m['precision'])} & {f(m['recall'])} & {f(m['f1'])} & {ms(r)}\\\\")
+T += ["\\bottomrule\\end{tabular}\\end{table}", ""]
+
+# Table: per class
+cls = sorted(u["per_class"])
+T += ["\\begin{table}[t]\\caption{Per-class results on the test split (synthetic). n: ground-truth findings. UniBOM columns: TP/FP/FN. Union: TP of B5. -- : no baseline can emit the class.}\\label{tab:perclass}",
+      "\\small\\begin{tabular}{@{}lrcr@{}}\\toprule", "Class & n & UniBOM TP/FP/FN & B5 TP\\\\\\midrule"]
+can = {"C01", "C02", "C03", "C05", "C06", "C07", "C13"}
+for c in cls:
+    p = u["per_class"][c]
+    n = p["tp"] + p["fn"]
+    b = b5["per_class"].get(c, {"tp": 0})["tp"] if c in can else None
+    T.append(f"{c} & {n} & {p['tp']}/{p['fp']}/{p['fn']} & {'--' if b is None else b}\\\\")
+T += ["\\bottomrule\\end{tabular}\\end{table}", ""]
+(Path(__file__).parent / "tables.tex").write_text("\n".join(T))
+
+m = u["micro"]
+N = {
+    "uTP": m["tp"], "uFP": m["fp"], "uFN": m["fn"], "uP": f(m["precision"]), "uR": f(m["recall"]), "uF": f(m["f1"]),
+    "uStatus": f(u["status_accuracy"]), "uMed": ms(u), "uPnn": f"{u['runtime_s']['p95'] * 1000:.0f}",
+    "nnFP": nn["micro"]["fp"], "nnFN": nn["micro"]["fn"], "nnTP": nn["micro"]["tp"],
+    "ncTP": nc["micro"]["tp"], "ncFN": nc["micro"]["fn"],
+    "bvTP": b5["micro"]["tp"], "bvFN": b5["micro"]["fn"], "bvR": f(b5["micro"]["recall"]),
+    "syftMed": f"{b1['runtime_s']['median'] * 1000:.0f}", "rawFP": b1r["micro"]["fp"], "grypeFP": b2["micro"]["fp"],
+}
+(Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))
+print(N)

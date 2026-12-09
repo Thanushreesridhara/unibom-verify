@@ -1,0 +1,36 @@
+\begin{table}[t]\caption{Test split (60 synthetic bundles, 100 ground-truth findings). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\label{tab:overall}
+\small\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Tool & TP & FP & FN & P & R & F1 & ms\\\midrule
+UniBOM-Verify & 99 & 0 & 1 & 1.000 & 0.990 & 0.995 & 23\\
+\ \ no normalisation & 96 & 706 & 4 & 0.120 & 0.960 & 0.213 & 4\\
+\ \ no cross-BOM rules & 96 & 0 & 4 & 1.000 & 0.960 & 0.980 & 5\\
+B0 schema validator & 0 & 0 & 100 & -- & 0.000 & -- & 3\\
+B1 Syft+diff (normalised) & 6 & 0 & 94 & 1.000 & 0.060 & 0.113 & 761\\
+B1 Syft+diff (raw) & 6 & 260 & 94 & 0.023 & 0.060 & 0.033 & 762\\
+B2 Grype (real CVE data) & 4 & 256 & 96 & 0.015 & 0.040 & 0.022 & 1622\\
+B3 picklescan & 3 & 0 & 97 & 1.000 & 0.030 & 0.058 & 1\\
+B4 crypto stand-in & 15 & 0 & 85 & 1.000 & 0.150 & 0.261 & 1\\
+B5 union (B1+B3+B4) & 24 & 0 & 76 & 1.000 & 0.240 & 0.387 & 758\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[t]\caption{Per-class results on the test split (synthetic). n: ground-truth findings. UniBOM columns: TP/FP/FN. Union: TP of B5. -- : no baseline can emit the class.}\label{tab:perclass}
+\small\begin{tabular}{@{}lrcr@{}}\toprule
+Class & n & UniBOM TP/FP/FN & B5 TP\\\midrule
+C01 & 2 & 2/0/0 & 0\\
+C02 & 24 & 24/0/0 & 4\\
+C03 & 6 & 6/0/0 & 2\\
+C04 & 8 & 8/0/0 & --\\
+C05 & 2 & 2/0/0 & 2\\
+C06 & 9 & 9/0/0 & 9\\
+C07 & 4 & 4/0/0 & 4\\
+C08 & 6 & 6/0/0 & --\\
+C09 & 7 & 7/0/0 & --\\
+C10 & 5 & 5/0/0 & --\\
+C11 & 7 & 7/0/0 & --\\
+C12 & 1 & 1/0/0 & --\\
+C13 & 3 & 3/0/0 & 3\\
+C14 & 3 & 2/0/1 & --\\
+C15 & 7 & 7/0/0 & --\\
+C16 & 5 & 5/0/0 & --\\
+C17 & 1 & 1/0/0 & --\\
+\bottomrule\end{tabular}\end{table}

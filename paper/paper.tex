@@ -1,0 +1,162 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\input{numbers.tex}
+
+\begin{document}
+\title{UniBOM-Verify: Checking SBOM, CBOM and AI-BOM Claims Against the Device, and Against Each Other}
+
+% TODO(author): replace with your real name and affiliation (single-blind review: names are allowed).
+\author{Author Name}
+\affiliation{\institution{Institution}\country{Country}}
+\email{author@example.org}
+
+\begin{abstract}
+SBOMs, CBOMs and AI-BOMs are declarations: they are produced from metadata and rarely checked against the device,
+and never against each other. We present UniBOM-Verify, an open-source verifier that extracts static evidence from an
+unpacked IoT filesystem (packages, ELF version strings, model files, certificates, configuration), checks each
+CycloneDX~1.6 BOM against that evidence, and checks the three BOMs against one another. Every finding is labelled
+\textsc{confirmed}, \textsc{review} or \textsc{unverifiable}. We define a 17-class taxonomy, a seeded synthetic benchmark with ground truth and a
+dev/test split, and compare with Syft, Grype, picklescan and a crypto stand-in. On the synthetic test split
+(60 bundles, 100 ground-truth findings) UniBOM-Verify reports \nuTP{} true positives, \nuFP{} false positives and
+\nuFN{} miss; the best combination of single-domain baselines finds \nbvTP{} of 100. These results are internal to
+a synthetic benchmark written by the same author as the rules and do not estimate detection rates on real devices.
+A small check on real public models and a \texttt{python:3.12-slim} root filesystem shows that extraction works on real files.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Transparency for IoT supply chains increasingly relies on bills of materials: SBOMs for software, CBOMs for cryptographic
+assets and AI-BOMs for models. A BOM is, however, a claim. Studies of SBOM practice report open
+challenges in tooling and adoption~\cite{xia2023sbom,zahan2023sbom}, and measurements of AI-BOMs find that generated documents are structurally
+complete but weak on AI-specific documentation~\cite{erfan2026aibom}. Nobody checks whether the declared components,
+digests, key sizes and runtimes match what is on the device, and the three BOMs of one device are checked, if at all,
+one by one. A CBOM that claims TLS~1.3 next to an SBOM that lists OpenSSL~1.0.2, or an AI-BOM that names a runtime missing
+from the SBOM, is invisible to single-BOM tools.
+
+We contribute (i) UniBOM-Verify, a verifier with a 17-class taxonomy that separates what is verified automatically,
+what needs review and what stays unverifiable, including cross-BOM consistency rules; (ii) an open, seeded synthetic
+benchmark with ground truth and a frozen-rules protocol; (iii) an evaluation against existing tools and ablations, with a
+full error analysis. We do not claim novelty for individual checks such as digest or expiry; the claim is the unified
+verification and the benchmark.
+
+\section{Background and Related Work}
+CycloneDX~1.6, standardised as ECMA-424~\cite{ecma424}, represents software, cryptographic assets
+(CBOM) and machine-learning models (ML-BOM, used here as AI-BOM) in one JSON schema. The NTIA minimum
+elements~\cite{ntia2021minimum} define what an SBOM must contain, not whether the content is correct. Empirical work on
+SBOMs~\cite{xia2023sbom,zahan2023sbom} and on AI-BOM completeness~\cite{erfan2026aibom} studies BOM content and generation, not
+verification against device evidence. Malicious code in pre-trained model hubs~\cite{zhao2024modelsarecodes} motivates our unsafe-pickle check.
+Generators such as Syft~\cite{syft} produce SBOMs from a filesystem and Grype~\cite{grype} matches them to vulnerabilities; we use them as baselines.
+
+\section{Problem Definition and Threat Model}
+Given an unpacked device root filesystem and its three BOMs, decide for each claim whether the device supports it.
+A finding is \textsc{confirmed} when deterministic evidence supports it, \textsc{review} when it rests on a heuristic or partial
+evidence, and \textsc{unverifiable} when the evidence is inaccessible (encrypted or opaque content, no package inventory).
+The BOM author is treated as potentially mistaken or careless, not as an adaptive adversary. Out of scope: firmware
+unpacking, dynamic analysis, SPDX, and statically linked components without version strings.
+
+\section{Approach}
+\textbf{Pipeline.} Collect the rootfs and BOMs $\rightarrow$ extract evidence $\rightarrow$ normalise names, versions
+and licences $\rightarrow$ apply per-BOM rules $\rightarrow$ apply cross-BOM rules $\rightarrow$ label status $\rightarrow$ JSON/Markdown report.
+All analysis is static. Evidence comes from pip \texttt{dist-info}, the dpkg status file, version strings in ELF
+binaries (OpenSSL, BusyBox), GGUF, safetensors and ONNX headers read with their libraries, pickle streams read with
+\texttt{pickletools} (never loaded), PEM certificates, and crypto settings in \texttt{etc/} configuration files.
+
+\textbf{Normalisation.} Real BOMs and devices differ harmlessly: \texttt{PyYAML} vs \texttt{pyyaml}, Debian epochs and
+revisions, licence aliases. Normalisation is part of the method; the ablation (Sec.~\ref{sec:results}) shows its effect.
+
+\textbf{Cross-BOM rules.} (C09) an AI-BOM runtime must be able to load the model format and must appear in the SBOM;
+(C14) a CBOM TLS claim is checked against the configuration and against the OpenSSL version in the SBOM; (C15) a CBOM claim of a
+post-quantum KEM must be reflected in the TLS key-exchange configuration. Example: a CBOM states TLS~1.3 while the SBOM
+lists OpenSSL~1.0.2u; neither BOM is syntactically wrong, and only the pair exposes the contradiction.
+
+\textbf{Taxonomy.} Table~\ref{tab:tax} lists the classes. C01--C12 follow the Track~2 list; C13 (code-executing pickle),
+C14--C15 (CBOM consistency) and C16--C17 (shadow models; GGUF tokenizer, chat-template and file-type claims) are additions.
+
+\begin{table*}[t]\caption{Verification taxonomy: evidence and typical status (\textsc{c}onfirmed, \textsc{r}eview, \textsc{u}nverifiable).}\label{tab:tax}
+\small\begin{tabular}{@{}llll@{}}\toprule
+ID & Class & Evidence & Status\\\midrule
+C01 & Declared component missing on device & BOM + inventory & C / U (no inventory)\\
+C02 & Wrong component version & BOM + package or binary string & C / R (binary string) / U (opaque)\\
+C03 & Undeclared dependency or model file & BOM + inventory & C / R (unparsed model-like file)\\
+C04 & Vulnerable component (advisory list) & advisories & C / R (declared only)\\
+C05--C07 & Deprecated crypto; weak key; expired or self-signed certificate & config, certificates, CBOM & C\\
+C08 & Missing AI-BOM metadata & AI-BOM & C\\
+C09 & Inconsistent model/runtime dependency (cross-BOM) & AI-BOM + SBOM + device & C / R (unknown runtime)\\
+C10 & Model claim contradicted by file (digest, size, format, architecture) & AI-BOM + file & C\\
+C11 & Unverifiable provenance (file unreadable) & AI-BOM + file & U\\
+C12 & Wrong or missing licence & BOM + package or model metadata & C\\
+C13 & Code-executing pickle imports & model file & C\\
+C14 & CBOM inconsistent with device or SBOM (cross-BOM) & CBOM + config + certificates + SBOM & C\\
+C15 & CBOM post-quantum claim vs TLS configuration (cross-BOM) & CBOM + config & C\\
+C16 & Shadow model (model magic bytes, unnamed file, not in AI-BOM) & file headers + AI-BOM & C\\
+C17 & GGUF template / tokenizer / file-type claim differs from file & AI-BOM + GGUF metadata & C\\\bottomrule
+\end{tabular}\end{table*}
+
+\section{Benchmark and Methodology}
+The generator builds one bundle per seed: an unpacked device (\texttt{rootfs/}), three CycloneDX~1.6 BOMs and a
+\texttt{truth.json}. There are two device styles (Debian-like with dpkg and pip, vendor-like with ELF blobs and pip) and three models
+in different formats per device. Clean bundles carry benign variations that naive diffing flags (name case and underscores, Debian
+epochs, licence aliases) and opaque components whose correct answer is \textsc{unverifiable}. Each bundle receives
+0--3 injected faults from the 17 classes. The BOMs of ten sampled dev seeds validate against the CycloneDX~1.6 JSON schema in the test suite.
+Dev seeds 0--59 were used for developing rules; the rules were then frozen (git tag \texttt{rules-frozen}) and test seeds
+1000--1059, which include fault variants not used on dev, were evaluated once. (An earlier smoke run of the initial, unmodified code on the test split preceded all rule and generator changes and is not a result.) All devices, versions and advisories are
+synthetic; advisory identifiers start with \texttt{SYN-}.
+
+\textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth.
+We report micro precision, recall and F1, status accuracy, the false-negative rate, and wall-clock time per bundle; per-class numbers
+are in \texttt{results/}.
+
+\textbf{Baselines.} B0 CycloneDX schema validation (structure only); B1 Syft~v1.57.2 on the rootfs diffed
+against the declared SBOM (C01--C03), with the same normalisation as UniBOM and a raw exact-match variant; B2 Grype~v0.122.1 on the Syft SBOM
+(C04, real vulnerability data, therefore reported separately from the synthetic advisories); B3 picklescan on model files (C13);
+B4 a crypto \emph{stand-in}, a plain script written for this benchmark that checks certificates and greps configurations
+(C05--C07); B5 the union of B1 (normalised), B3 and B4. B4 and B5 are constructed comparisons, not existing tools. Classes C08--C12 and C14--C17 have no baseline.
+
+\section{Results}\label{sec:results}
+\input{tables.tex}
+Table~\ref{tab:overall} gives the overall results on the synthetic test split. UniBOM-Verify finds \nuTP{} of 100 ground-truth
+findings with \nuFP{} false positives (precision \nuP, recall \nuR, F1 \nuF) and a status accuracy of \nuStatus{} on the true positives. The union
+of single-domain baselines finds \nbvTP{} (recall \nbvR); the baselines cannot emit most classes (Table~\ref{tab:perclass}),
+and Fig.~\ref{fig:recall} shows recall per class. B1 with raw exact matching produces \nrawFP{} false positives from name and version formatting alone;
+Grype reports \ngrypeFP{} matches against real vulnerability data that are not comparable with the synthetic advisories.
+
+\textbf{Ablations.} Without normalisation UniBOM-Verify produces \nnFP{} false positives (\nnTP{} true positives, \nnFN{} misses), so normalisation is
+essential. Without the cross-BOM rules it loses cross-BOM findings (\ncTP{} true positives, \ncFN{} misses on this split), which no single-BOM tool can emit.
+
+\textbf{Runtime.} Median time was \nuMed{}~ms per bundle for the first, full run (p95 \nuPnn{}~ms); this run read the files with a cold cache, and the two ablation runs that followed took 4--5~ms.
+Syft needs \nsyftMed{}~ms per bundle. The bundles are tiny; these numbers say nothing about real firmware images.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig_recall_test.pdf}
+\caption{Per-class recall on the synthetic test split: UniBOM-Verify vs the union baseline (B5); classes without a baseline have recall 0 by construction.}\label{fig:recall}\end{figure}
+
+\textbf{Case study: cross-BOM contradiction.} In test bundle \texttt{test-1000} (a vendor-style device with the OpenSSL version only in an ELF string), the CBOM states TLS~1.3 and the TLS
+configuration agrees, while the SBOM lists OpenSSL~1.0.2u. Each BOM is syntactically valid, so a schema validator accepts all three, and a software-only inventory diff has no notion of the CBOM claim.
+UniBOM-Verify reports C14 (\texttt{cross:tls-openssl}, \textsc{confirmed}), and the finding disappears when the cross-BOM rules are disabled.
+
+\textbf{Real-artifact check.} On three real public models (a GGUF, a safetensors and an ONNX file from Hugging Face, each under 100~MB) the extractor's
+SHA-256, size and format match \texttt{sha256sum} and the official readers, and the GGUF architecture agrees with the \texttt{gguf} library.
+On a \texttt{python:3.12-slim} root filesystem UniBOM found the same 88 packages as Syft with no version disagreement.
+This shows that extraction works on real files; it is not a detection rate. None of the three real models carried a licence in its file metadata, so a licence claim can
+only be checked against the model card there.
+
+\section{Error Analysis, Limitations and Ethics}
+\textbf{Errors.} UniBOM-Verify has no false positive and one miss on the test split. The miss (test-1015, C14 \texttt{protocol:tls}) is a generator inconsistency, not a rule failure:
+a later injected fault rebuilt the CBOM and erased the earlier TLS claim, while \texttt{truth.json} still lists it. We report it as it came out and did not alter the frozen generator;
+the full list of errors, ablation misses and baseline error causes is in \texttt{results/error\_analysis.md}.
+
+\textbf{Limitations.} The benchmark is synthetic and the same author wrote generator and rules, so near-perfect scores show internal consistency, not performance on real devices.
+The tool starts from an unpacked root filesystem (no firmware unpacking), is static only, supports CycloneDX only, and does not cover TFLite or TensorRT. Encrypted or opaque content is \textsc{unverifiable}
+by design, version strings are the only evidence for stripped binaries, and the advisory list is synthetic. C15 checks a claim-versus-configuration contradiction, not whether quantum-vulnerable crypto is acceptable. We did not
+evaluate real firmware images, adversarial BOM authors, or documentation as an evidence source.
+
+\textbf{Ethics.} All inputs are synthetic or public. Pickle files are analysed with opcode scanning only and are never loaded; nothing is executed and no real system was scanned.
+
+\section{Conclusion}
+Verifying BOM claims against device evidence, and against each other, exposes contradictions that single-BOM tools cannot see. On our synthetic benchmark the approach is consistent
+with its ground truth; whether it transfers to real firmware is the next step. The tool, benchmark, rules and one-command experiments are open source (MIT).
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

@@ -5,3 +5,10 @@ __pycache__
 .venv
 starter/
 data/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.pdf
+!paper/fig_recall_test.pdf
