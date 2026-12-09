@@ -32,7 +32,25 @@ for c in cls:
     b = b5["per_class"].get(c, {"tp": 0})["tp"] if c in can else None
     T.append(f"{c} & {n} & {p['tp']}/{p['fp']}/{p['fn']} & {'--' if b is None else b}\\\\")
 T += ["\\bottomrule\\end{tabular}\\end{table}", ""]
-(Path(__file__).parent / "tables.tex").write_text("\n".join(T))
+
+# Table: topic-level mapping to published guidance (mapping, not compliance)
+Tmain = T; T = []
+MAP = [("SBOM minimum elements~\\cite{ntia2021minimum}", ["C01","C02","C03","C12"]),
+       ("IoT baseline, inventory and vulnerability handling~\\cite{nistir8425}", ["C03","C04"]),
+       ("Cryptography inventory (CBOM)", ["C05","C06","C07","C14"]),
+       ("Post-quantum transition~\\cite{nistfips203,nistir8547}", ["C18"]),
+       ("AI model transparency (AI-BOM)", ["C08","C09","C10","C11","C13","C16","C17"])]
+T += ["\\begin{table}[t]\\caption{Topic-level mapping of finding classes to published guidance (synthetic test split). This is a mapping of which findings give evidence on a topic, not a compliance claim. n: ground-truth findings.}\\label{tab:map}",
+      "\\small\\begin{tabularx}{\\columnwidth}{@{}p{0.40\\columnwidth}p{0.30\\columnwidth}rr@{}}\\toprule", "Topic & Classes & n & TP/FP\\\\\\midrule"]
+for name, cs in MAP:
+    tp = sum(u["per_class"][c]["tp"] for c in cs); fp = sum(u["per_class"][c]["fp"] for c in cs)
+    fn = sum(u["per_class"][c]["fn"] for c in cs)
+    T.append(f"{name} & {', '.join(cs)} & {tp+fn} & {tp}/{fp}\\\\")
+ic = u["informational_c15"]
+T.append(f"Post-quantum migration planning, informational & C15 & {ic['tp']+ic['fn']} & {ic['tp']}/{ic['fp']}\\\\")
+T += ["\\bottomrule\\end{tabularx}\\end{table}", ""]
+(Path(__file__).parent / "tables.tex").write_text("\n".join(Tmain))
+(Path(__file__).parent / "tables_map.tex").write_text("\n".join(T))
 
 px = json.load(open(RR / "v2" / "pqc_exposure.json"))
 sx, rx = px["synthetic_v2_test"], px["real_openwrt"]

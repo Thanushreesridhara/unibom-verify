@@ -402,6 +402,9 @@ INPUT ./paper.bbl
 INPUT ./paper.bbl
 INPUT paper.bbl
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmti7.tfm
+INPUT ./tables_map.tex
+INPUT ./tables_map.tex
+INPUT tables_map.tex
 INPUT /usr/share/texlive/texmf-dist/tex/generic/stringenc/se-pdfdoc.def
 INPUT /usr/share/texlive/texmf-dist/tex/generic/stringenc/se-pdfdoc.def
 INPUT /usr/share/texlive/texmf-dist/tex/generic/stringenc/se-pdfdoc.def

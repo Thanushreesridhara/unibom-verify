@@ -196,6 +196,8 @@ only be checked against the model card there.
 
 \textbf{Fit into a verification pipeline.} The tool reads and writes standard artefacts: CycloneDX~1.6 JSON in, a JSON or Markdown report out, and an optional CycloneDX VEX document for the vulnerable-component findings. It is a command-line program (\texttt{python -m unibom verify}) whose exit status is non-zero when a \textsc{confirmed} finding exists, so it can gate a continuous-integration step; analysis is local, offline and static, with no network access and no execution of firmware or model files. It can follow an existing unpack and SBOM-generation stage and replaces nothing upstream: Syft-style generators produce the BOM, UniBOM-Verify checks it. We have not integrated it with any external pipeline and do not claim compatibility beyond these file formats.
 
+\textbf{Relation to published guidance.} Appendix~\ref{app:map} (Table~\ref{tab:map}) maps finding classes to topics in the NTIA minimum elements, the NIST IoT baseline and the NIST post-quantum documents. It is a topic-level mapping, not a compliance claim.
+
 \textbf{Scope across device types.} The evidence readers cover Debian- and OpenWrt-style package databases, Python packages, ELF version strings, X.509 certificates and the GGUF, safetensors, ONNX and pickle model formats. These cover routers and gateways (our real-firmware sample), and edge-AI devices that ship models, and in principle cameras and industrial controllers built on Linux root filesystems. We evaluated only the synthetic benchmark and OpenWrt images; other device classes (medical, RTOS-based) would need new evidence readers, and statically linked or encrypted components stay \textsc{unverifiable}. The C15 summary gives a device-level view of quantum-vulnerable public-key assets that supports migration planning without asserting any weakness today.
 
 \section{Error Analysis, Limitations and Ethics}
@@ -213,4 +215,8 @@ with its ground truth, and on real OpenWrt images the revised rules work where t
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
+\appendix
+\section{Mapping to Published Guidance}\label{app:map}
+\input{tables_map.tex}
+Each row groups finding classes whose evidence is relevant to the topic, with the synthetic test-split results for the group. A row does not show that a device meets the document; supplier and timestamp fields of the SBOM minimum elements are not checked, and no clause-level mapping is made.
 \end{document}
