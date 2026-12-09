@@ -17,7 +17,7 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 WORK = ROOT / "data/real/resource_bundles"
-NAMES = ["openwrt-23.05.5-x86-64", "openwrt-23.05.0-x86-64", "openwrt-23.05.5-ath79", "python-3.12-slim"]
+NAMES = ["openwrt-23.05.5-x86-64", "openwrt-23.05.0-x86-64", "openwrt-23.05.5-ath79", "python-3.12-slim", "ubuntu-base-22.04.5-arm64"]
 
 
 def coverage(bundle: Path) -> dict:

@@ -1,9 +1,9 @@
 {
   "bundle": "examples/dev-0001",
-  "runtime_s": 0.1331,
+  "runtime_s": 0.11,
   "summary": {
     "CONFIRMED": 3,
-    "REVIEW": 0,
+    "REVIEW": 4,
     "UNVERIFIABLE": 0
   },
   "findings": [
@@ -31,7 +31,51 @@
       "status": "CONFIRMED",
       "message": "CBOM claims TLS 1.3 but SBOM lists openssl 1.0.2u-1+deb9u3",
       "sources": []
+    },
+    {
+      "cls": "C15",
+      "subject": "cbom-cert:etc/ssl/device.pem",
+      "status": "REVIEW",
+      "message": "CBOM certificate entry for etc/ssl/device.pem (EC-256): informational; quantum-vulnerable public-key algorithm, relevant to migration planning",
+      "sources": []
+    },
+    {
+      "cls": "C15",
+      "subject": "etc/app/tls.conf:ciphers",
+      "status": "REVIEW",
+      "message": "ciphers at etc/app/tls.conf offers ECDHE, ECDSA, RSA: informational; quantum-vulnerable public-key algorithm, relevant to migration planning",
+      "sources": [
+        "etc/app/tls.conf"
+      ]
+    },
+    {
+      "cls": "C15",
+      "subject": "etc/ssl/ca.pem",
+      "status": "REVIEW",
+      "message": "certificate key(s) EC-256 at etc/ssl/ca.pem (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning",
+      "sources": [
+        "etc/ssl/ca.pem"
+      ]
+    },
+    {
+      "cls": "C15",
+      "subject": "etc/ssl/device.pem",
+      "status": "REVIEW",
+      "message": "certificate key(s) EC-256 at etc/ssl/device.pem (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning",
+      "sources": [
+        "etc/ssl/device.pem"
+      ]
     }
   ],
+  "rsa_pqc_exposure_summary": {
+    "assets_found_total": 3,
+    "certificate_keys": 2,
+    "config_entries": 1,
+    "declared_in_cbom": 1,
+    "undeclared": 2,
+    "rsa_below_2048": 0,
+    "pqc_declared": false,
+    "pqc_algorithms": []
+  },
   "notes": []
 }

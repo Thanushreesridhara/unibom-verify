@@ -1,40 +1,48 @@
 {
  "openwrt-23.05.5-x86-64": {
-  "unpack_s_median": 0.7341511240010732,
-  "unpack_peak_rss_mib": 231.6171875,
+  "unpack_s_median": 1.0961126590009371,
+  "unpack_peak_rss_mib": 231.59765625,
   "files": 1281,
   "sbom_entries": 942,
-  "verify_s_median": 0.18201674699957948,
-  "verify_peak_rss_mib": 35.23046875,
-  "syft_s_median": 0.8283297080015473,
-  "syft_peak_rss_mib": 209.16796875
+  "verify_s_median": 0.18223045700142393,
+  "verify_peak_rss_mib": 35.30859375,
+  "syft_s_median": 0.9267398609990778,
+  "syft_peak_rss_mib": 210.57421875
  },
  "openwrt-23.05.0-x86-64": {
-  "unpack_s_median": 0.7090822270001809,
-  "unpack_peak_rss_mib": 231.4921875,
+  "unpack_s_median": 0.830073673001607,
+  "unpack_peak_rss_mib": 231.49609375,
   "files": 1279,
   "sbom_entries": 942,
-  "verify_s_median": 0.18296914299935452,
-  "verify_peak_rss_mib": 35.234375,
-  "syft_s_median": 0.8576641809995635,
-  "syft_peak_rss_mib": 209.55078125
+  "verify_s_median": 0.18282071900102892,
+  "verify_peak_rss_mib": 35.140625,
+  "syft_s_median": 0.9282987610022246,
+  "syft_peak_rss_mib": 209.19921875
  },
  "openwrt-23.05.5-ath79": {
-  "unpack_s_median": 0.15184250300080748,
-  "unpack_peak_rss_mib": 23.07421875,
+  "unpack_s_median": 0.17368403400178067,
+  "unpack_peak_rss_mib": 23.0390625,
   "files": 1253,
   "sbom_entries": 930,
-  "verify_s_median": 0.1794220129995665,
-  "verify_peak_rss_mib": 35.48828125,
-  "syft_s_median": 0.8082478239994089,
-  "syft_peak_rss_mib": 210.7109375
+  "verify_s_median": 0.18443145399942296,
+  "verify_peak_rss_mib": 35.3671875,
+  "syft_s_median": 0.8693976149988885,
+  "syft_peak_rss_mib": 214.390625
  },
  "python-3.12-slim": {
   "files": 4905,
   "sbom_entries": 2755,
-  "verify_s_median": 0.7427008910017321,
-  "verify_peak_rss_mib": 43.34765625,
-  "syft_s_median": 0.9977865319997363,
-  "syft_peak_rss_mib": 215.1953125
+  "verify_s_median": 0.7422316619995399,
+  "verify_peak_rss_mib": 43.5625,
+  "syft_s_median": 1.0760003140021581,
+  "syft_peak_rss_mib": 220.671875
+ },
+ "ubuntu-base-22.04.5-arm64": {
+  "files": 2615,
+  "sbom_entries": 2129,
+  "verify_s_median": 0.45920900299825007,
+  "verify_peak_rss_mib": 38.9921875,
+  "syft_s_median": 0.9462488520002807,
+  "syft_peak_rss_mib": 195.18359375
  }
 }

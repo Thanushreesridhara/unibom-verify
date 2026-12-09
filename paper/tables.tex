@@ -1,5 +1,5 @@
 \begin{table*}[t]\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding; FP/bundle: false positives per bundle. FPR is not comparable across tools with different class scopes. Status accuracy is in the text. Median ms: wall-clock per bundle. $^\dagger$Grype uses a real CVE database and reports 259 matches, which are not comparable with the synthetic \texttt{SYN-} advisories, so its counts are not shown.}\label{tab:overall}
-\small\begin{tabular}{@{}lrrrccrrrr@{}}\toprule
+\small\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lrrrccrrrr@{}}\toprule
 Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & FP/bundle & ms\\\midrule
 UniBOM-Verify & 94 & 0 & 0 & 1.00 [0.96, 1.00] & 1.00 [0.96, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 0.00 & 7\\
 \ \ no normalisation & 93 & 684 & 1 & 0.12 [0.10, 0.14] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.190 & 11.40 & 6\\

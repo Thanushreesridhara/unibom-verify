@@ -14,5 +14,9 @@
  "python-3.12-slim": {
   "CONFIRMED": 95,
   "UNVERIFIABLE": 1
+ },
+ "ubuntu-base-22.04.5-arm64": {
+  "CONFIRMED": 102,
+  "UNVERIFIABLE": 2
  }
 }

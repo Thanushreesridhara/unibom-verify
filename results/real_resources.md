@@ -4,7 +4,8 @@ Declared SBOM = Syft's own SBOM of the same rootfs; 3 repeats, median time, max 
 
 | Rootfs | Files | SBOM entries | Unpack s | Unpack MiB | UniBOM verify s | UniBOM MiB | Syft s | Syft MiB |
 |---|---|---|---|---|---|---|---|---|
-| openwrt-23.05.5-x86-64 | 1281 | 942 | 0.73 | 232 | 0.18 | 35 | 0.83 | 209 |
-| openwrt-23.05.0-x86-64 | 1279 | 942 | 0.71 | 231 | 0.18 | 35 | 0.86 | 210 |
-| openwrt-23.05.5-ath79 | 1253 | 930 | 0.15 | 23 | 0.18 | 35 | 0.81 | 211 |
-| python-3.12-slim | 4905 | 2755 | -- | -- | 0.74 | 43 | 1.00 | 215 |
+| openwrt-23.05.5-x86-64 | 1281 | 942 | 1.10 | 232 | 0.18 | 35 | 0.93 | 211 |
+| openwrt-23.05.0-x86-64 | 1279 | 942 | 0.83 | 231 | 0.18 | 35 | 0.93 | 209 |
+| openwrt-23.05.5-ath79 | 1253 | 930 | 0.17 | 23 | 0.18 | 35 | 0.87 | 214 |
+| python-3.12-slim | 4905 | 2755 | -- | -- | 0.74 | 44 | 1.08 | 221 |
+| ubuntu-base-22.04.5-arm64 | 2615 | 2129 | -- | -- | 0.46 | 39 | 0.95 | 195 |

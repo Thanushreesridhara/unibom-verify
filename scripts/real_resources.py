@@ -27,6 +27,7 @@ TARGETS = {
     "openwrt-23.05.0-x86-64": ("image", "openwrt-23.05.0-x86-64-generic-squashfs-rootfs.img.gz"),
     "openwrt-23.05.5-ath79": ("image", "openwrt-23.05.5-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin"),
     "python-3.12-slim": ("rootfs", ROOT / "data/real/rootfs"),
+    "ubuntu-base-22.04.5-arm64": ("rootfs", ROOT / "data/real/heldout/bundle/rootfs"),   # the held-out image's tree (only its SBOM is mutated)
 }
 WORK = ROOT / "data/real/resource_bundles"
 REPEATS = 3
