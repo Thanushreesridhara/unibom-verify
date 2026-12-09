@@ -128,7 +128,7 @@ essential. Without the cross-BOM rules it loses cross-BOM findings (\ncTP{} true
 Syft needs \nsyftMed{}~ms per bundle. The bundles are tiny; these numbers say nothing about real firmware images.
 
 \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig_recall_test.pdf}
-\caption{Per-class recall on the synthetic test split: UniBOM-Verify vs the union baseline (B5); classes without a baseline have recall 0 by construction.}\Description{Bar chart of recall per taxonomy class on the synthetic test split. UniBOM-Verify has recall close to 1 for all classes; the union baseline has recall above 0 only for classes C01 to C03, C05 to C07 and C13.}
+\caption{Per-class recall on the synthetic test split: UniBOM-Verify vs the union baseline (B5); classes without a baseline have recall 0 by construction.}\Description{Bar chart of recall per taxonomy class on the synthetic test split. UniBOM-Verify has recall 1 in every class except C14 (2 of 3 found); the union baseline has recall above 0 only for classes C02, C03, C05, C06, C07 and C13.}
 \label{fig:recall}\end{figure}
 
 \textbf{Case study: cross-BOM contradiction.} In test bundle \texttt{test-1000} (a vendor-style device with the OpenSSL version only in an ELF string), the CBOM states TLS~1.3 and the TLS
