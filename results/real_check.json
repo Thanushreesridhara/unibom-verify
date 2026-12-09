@@ -1,0 +1,87 @@
+{
+ "part1_models": [
+  {
+   "repo": "ggml-org/tiny-llamas",
+   "file": "stories15M-q8_0.gguf",
+   "size_bytes": 26671328,
+   "sha256_ok": true,
+   "size_ok": true,
+   "format_ok": true,
+   "readable": true,
+   "unsafe_imports": [],
+   "hf_card_license": null,
+   "file_meta": {
+    "general.name": "llama",
+    "general.architecture": "llama",
+    "general.file_type": "7",
+    "tokenizer.ggml.model": "llama"
+   },
+   "official": {
+    "architecture": "llama",
+    "n_tensors": 57
+   },
+   "architecture_ok": true,
+   "license_in_file": false
+  },
+  {
+   "repo": "sentence-transformers/all-MiniLM-L6-v2",
+   "file": "model.safetensors",
+   "size_bytes": 90868376,
+   "sha256_ok": true,
+   "size_ok": true,
+   "format_ok": true,
+   "readable": true,
+   "unsafe_imports": [],
+   "hf_card_license": "apache-2.0",
+   "file_meta": {
+    "format": "pt"
+   },
+   "official": {
+    "n_tensors": 104,
+    "metadata": {
+     "format": "pt"
+    }
+   },
+   "license_in_file": false
+  },
+  {
+   "repo": "sentence-transformers/all-MiniLM-L6-v2",
+   "file": "onnx/model_qint8_avx512.onnx",
+   "size_bytes": 23026053,
+   "sha256_ok": true,
+   "size_ok": true,
+   "format_ok": true,
+   "readable": true,
+   "unsafe_imports": [],
+   "hf_card_license": "apache-2.0",
+   "file_meta": {
+    "onnx.infer": "onnxruntime.quant",
+    "producer": "onnx.quantize"
+   },
+   "official": {
+    "producer": "onnx.quantize",
+    "n_nodes": 975,
+    "metadata": {
+     "onnx.infer": "onnxruntime.quant"
+    }
+   },
+   "license_in_file": false
+  }
+ ],
+ "part2_rootfs": {
+  "unibom_packages": 88,
+  "syft_packages": 88,
+  "common": 88,
+  "only_unibom": [],
+  "only_syft": [],
+  "version_disagreements": [],
+  "by_eco_unibom": {
+   "deb": 87,
+   "pypi": 1
+  },
+  "by_eco_syft": {
+   "deb": 87,
+   "pypi": 1
+  }
+ }
+}
