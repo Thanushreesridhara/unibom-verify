@@ -265,3 +265,18 @@ def test_generic_component_without_path_is_unverifiable_not_confirmed(tmp_path):
     f = found(tmp_path, sbom=[{"type": "library", "name": "vendorlib", "version": "1.0"}])
     c01 = [v for k, v in f.items() if k[0] == "C01"]
     assert c01 and all(v.status == "UNVERIFIABLE" for v in c01)
+
+
+# ---- v2: VEX export ----------------------------------------------------------------------------
+def test_vex_export_validates_and_lists_c04(tmp_path):
+    from cyclonedx.schema import SchemaVersion
+    from cyclonedx.validation.json import JsonStrictValidator
+    from unibom.vex import dumps
+    files = {"var/lib/dpkg/status": "Package: openssl\nStatus: install ok installed\nVersion: 1.0.2k-1\nArchitecture: amd64\n\n"}
+    b = bundle(tmp_path, files=files, sbom=[_sbom_pkg("openssl", "1.0.2k-1", "deb")])
+    adv = [{"id": "SYN-DEB-openssl", "ecosystem": "deb", "name": "openssl", "introduced": "0", "fixed": "1.1.1l"}]
+    rep = verify(b, adv, REF_DATE)
+    doc = dumps(rep)
+    assert JsonStrictValidator(SchemaVersion.V1_6).validate_str(doc) is None
+    v = json.loads(doc)["vulnerabilities"]
+    assert v and v[0]["id"] == "SYN-DEB-openssl" and v[0]["analysis"]["state"] == "in_triage"

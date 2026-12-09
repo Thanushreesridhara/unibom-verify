@@ -18,9 +18,14 @@ def main(argv=None) -> int:
     v.add_argument("--ref-date", help="reference date for certificate expiry, YYYY-MM-DD (default: today)")
     v.add_argument("--no-normalize", action="store_true", help="ablation: exact string comparison")
     v.add_argument("--no-cross", action="store_true", help="ablation: disable cross-BOM rules")
+    v.add_argument("--emit-vex", metavar="FILE", help="write the C04 findings as a CycloneDX 1.6 VEX document")
     args = ap.parse_args(argv)
     ref = datetime.strptime(args.ref_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) if args.ref_date else None
     rep = verify(args.bundle, load_advisories(args.advisories), ref, not args.no_normalize, not args.no_cross)
+    if args.emit_vex:
+        from .vex import dumps
+        with open(args.emit_vex, "w") as fh:
+            fh.write(dumps(rep))
     print(rep.to_json() if args.format == "json" else rep.to_markdown())
     return 0 if not rep.summary()["CONFIRMED"] else 1
 
