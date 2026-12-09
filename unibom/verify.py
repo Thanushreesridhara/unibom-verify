@@ -30,6 +30,11 @@ DEPRECATED = re.compile(
 KNOWN_RUNTIMES = {r for rts in RUNTIME_FOR_FORMAT.values() for r in rts}
 EXCLUSION = re.compile(r"!\+?[A-Za-z0-9_@=.\-]+")  # OpenSSL cipher-string exclusions, e.g. "!MD5:!aNULL"
 KEM = re.compile(r"(?i)ml-?kem|kyber")
+PK_TOKEN = re.compile(r"(?i)(?<![a-z0-9])(rsa|ecdsa|ecdhe|ecdh|dhe|dh|x25519|x448|ed25519|secp\d+\w*|prime256v1)(?![a-z0-9])")
+PK_CFG_KEYS = {"ciphers", "cipher_suites", "key_exchange", "tls_groups", "dh_params", "signature_algorithm"}
+PQC_NAME = re.compile(r"(?i)ml-?kem|kyber|ml-?dsa|dilithium|slh-?dsa|sphincs|falcon|fn-?dsa|xmss|(?<![a-z])lms(?![a-z])")
+SIZE_IN_NAME = re.compile(r"(?i)(?:rsa|dh|ec|p)[-_ ]?(\d{3,4})")
+UNQUANTUM = "informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
 TLS_KEYS = {"tls_min_version", "min_tls_version"}
 OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3"}
 
@@ -86,7 +91,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
     declared_keys = set()
     if sbom:
         for d in ds:
-            ecos = [d.eco] if d.eco in ("pypi", "deb") else (["pypi", "deb"] if d.eco is None else [])
+            ecos = [d.eco] if d.eco in ("pypi", "deb", "opkg") else (["pypi", "deb", "opkg"] if d.eco is None else [])
             p = next((ev_idx[(e, nn(d.name))] for e in ecos if (e, nn(d.name)) in ev_idx), None)
             subj = f"{d.eco or 'any'}:{nn(d.name)}"
             for e in ecos:
@@ -99,8 +104,10 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     F.append(Finding("C12", subj, CONFIRMED, f"declared licence {", ".join(d.licenses)}, package metadata says {p.license}", [p.source]))
             elif d.eco == "generic" or d.props.get("unibom:path"):
                 path = d.props.get("unibom:path", "")
-                if not path or not (root / path).exists():
-                    F.append(Finding("C01", subj, CONFIRMED, f"declared file {path or '(none)'} not on device"))
+                if not path:
+                    F.append(Finding("C01", subj, UNVERIFIABLE, "generic component without a file-location claim: cannot be checked"))
+                elif not (root / path).exists():
+                    F.append(Finding("C01", subj, CONFIRMED, f"declared file {path} not on device"))
                 else:
                     hits = [b for b in ev.binstrs if b.path == path and nn(b.name) == nn(d.name)]
                     if hits and veq(d.version, hits[0].version, None):
@@ -110,7 +117,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     else:
                         F.append(Finding("C02", subj, UNVERIFIABLE, "opaque binary: no version evidence", [path]))
             else:
-                have = ev.has_dpkg if d.eco == "deb" else ev.has_pip
+                have = {"deb": ev.has_dpkg, "pypi": ev.has_pip, "opkg": ev.has_opkg}.get(
+                    d.eco, ev.has_dpkg or ev.has_pip or ev.has_opkg)
                 F.append(Finding("C01", subj, CONFIRMED if have else UNVERIFIABLE,
                                  "declared component not found on device" if have else "no package inventory on device to check against"))
         for (eco, name), p in ev_idx.items():
@@ -171,7 +179,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
         if any(a.asset_type == "algorithm" and KEM.search(a.name) for a in dc):
             for cfg in ev.cfgs:
                 if cfg.key in {"key_exchange", "tls_groups"} and not KEM.search(cfg.value):
-                    F.append(Finding("C15", f"{cfg.path}:{cfg.key}", CONFIRMED,
+                    F.append(Finding("C18", f"{cfg.path}:{cfg.key}", CONFIRMED,
                                      f"CBOM claims a post-quantum KEM, config {cfg.key} = {cfg.value} is classical only", [cfg.path]))
         on_device = {c.path for c in ev.certs}
         for fpath, a in declared_files.items():
@@ -189,6 +197,55 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                         F.append(Finding("C14", "cross:tls-openssl", CONFIRMED,
                                          f"CBOM claims TLS 1.3 but SBOM lists {d.name} {d.version}"))
 
+    # ------------------------------------------------------------- C15: quantum-vulnerable public-key crypto (informational)
+    # RSA < 2048 stays a C06 (CONFIRMED); every other RSA / EC / DH asset is an informational REVIEW finding.
+    cert_assets: dict[str, list[str]] = {}
+    rsa_weak = 0
+    for c in ev.certs:
+        if c.key_type == "RSA" and c.key_bits < 2048:
+            rsa_weak += 1
+            continue
+        if c.key_type in ("RSA", "EC"):
+            cert_assets.setdefault(c.path, []).append(f"{c.key_type}-{c.key_bits}")
+        elif c.key_type == "Ed25519":
+            cert_assets.setdefault(c.path, []).append("Ed25519")
+    for path_, kinds in cert_assets.items():
+        F.append(Finding("C15", path_, REVIEW, f"certificate key(s) {', '.join(sorted(set(kinds)))} at {path_} ({len(kinds)}): {UNQUANTUM}", [path_]))
+    config_assets = 0
+    for cfg in ev.cfgs:
+        if cfg.key in PK_CFG_KEYS:
+            toks = sorted({t.upper() for t in PK_TOKEN.findall(EXCLUSION.sub("", cfg.value))})
+            if toks:
+                config_assets += 1
+                sz = SIZE_IN_NAME.search(cfg.value)
+                F.append(Finding("C15", f"{cfg.path}:{cfg.key}", REVIEW,
+                                 f"{cfg.key} at {cfg.path} offers {', '.join(toks)}{' (size ' + sz.group(1) + ' bits)' if sz else ''}: {UNQUANTUM}", [cfg.path]))
+    declared_pk = 0
+    pqc_names: list[str] = []
+    declared_cert_files = {}
+    if cbom:
+        for a in dc:
+            if a.asset_type == "algorithm":
+                if PQC_NAME.search(a.name):
+                    pqc_names.append(a.name)
+                elif PK_TOKEN.search(a.name):
+                    size = (a.crypto.get("algorithmProperties", {}) or {}).get("parameterSetIdentifier", "") or \
+                        (SIZE_IN_NAME.search(a.name).group(1) if SIZE_IN_NAME.search(a.name) else "")
+                    if a.name.upper().startswith("RSA") and size.isdigit() and int(size) < 2048:
+                        continue      # C06 above
+                    declared_pk += 1
+                    F.append(Finding("C15", f"cbom:{a.name}", REVIEW, f"CBOM declares {a.name}: {UNQUANTUM}"))
+        declared_cert_files = {a.props.get("unibom:file"): a for a in dc if a.asset_type == "certificate"}
+        for fpath in declared_cert_files:
+            if fpath in cert_assets:
+                declared_pk += 1
+                F.append(Finding("C15", f"cbom-cert:{fpath}", REVIEW, f"CBOM certificate entry for {fpath} ({', '.join(sorted(set(cert_assets[fpath])))}): {UNQUANTUM}"))
+    undeclared = sum(1 for path_ in cert_assets if path_ not in declared_cert_files) + \
+        (config_assets if not any(f.cls == "C15" and f.subject.startswith("cbom:") for f in F) else 0)
+    pqc_summary = {"assets_found_total": len(cert_assets) + config_assets + rsa_weak, "certificate_keys": len(cert_assets) + rsa_weak,
+                   "config_entries": config_assets, "declared_in_cbom": declared_pk, "undeclared": undeclared,
+                   "rsa_below_2048": rsa_weak, "pqc_declared": bool(pqc_names), "pqc_algorithms": sorted(set(pqc_names))}
+
     # ------------------------------------------------------------- AI models (AI-BOM)
     if aibom:
         dmodels = {m.props.get("unibom:file"): m for m in dm}
@@ -202,6 +259,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 F.append(Finding("C03", path, CONFIRMED if m.readable else REVIEW,
                                  "model file on device but not in AI-BOM" if m.readable
                                  else "model-like file on device (unparsed) but not in AI-BOM", [path]))
+            if path not in dmodels and m.unsafe:
+                F.append(Finding("C13", path, CONFIRMED, "undeclared pickle imports code-executing callables: " + ", ".join(m.unsafe[:3]), [path]))
         for path, d in dmodels.items():
             m = evmodels.get(path)
             if m is None:
@@ -241,6 +300,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 F.append(Finding("C12", path, CONFIRMED, f"AI-BOM licence {d.licenses[0]}, model file says {file_lic}", [path]))
             if m.unsafe:
                 F.append(Finding("C13", path, CONFIRMED, "pickle imports code-executing callables: " + ", ".join(m.unsafe[:3]), [path]))
+            elif m.unknown_imports:
+                F.append(Finding("C13", path, REVIEW, "pickle imports outside the plain-weights allowlist: " + ", ".join(m.unknown_imports[:3]), [path]))
             rt = d.props.get("unibom:runtime")
             needed = [nn(x) for x in RUNTIME_FOR_FORMAT.get(m.fmt, [])]
             if rt:
@@ -262,4 +323,4 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
         if k not in best or rank[f.status] < rank[best[k].status]:
             best[k] = f
     out = sorted(best.values(), key=lambda f: (f.cls, f.subject))
-    return Report(str(bundle), out, time.perf_counter() - t0, notes)
+    return Report(str(bundle), out, time.perf_counter() - t0, notes, pqc_summary)

@@ -50,7 +50,8 @@ def test_single_fault(tmp_path, advisories, cls):
     runs = _applicable_seeds(tmp_path, cls, advisories)
     assert len(runs) == 2, f"{cls} could not be injected on enough dev seeds"
     for seed, T, P in runs:
-        fault_truth = T - {("C02", "generic:vendor-fw-blob")}   # benign opaque blob, present on some clean devices
+        # benign opaque blob and informational C15 (REVIEW) are present on clean devices too
+        fault_truth = {t for t in T if t != ("C02", "generic:vendor-fw-blob") and t[0] != "C15"}
         assert fault_truth and all(c == cls for c, _ in fault_truth), f"truth has other classes: {T}"
         assert P == T, f"seed {seed}: FP={sorted(P - T)} FN={sorted(T - P)}"
 
@@ -59,11 +60,11 @@ def test_single_fault(tmp_path, advisories, cls):
 def test_clean_bundle_has_no_findings(tmp_path, advisories, seed):
     # SPEC: clean bundles may hold an opaque blob whose correct answer is an UNVERIFIABLE C02.
     r, b, T, P = _run(tmp_path, seed, [], advisories)
-    allowed = {("C02", "generic:vendor-fw-blob")}
-    assert T <= allowed
+    # v2: informational C15 findings (REVIEW) are expected on clean devices; nothing else may appear
+    assert all(c == "C15" or t == ("C02", "generic:vendor-fw-blob") for (c, _), t in ((x, x) for x in T)), T
     assert P == T, f"FP={sorted(P - T)} FN={sorted(T - P)}"
-    statuses = {f.status for f in verify(b, advisories, REF_DATE).findings}
-    assert statuses <= {"UNVERIFIABLE"}, statuses
+    for f in verify(b, advisories, REF_DATE).findings:
+        assert f.status == ("REVIEW" if f.cls == "C15" else "UNVERIFIABLE"), (f.cls, f.status)
 
 
 def _validator():

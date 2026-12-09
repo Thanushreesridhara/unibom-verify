@@ -127,25 +127,25 @@ def test_known_runtime_wrong_for_format_is_confirmed(tmp_path):
     assert f[("C09", "opt/models/m.safetensors")].status == "CONFIRMED"
 
 
-# ---- C15 / C16 / C17 benign and boundary cases -------------------------------------------------
+# ---- C18 (PQC claim vs config; C15 in v1) / C16 / C17 benign and boundary cases -------------------------------------------------
 def _kem_cbom(name="ML-KEM-768"):
     return [{"type": "cryptographic-asset", "name": name,
              "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "kem"}}}]
 
 
-def test_c15_hybrid_group_in_config_is_consistent(tmp_path):
+def test_c18_hybrid_group_in_config_is_consistent(tmp_path):
     f = found(tmp_path, files={"etc/app/tls.conf": "key_exchange = X25519MLKEM768\n"}, cbom=_kem_cbom())
-    assert not [k for k in f if k[0] == "C15"]
+    assert not [k for k in f if k[0] == "C18"]
 
 
-def test_c15_no_pqc_claim_means_no_finding(tmp_path):
+def test_c18_no_pqc_claim_means_no_finding(tmp_path):
     f = found(tmp_path, files={"etc/app/tls.conf": "key_exchange = x25519\n"}, cbom=[])
-    assert not [k for k in f if k[0] == "C15"]
+    assert not [k for k in f if k[0] == "C18"]
 
 
-def test_c15_classical_only_config_flagged(tmp_path):
+def test_c18_classical_only_config_flagged(tmp_path):
     f = found(tmp_path, files={"etc/app/tls.conf": "key_exchange = x25519\n"}, cbom=_kem_cbom("Kyber768"))
-    assert f[("C15", "etc/app/tls.conf:key_exchange")].status == "CONFIRMED"
+    assert f[("C18", "etc/app/tls.conf:key_exchange")].status == "CONFIRMED"
 
 
 def test_c16_gguf_magic_in_unnamed_file(tmp_path):
@@ -179,3 +179,89 @@ def test_c17_matching_claims_are_clean(tmp_path):
     (tmp_path / "bom" / "aibom.cdx.json").write_text(json.dumps(bom([comp])))
     got = {x.key() for x in verify(tmp_path, None, REF_DATE).findings}
     assert ("C17", "opt/models/m.gguf:tokenizer") in got
+
+
+# ---- v2: C15 quantum-vulnerable public-key crypto (informational, REVIEW) ----------------------
+def _c15(f):
+    return {k: v for k, v in f.items() if k[0] == "C15"}
+
+
+def test_c15_config_tokens_reported_with_review_status(tmp_path):
+    f = _c15(found(tmp_path, files={"etc/app/tls.conf": "ciphers = ECDHE-RSA-AES128-GCM-SHA256\n"}))
+    v = f[("C15", "etc/app/tls.conf:ciphers")]
+    assert v.status == "REVIEW" and "migration planning" in v.message and "ECDHE" in v.message
+
+
+def test_c15_config_without_public_key_tokens_is_silent(tmp_path):
+    assert not _c15(found(tmp_path, files={"etc/app/tls.conf": "ciphers = AES128-SHA\n"}))
+
+
+def test_c15_dh_params_size_in_message(tmp_path):
+    f = _c15(found(tmp_path, files={"etc/app/tls.conf": "dh_params = DH-3072\n"}))
+    assert "3072" in f[("C15", "etc/app/tls.conf:dh_params")].message
+
+
+def test_c15_cbom_algorithm_entry_flagged(tmp_path):
+    cb = [{"type": "cryptographic-asset", "name": "RSA-3072",
+           "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "signature"}}}]
+    assert _c15(found(tmp_path, cbom=cb))[("C15", "cbom:RSA-3072")].status == "REVIEW"
+
+
+def test_c15_pqc_cbom_entry_not_flagged(tmp_path):
+    f = _c15(found(tmp_path, cbom=_kem_cbom("ML-KEM-768")))
+    assert not f
+
+
+def test_c15_rsa_below_2048_is_c06_not_c15(tmp_path):
+    k = keys()["rsa1024"][0]
+    cert = make_cert("d", "UniBOM Bench CA", k.public_key(), keys()["ca"], REF_DATE - timedelta(days=5),
+                     REF_DATE + timedelta(days=400), False)
+    f = found(tmp_path, files={"etc/ssl/device.pem": pem(cert)})
+    assert ("C06", "etc/ssl/device.pem") in f and ("C15", "etc/ssl/device.pem") not in f
+    assert f[("C06", "etc/ssl/device.pem")].status == "CONFIRMED"
+
+
+def test_c15_ec_certificate_reported(tmp_path):
+    k = keys()["ec"][0]
+    cert = make_cert("d", "UniBOM Bench CA", k.public_key(), keys()["ca"], REF_DATE - timedelta(days=5),
+                     REF_DATE + timedelta(days=400), False)
+    v = _c15(found(tmp_path, files={"etc/ssl/device.pem": pem(cert)}))[("C15", "etc/ssl/device.pem")]
+    assert v.status == "REVIEW" and "256" in v.message
+
+
+def test_pqc_summary_counts_and_wording(tmp_path):
+    b = bundle(tmp_path, files={"etc/app/tls.conf": "key_exchange = ECDHE-RSA\n"}, cbom=[])
+    r = verify(b, None, REF_DATE)
+    assert r.pqc["assets_found_total"] >= 1 and r.pqc["pqc_declared"] is False
+    assert r.pqc["undeclared"] >= 1
+    md = r.to_markdown() if hasattr(r, "to_markdown") else ""
+    assert "RSA/PQC exposure summary" in md and "not a claim that they are broken" in md
+
+
+def test_pqc_summary_detects_declared_pqc(tmp_path):
+    r = verify(bundle(tmp_path, cbom=_kem_cbom("ML-KEM-768")), None, REF_DATE)
+    assert r.pqc["pqc_declared"] is True
+
+
+# ---- v2: opkg and generic components ------------------------------------------------------------
+OPKG = "Package: busybox\nVersion: 1.36.1-1\nStatus: install user installed\nArchitecture: mips\n\n"
+
+
+def _sbom_pkg(name, version, eco):
+    return {"type": "library", "name": name, "version": version, "purl": f"pkg:{eco}/{name}@{version}"}
+
+
+def test_opkg_package_present_and_matching(tmp_path):
+    f = found(tmp_path, files={"usr/lib/opkg/status": OPKG}, sbom=[_sbom_pkg("busybox", "1.36.1-1", "opkg")])
+    assert not [k for k in f if k[0] in ("C01", "C04")]
+
+
+def test_opkg_undeclared_package_reported(tmp_path):
+    f = found(tmp_path, files={"usr/lib/opkg/status": OPKG}, sbom=[])
+    assert ("C03", "opkg:busybox") in f
+
+
+def test_generic_component_without_path_is_unverifiable_not_confirmed(tmp_path):
+    f = found(tmp_path, sbom=[{"type": "library", "name": "vendorlib", "version": "1.0"}])
+    c01 = [v for k, v in f.items() if k[0] == "C01"]
+    assert c01 and all(v.status == "UNVERIFIABLE" for v in c01)

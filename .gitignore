@@ -12,3 +12,4 @@ paper/*.bbl
 paper/*.blg
 paper/*.pdf
 !paper/fig_recall_test.pdf
+bench/data_v2

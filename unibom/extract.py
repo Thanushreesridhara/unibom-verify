@@ -20,11 +20,12 @@ DANGEROUS_MODULES = {
     "os", "posix", "nt", "subprocess", "builtins", "sys", "socket", "shutil", "pty", "importlib",
     "runpy", "webbrowser", "urllib", "requests", "ctypes", "commands", "pickle", "marshal",
 }
+SAFE_PICKLE_MODULES = {"collections", "numpy", "torch", "_codecs", "copyreg", "copy_reg"}   # imports seen in plain weight files
 BIN_PATTERNS = [
     (re.compile(rb"OpenSSL (\d+\.\d+\.\d+[a-z]?)"), "openssl"),
     (re.compile(rb"BusyBox v(\d+\.\d+\.\d+)"), "busybox"),
 ]
-CFG_SUFFIX = {".conf", ".cfg", ".ini", ".yaml", ".yml"}
+CFG_SUFFIX = {".conf", ".cfg", ".ini", ".yaml", ".yml", ".toml"}
 CRYPTO_KEYS = re.compile(
     r"^(tls_min_version|min_tls_version|ssl_protocols|tls_ciphers|ciphers|cipher_suites|cipher_mode|"
     r"integrity_hash|digest|hash_algorithm|model_digest|signature_algorithm|key_exchange|tls_groups|dh_params)$", re.I)
@@ -56,6 +57,7 @@ class ModelEv:
     meta: dict
     readable: bool
     unsafe: list[str] = field(default_factory=list)
+    unknown_imports: list[str] = field(default_factory=list)
     note: str = ""
     shadow: bool = False
 
@@ -89,6 +91,7 @@ class Evidence:
     cfgs: list[CfgEv] = field(default_factory=list)
     has_dpkg: bool = False
     has_pip: bool = False
+    has_opkg: bool = False
 
 
 # ------------------------------------------------------------------ software
@@ -122,6 +125,18 @@ def extract_software(root: Path, ev: Evidence) -> None:
                     f[k.strip()] = v.strip()
             if f.get("Package") and f.get("Version") and "installed" in f.get("Status", "install ok installed"):
                 ev.packages.append(Pkg("deb", f["Package"], f["Version"], None, "var/lib/dpkg/status"))
+    for rel_status in ("usr/lib/opkg/status", "var/lib/opkg/status"):
+        ostat = root / rel_status
+        if ostat.is_file() and not ostat.is_symlink():
+            ev.has_opkg = True
+            for para in ostat.read_text(errors="replace").split("\n\n"):
+                f = {}
+                for line in para.splitlines():
+                    if line and not line[0].isspace() and ":" in line:
+                        k, v = line.split(":", 1)
+                        f[k.strip()] = v.strip()
+                if f.get("Package") and f.get("Version"):
+                    ev.packages.append(Pkg("opkg", f["Package"], f["Version"], None, rel_status))
     for p in root.rglob("*"):
         if not p.is_file() or p.is_symlink() or p.stat().st_size > 16_000_000:
             continue
@@ -191,7 +206,7 @@ def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
     sha = _sha256(p)
     with p.open("rb") as fh:
         head = fh.read(16)
-    suffix = {"gguf": ".gguf", "safetensors": ".safetensors"}.get(force or "", p.suffix.lower())
+    suffix = {"gguf": ".gguf", "safetensors": ".safetensors", "onnx": ".onnx", "pickle": ".pkl"}.get(force or "", p.suffix.lower())
     if suffix == ".gguf" or head[:4] == b"GGUF":
         try:
             from gguf import GGUFReader
@@ -234,7 +249,9 @@ def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
                     data = z.read(names[0]) if names else b""
             globs = pickle_globals(data)
             bad = sorted({g for g in globs if g.split(".")[0] in DANGEROUS_MODULES})
-            return ModelEv(rel, "pickle", size, sha, {}, True, unsafe=bad)
+            unknown = sorted({g for g in globs if g.split(".")[0] not in DANGEROUS_MODULES
+                              and g.split(".")[0] not in SAFE_PICKLE_MODULES})
+            return ModelEv(rel, "pickle", size, sha, {}, True, unsafe=bad, unknown_imports=unknown)
         except Exception as e:
             return ModelEv(rel, "pickle", size, sha, {}, False, note=f"pickle scan failed: {e}")
     return ModelEv(rel, "unknown", size, sha, {}, False, note="unrecognised or encrypted content")
@@ -255,6 +272,22 @@ def _shadow_kind(p: Path) -> str | None:
     n = int.from_bytes(head[:8], "little")
     if 0 < n < min(size - 8, 100_000_000) and head[8:9] == b"{":
         return "safetensors"
+    if head[:1] == b"\x80" and 2 <= head[1] <= 5 and size <= 64_000_000:      # pickle protocol 2-5: must parse to STOP
+        import pickletools
+        try:
+            ops = [op.name for op, _, _ in pickletools.genops(p.read_bytes())]
+            if ops and ops[-1] == "STOP":
+                return "pickle"
+        except Exception:
+            return None
+    if head[:1] == b"\x08" and 1 <= head[1] <= 12 and head[2:3] in (b"\x12", b"\x1a") and size <= 200_000_000:   # ONNX ModelProto
+        try:
+            import onnx
+            m = onnx.load(str(p), load_external_data=False)
+            if len(m.graph.node) > 0:
+                return "onnx"
+        except Exception:
+            return None
     return None
 
 
@@ -284,7 +317,11 @@ def extract_crypto(root: Path, ev: Evidence) -> None:
         if not p.is_file() or p.is_symlink():
             continue
         rel = str(p.relative_to(root))
-        if p.suffix.lower() in {".pem", ".crt", ".cer"}:
+        sniff = False
+        if p.suffix.lower() not in {".pem", ".crt", ".cer"} and 0 < p.stat().st_size < 1_000_000:
+            with p.open("rb") as fh:
+                sniff = fh.read(27) == b"-----BEGIN CERTIFICATE-----"
+        if p.suffix.lower() in {".pem", ".crt", ".cer"} or sniff:
             try:
                 certs = x509.load_pem_x509_certificates(p.read_bytes())
             except Exception:
@@ -306,6 +343,15 @@ def extract_crypto(root: Path, ev: Evidence) -> None:
                 sig = c.signature_hash_algorithm.name if c.signature_hash_algorithm else "none"
                 ev.certs.append(CertEv(rel, c.subject.rfc4514_string(), c.issuer.rfc4514_string(), is_ca,
                                        c.subject == c.issuer, c.not_valid_after_utc, kt, kb, sig))
+        elif p.suffix.lower() == ".json" and rel.startswith("etc"):
+            try:
+                doc = json.loads(p.read_text(errors="replace"))
+            except Exception:
+                continue
+            if isinstance(doc, dict):
+                for k, v in doc.items():
+                    if CRYPTO_KEYS.match(str(k)) and isinstance(v, (str, int, float)):
+                        ev.cfgs.append(CfgEv(rel, str(k).lower(), str(v)))
         elif p.suffix.lower() in CFG_SUFFIX and rel.startswith("etc"):
             for line in p.read_text(errors="replace").splitlines():
                 if line.lstrip().startswith("#"):

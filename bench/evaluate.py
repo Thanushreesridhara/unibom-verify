@@ -23,7 +23,8 @@ from bench.generate import REF_DATE  # noqa: E402
 from unibom.model import CLASSES  # noqa: E402
 from unibom.verify import load_advisories, verify  # noqa: E402
 
-ALL_CLASSES = sorted(CLASSES)
+INFORMATIONAL = {"C15"}   # v2: quantum-vulnerable public-key crypto; REVIEW-level, reported separately from the fault classes
+ALL_CLASSES = sorted(c for c in CLASSES if c not in INFORMATIONAL)
 TOOLS = ["unibom", "unibom_no_normalize", "unibom_no_cross", "b0", "b1_normalized", "b1_raw", "b2", "b3", "b4", "b5"]
 
 
@@ -67,6 +68,7 @@ def evaluate(tool: str, split: str, data: Path):
     status_ok = status_n = 0
     runtimes = []
     neg_pairs = fp_pairs = 0
+    info = [0, 0, 0]   # informational C15: tp, fp, fn
     for b in bundles:
         truth = json.loads((b / "truth.json").read_text())["truth"]
         T = {(x["class"], x["subject"]): x["status"] for x in truth}
@@ -76,6 +78,10 @@ def evaluate(tool: str, split: str, data: Path):
         if out is None:
             return {"tool": tool, "split": split, "skipped": "tool binary not installed"}
         P = {(c, s): st for c, s, st in out}
+        for k in [k for k in set(T) | set(P) if k[0] in INFORMATIONAL]:
+            info[0 if k in T and k in P else 1 if k in P else 2] += 1
+        T = {k: v for k, v in T.items() if k[0] not in INFORMATIONAL}
+        P = {k: v for k, v in P.items() if k[0] not in INFORMATIONAL}
         for k in set(T) | set(P):
             if k in T and k in P:
                 per[k[0]][0] += 1
@@ -104,6 +110,7 @@ def evaluate(tool: str, split: str, data: Path):
         "fpr_bundle_class": fp_pairs / neg_pairs if neg_pairs else None,
         "classes_with_any_output": emitted,
         "runtime_s": {"median": statistics.median(rt), "p95": rt[min(len(rt) - 1, int(0.95 * len(rt)))]},
+        "informational_c15": prf(*info),
         "lists": lists,
     }
 
@@ -131,6 +138,12 @@ def write_summary(res: dict, split: str, out: Path):
         lines.append(f"| {t} | {m['tp']} | {m['fp']} | {m['fn']} | {fmt(m['precision'])} | {fmt(m['recall'])} | {fmt(m['f1'])} | "
                      f"{fmt(r['fnr'])} | {fmt(r['fpr_bundle_class'])} | {fmt(r['status_accuracy'])} | "
                      f"{r['runtime_s']['median'] * 1000:.1f} | {r['runtime_s']['p95'] * 1000:.1f} |")
+    lines += ["", "## Informational C15 (quantum-vulnerable public-key assets, REVIEW; excluded from the numbers above)", "",
+              "| Tool | TP | FP | FN | Precision | Recall |", "|---|---|---|---|---|---|"]
+    for t, r in res.items():
+        if "skipped" not in r and t.startswith("unibom"):
+            i = r["informational_c15"]
+            lines.append(f"| {t} | {i['tp']} | {i['fp']} | {i['fn']} | {fmt(i['precision'])} | {fmt(i['recall'])} |")
     lines += ["", "## Per-class recall (precision in brackets)", "", "| Class | " + " | ".join(res) + " |",
               "|---|" + "---|" * len(res)]
     for c in ALL_CLASSES:
@@ -171,20 +184,21 @@ def main():
     ap.add_argument("--tools", nargs="*", default=TOOLS)
     ap.add_argument("--data", default="bench/data")
     ap.add_argument("--out", default="results")
+    ap.add_argument("--tag", default="rules-frozen", help="freeze tag to check (v2: rules-frozen-v2)")
     ap.add_argument("--force", action="store_true", help="re-run the test split (breaks the run-once rule; do not use)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     meta = {"commit": git("rev-parse", "HEAD").stdout.strip()}
     if a.split == "test":
-        if git("rev-parse", "-q", "--verify", "refs/tags/rules-frozen").returncode != 0:
-            sys.exit("refusing: git tag rules-frozen does not exist")
-        if git("merge-base", "--is-ancestor", "rules-frozen", "HEAD").returncode != 0:
-            sys.exit("refusing: rules-frozen is not an ancestor of HEAD")
-        if git("diff", "--quiet", "rules-frozen", "--", "unibom", "bench/generate.py").returncode != 0 and not a.force:
-            sys.exit("refusing: unibom/ or bench/generate.py changed since rules-frozen")
+        if git("rev-parse", "-q", "--verify", f"refs/tags/{a.tag}").returncode != 0:
+            sys.exit(f"refusing: git tag {a.tag} does not exist")
+        if git("merge-base", "--is-ancestor", a.tag, "HEAD").returncode != 0:
+            sys.exit(f"refusing: {a.tag} is not an ancestor of HEAD")
+        if git("diff", "--quiet", a.tag, "--", "unibom", "bench/generate.py").returncode != 0 and not a.force:
+            sys.exit(f"refusing: unibom/ or bench/generate.py changed since {a.tag}")
         if "unibom" in a.tools and (out / f"unibom_{a.split}.json").exists() and not a.force:
             sys.exit("refusing: the test split was already evaluated (run-once rule)")
-        meta["rules_frozen_commit"] = git("rev-parse", "rules-frozen").stdout.strip()
+        meta["rules_frozen_commit"] = git("rev-parse", a.tag).stdout.strip()
     res = {}
     for t in a.tools:
         r = evaluate(t, a.split, Path(a.data))

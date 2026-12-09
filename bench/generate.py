@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
+from cryptography.hazmat.primitives.asymmetric import rsa as _rsa
 
 REF_DATE = datetime(2026, 12, 9, tzinfo=timezone.utc)
 UTC = timezone.utc
@@ -87,6 +88,7 @@ def keys():
     if not _KEYS:
         _KEYS["rsa2048"] = [rsa.generate_private_key(65537, 2048) for _ in range(3)]
         _KEYS["rsa1024"] = [rsa.generate_private_key(65537, 1024) for _ in range(2)]
+        _KEYS["rsa3072"] = [rsa.generate_private_key(65537, 3072) for _ in range(2)]
         _KEYS["ec"] = [ec.generate_private_key(ec.SECP256R1()) for _ in range(4)]
         _KEYS["ca"] = ec.generate_private_key(ec.SECP256R1())
     return _KEYS
@@ -163,6 +165,11 @@ class Ctx:
         self.used: set = set()
         self.cfg: dict = {}
         self.cbom_extra: list = []
+        self.proto_claim = None          # TLS version claimed in the CBOM when it differs from the config
+        self.cert_dropped = False        # device certificate deliberately missing from the CBOM
+        self.cfg_pk: set = set()         # config keys that carry quantum-vulnerable public-key material (ground truth for C15)
+        self.cbom_pk: list = []          # CBOM algorithm entries that are quantum-vulnerable
+        self.rsa_heavy = False
 
     # --- helpers
     def add_truth(self, cls, subject, status="CONFIRMED"):
@@ -248,6 +255,23 @@ def build_clean(ctx: Ctx):
     ctx.cfg = {"tls_min_version": "1.2",
                "ciphers": "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256",
                "integrity_hash": "sha256"}
+    ctx.cfg_pk.add("ciphers")
+    ctx.rsa_heavy = rng.random() < 0.5
+    if ctx.rsa_heavy:                     # RSA-heavy variants differ between dev and test
+        if ctx.variant == "dev":
+            ctx.cfg["key_exchange"] = "ECDHE-RSA"; ctx.cfg_pk.add("key_exchange")
+            extras = [("RSA-2048", "2048", "signature"), ("ECDSA-P256", "", "signature")]
+        else:
+            ctx.cfg["dh_params"] = "DH-2048"; ctx.cfg_pk.add("dh_params")
+            ctx.cfg["signature_algorithm"] = "rsa-sha256"; ctx.cfg_pk.add("signature_algorithm")
+            extras = [("RSA-3072", "3072", "signature"), ("ECDH-P384", "", "key-agree")]
+        for n, size, prim in extras:
+            ap = {"primitive": prim}
+            if size:
+                ap["parameterSetIdentifier"] = size
+            ctx.cbom_extra.append({"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
+                                   "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": ap}})
+            ctx.cbom_pk.append(n)
 
 
 def materialize(ctx: Ctx):
@@ -283,11 +307,12 @@ def materialize(ctx: Ctx):
     (root / "etc/ssl").mkdir(parents=True, exist_ok=True)
     ca = make_cert("UniBOM Bench CA", "UniBOM Bench CA", k["ca"].public_key(), k["ca"], nb, na, True)
     (root / "etc/ssl/ca.pem").write_bytes(pem(ca))
-    leaf_key = rng.choice(k["ec"] + k["rsa2048"])
+    pool = (k["rsa2048"] if ctx.variant == "dev" else k["rsa3072"]) if ctx.rsa_heavy else k["ec"] + k["rsa2048"]
+    leaf_key = rng.choice(pool)
     leaf = make_cert("device-01", "UniBOM Bench CA", leaf_key.public_key(), k["ca"], nb, na, False)
     (root / "etc/ssl/device.pem").write_bytes(pem(leaf))
     ctx.leaf_bits = leaf_key.key_size if hasattr(leaf_key, "key_size") else leaf_key.curve.key_size
-    ctx.leaf_type = "RSA" if hasattr(leaf_key, "key_size") else "EC"
+    ctx.leaf_type = "RSA" if isinstance(leaf_key, _rsa.RSAPrivateKey) else "EC"
     write_cfg(ctx)
 
 
@@ -330,7 +355,7 @@ def build_declared(ctx: Ctx):
 
 
 def rebuild_cbom(ctx: Ctx, drop_cert=False, proto_version=None, key_bits=None, extra_algs=()):
-    tls = proto_version or ctx.cfg["tls_min_version"]
+    tls = proto_version or ctx.proto_claim or ctx.cfg["tls_min_version"]
     comps = [
         {"type": "cryptographic-asset", "name": "AES-256-GCM", "bom-ref": "alg-aes",
          "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "ae", "parameterSetIdentifier": "256", "mode": "gcm"}}},
@@ -495,6 +520,10 @@ def f_C05(ctx):
     k, v = rng.choice(opts)
     ctx.used.add("tls")
     ctx.cfg[k] = v
+    if k == "ciphers" and ctx.variant != "dev":
+        ctx.cfg_pk.discard("ciphers")      # DES-CBC3-SHA:AES128-SHA names no key-exchange algorithm
+    if k == "dh_params":
+        ctx.cfg_pk.add("dh_params")
     write_cfg(ctx)
     if k == "tls_min_version":
         rebuild_cbom(ctx, proto_version=v)
@@ -519,6 +548,7 @@ def replace_leaf(ctx, kind):
         bits = 256
     (ctx.root / "etc/ssl/device.pem").write_bytes(pem(cert))
     ctx.leaf_bits = bits
+    ctx.leaf_type = "RSA" if bits == 1024 else "EC"
     rebuild_cbom(ctx, key_bits=bits)
 
 
@@ -674,17 +704,17 @@ def f_C14(ctx):
     rng = ctx.rng
     mode = rng.choice(["undeclared", "claim", "proto", "cross"] if ctx.variant == "dev" else ["claim", "cross", "undeclared", "proto"])
     if mode == "undeclared" and "cert" not in ctx.used:
-        ctx.used.add("cert"); rebuild_cbom(ctx, drop_cert=True)
+        ctx.used.add("cert"); ctx.cert_dropped = True; rebuild_cbom(ctx, drop_cert=True)
         ctx.add_truth("C14", "undeclared-cert:etc/ssl/device.pem"); return True
     if mode == "claim" and "cert" not in ctx.used:
         ctx.used.add("cert"); rebuild_cbom(ctx, key_bits=3072 if ctx.leaf_bits != 3072 else 4096)
         ctx.add_truth("C14", "cert-claim:etc/ssl/device.pem"); return True
     if mode == "proto" and "tls" not in ctx.used:
-        ctx.used.add("tls"); rebuild_cbom(ctx, proto_version="1.3")
+        ctx.used.add("tls"); ctx.proto_claim = "1.3"; rebuild_cbom(ctx, proto_version="1.3")
         ctx.add_truth("C14", "protocol:tls"); return True
     if mode == "cross" and "tls" not in ctx.used:
         ctx.used.add("tls")
-        ctx.cfg["tls_min_version"] = "1.3"; write_cfg(ctx); rebuild_cbom(ctx, proto_version="1.3")
+        ctx.cfg["tls_min_version"] = "1.3"; ctx.proto_claim = "1.3"; write_cfg(ctx); rebuild_cbom(ctx, proto_version="1.3")
         if ctx.deb:
             full = "1.0.2u-1+deb9u3"
             rewrite_dpkg(ctx, "openssl", full)
@@ -701,8 +731,8 @@ def f_C14(ctx):
     return False
 
 
-def f_C15(ctx):
-    """CBOM claims a post-quantum KEM; the TLS configuration offers only classical groups."""
+def f_C18(ctx):
+    """CBOM claims a post-quantum KEM; the TLS configuration offers only classical groups (was C15 in v1)."""
     if "tls" in ctx.used:
         return False
     ctx.used.add("tls")
@@ -712,7 +742,8 @@ def f_C15(ctx):
     ctx.cbom_extra.append(comp); ctx.cbom.append(comp)
     ctx.cfg["key_exchange"] = "x25519" if ctx.variant == "dev" else "secp256r1:x25519"
     write_cfg(ctx)
-    ctx.add_truth("C15", "etc/app/tls.conf:key_exchange")
+    ctx.cfg_pk.add("key_exchange")
+    ctx.add_truth("C18", "etc/app/tls.conf:key_exchange")
     return True
 
 
@@ -751,7 +782,7 @@ def f_C17(ctx):
     return True
 
 
-FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 18)}
+FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 19) if i != 15}   # C15 is informational, never injected
 
 
 def write_boms(ctx: Ctx, bundle: Path, rng):
@@ -766,6 +797,20 @@ def write_boms(ctx: Ctx, bundle: Path, rng):
     (bundle / "bom/sbom.cdx.json").write_text(json.dumps(wrap(ctx.sw, dev), indent=1))
     (bundle / "bom/cbom.cdx.json").write_text(json.dumps(wrap(ctx.cbom, dev), indent=1))
     (bundle / "bom/aibom.cdx.json").write_text(json.dumps(wrap(ctx.aibom, dev), indent=1))
+
+
+def add_c15_truth(ctx):
+    """Informational C15 ground truth: every quantum-vulnerable asset the generator created (RSA < 2048 is a C06, not a C15)."""
+    ctx.add_truth("C15", "etc/ssl/ca.pem", "REVIEW")                          # the CA key is EC P-256
+    if not (ctx.leaf_type == "RSA" and ctx.leaf_bits < 2048):
+        ctx.add_truth("C15", "etc/ssl/device.pem", "REVIEW")
+        if not ctx.cert_dropped:
+            ctx.add_truth("C15", "cbom-cert:etc/ssl/device.pem", "REVIEW")
+    for key in sorted(ctx.cfg_pk):
+        if key in ctx.cfg:
+            ctx.add_truth("C15", f"etc/app/tls.conf:{key}", "REVIEW")
+    for name in ctx.cbom_pk:
+        ctx.add_truth("C15", f"cbom:{name}", "REVIEW")
 
 
 def make_bundle(out: Path, seed: int, variant: str, force_faults=None) -> dict:
@@ -785,6 +830,7 @@ def make_bundle(out: Path, seed: int, variant: str, force_faults=None) -> dict:
     for c in classes:
         if FAULTS[c](ctx):
             applied.append(c)
+    add_c15_truth(ctx)
     write_boms(ctx, bundle, rng)
     (bundle / "truth.json").write_text(json.dumps({"style": ctx.style, "faults": applied, "truth": ctx.truth}, indent=1))
     return {"bundle": str(bundle), "faults": applied}
@@ -805,13 +851,14 @@ def main():
     ap.add_argument("--out", default="bench/data")
     ap.add_argument("--dev", type=int, default=60)
     ap.add_argument("--test", type=int, default=60)
+    ap.add_argument("--test-start", type=int, default=1000, help="first test seed (v2 uses 2000: a fresh, untouched split)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     write_advisories(Path("bench/advisories.json"))
     for i in range(a.dev):
         make_bundle(out, i, "dev")
     for i in range(a.test):
-        make_bundle(out, 1000 + i, "test")
+        make_bundle(out, a.test_start + i, "test")
 
 
 if __name__ == "__main__":

@@ -23,9 +23,10 @@ CLASSES = {
     "C12": "Wrong or missing licence information",
     "C13": "Unsafe model format (code-executing pickle opcodes)",
     "C14": "CBOM inconsistent with device evidence or with the SBOM",
-    "C15": "CBOM claims a post-quantum KEM but the TLS configuration offers only classical key exchange",
+    "C15": "Quantum-vulnerable public-key crypto (RSA / EC / DH) in use or declared; informational, for migration planning",
     "C16": "Shadow AI model: model content in a file without model name or extension, absent from the AI-BOM",
     "C17": "GGUF chat template, tokenizer or file type differs from the AI-BOM claim",
+    "C18": "CBOM claims a post-quantum KEM but the TLS configuration offers only classical key exchange",
 }
 
 
@@ -47,6 +48,7 @@ class Report:
     findings: list[Finding]
     runtime_s: float = 0.0
     notes: list[str] = field(default_factory=list)
+    pqc: dict = field(default_factory=dict)
 
     def to_json(self) -> str:
         return json.dumps(
@@ -55,6 +57,7 @@ class Report:
                 "runtime_s": round(self.runtime_s, 4),
                 "summary": self.summary(),
                 "findings": [asdict(f) for f in self.findings],
+                "rsa_pqc_exposure_summary": self.pqc,
                 "notes": self.notes,
             },
             indent=2,
@@ -79,4 +82,15 @@ class Report:
             for f in rows:
                 lines.append(f"| {f.cls} {CLASSES[f.cls].split(':')[0]} | `{f.subject}` | {f.message} |")
             lines.append("")
+        if self.pqc:
+            p = self.pqc
+            lines += ["## RSA/PQC exposure summary", "",
+                      "Quantum-vulnerable here means public-key algorithms (RSA, elliptic-curve, finite-field DH) that a sufficiently large",
+                      "quantum computer could break. This is migration-planning information, not a claim that they are broken today.", "",
+                      f"- Public-key assets found on the device: {p['assets_found_total']} "
+                      f"(certificate keys {p['certificate_keys']}, configuration entries {p['config_entries']})",
+                      f"- Declared in the CBOM: {p['declared_in_cbom']}",
+                      f"- Found on the device but not declared in the CBOM: {p['undeclared']}",
+                      f"- RSA keys below 2048 bits (reported separately as C06): {p['rsa_below_2048']}",
+                      f"- Post-quantum algorithm declared in the CBOM: {'yes (' + ', '.join(p['pqc_algorithms']) + ')' if p['pqc_declared'] else 'no'}", ""]
         return "\n".join(lines)

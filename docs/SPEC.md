@@ -37,9 +37,10 @@ model files (GGUF via `gguf`, safetensors header, ONNX via `onnx`, pickle opcode
 | C12 | Wrong or missing licence | SBOM/AI-BOM + metadata | CONFIRMED |
 | C13 | Unsafe model format (code-executing pickle) | file | CONFIRMED |
 | C14 | CBOM inconsistent with device or with SBOM | CBOM + config + certs + SBOM | CONFIRMED |
-| C15 | CBOM claims a post-quantum KEM (ML-KEM / Kyber) but the TLS config offers only classical key exchange | CBOM + config | CONFIRMED |
+| C15 | Quantum-vulnerable public-key crypto (RSA / EC / DH) in use or declared: informational, for migration planning (v2; RSA < 2048 stays C06) | certificates + config + CBOM | REVIEW |
 | C16 | Shadow AI model: model content (GGUF / safetensors magic) in a file with no model name or extension, absent from the AI-BOM | file headers + AI-BOM | CONFIRMED |
 | C17 | GGUF chat template, tokenizer or file type differs from the AI-BOM claim (digest consistent) | AI-BOM + GGUF metadata | CONFIRMED |
+| C18 | CBOM claims a post-quantum KEM (ML-KEM / Kyber) but the TLS config offers only classical key exchange (was C15 in v1) | CBOM + config | CONFIRMED |
 
 *Amendment (9 Dec 2026, before `rules-frozen`):* C15-C17 added. C15 is a CBOM-vs-config consistency check, not a
 general "uses quantum-vulnerable crypto" policy flag (that would fire on every classical device; stated as future
@@ -49,7 +50,20 @@ Other pre-freeze changes: cipher-string exclusions (`!MD5`) are not usage; CA ce
 hashes are not flagged; licence expressions are compared per alternative; a CBOM certificate missing from the device
 is a C14; unknown runtimes and unparsed undeclared model-like files are REVIEW, not CONFIRMED.
 
-Cross-BOM rules (the novelty): C15 (CBOM PQC claim vs config), C09 (AI-BOM runtime vs SBOM), C14 (CBOM TLS claim vs SBOM OpenSSL version; CBOM vs
+*Amendment v2 (before `rules-frozen-v2`):* the v1 C15 is renamed C18 (v1 results keep the old label; v1 C15 = v2 C18).
+The new C15 is an informational finding (status REVIEW), one per quantum-vulnerable public-key asset: each RSA/EC
+certificate key found on the device (subject = certificate path, message gives key type and size), each config entry
+whose cipher/key-exchange/group/signature value names RSA, ECDSA, ECDH(E), DH(E) (subject = `path:key`), and each
+CBOM algorithm or certificate entry of that kind (`cbom:<name>`, `cbom-cert:<file>`). RSA below 2048 bits is not
+repeated as C15 because C06 (CONFIRMED) covers it. Wording is "quantum-vulnerable, relevant to migration planning";
+it is not a claim that RSA or EC is broken today. Each device report also carries an "RSA/PQC exposure summary"
+(assets found, assets declared in the CBOM, undeclared assets, whether any PQC algorithm is declared). C15 is excluded
+from the headline P/R/F1 of the fault classes and reported separately, since it fires on most clean devices.
+Other v2 changes: opkg status files are read; generic components without a file-location claim are UNVERIFIABLE (not
+CONFIRMED-missing); unknown pickle imports are C13 REVIEW, dangerous imports CONFIRMED; shadow-model sniffing covers
+pickle and ONNX; certificates are detected by content; JSON/TOML configs under etc/ are parsed.
+
+Cross-BOM rules (the novelty): C18 (CBOM PQC claim vs config), C09 (AI-BOM runtime vs SBOM), C14 (CBOM TLS claim vs SBOM OpenSSL version; CBOM vs
 config; CBOM vs certificates).
 
 ## Synthetic benchmark (`bench/generate.py`)
@@ -75,7 +89,7 @@ Run on a machine with internet access:
 - B4 crypto stand-in: a plain script that checks certificates and greps configs (covers C05, C06, C07).
 - B5 union of B1+B3+B4 ("best single-domain tools combined").
 Say plainly which baselines are stand-ins. Report precision, recall, F1 per class and overall, status accuracy,
-runtime. UniBOM-only classes (C08-C12, C14-C17) have no baseline: say so.
+runtime. UniBOM-only classes (C08-C12, C14-C18) have no baseline: say so.
 
 ## Ablations
 `--no-normalize` (shows false positives from benign variations), `--no-cross` (shows what cross-BOM rules add),
