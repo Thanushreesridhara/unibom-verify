@@ -1,0 +1,18 @@
+{
+ "openwrt-23.05.5-x86-64": {
+  "UNVERIFIABLE": 68,
+  "CONFIRMED": 301
+ },
+ "openwrt-23.05.0-x86-64": {
+  "UNVERIFIABLE": 68,
+  "CONFIRMED": 301
+ },
+ "openwrt-23.05.5-ath79": {
+  "UNVERIFIABLE": 73,
+  "CONFIRMED": 293
+ },
+ "python-3.12-slim": {
+  "CONFIRMED": 95,
+  "UNVERIFIABLE": 1
+ }
+}
