@@ -37,8 +37,19 @@ model files (GGUF via `gguf`, safetensors header, ONNX via `onnx`, pickle opcode
 | C12 | Wrong or missing licence | SBOM/AI-BOM + metadata | CONFIRMED |
 | C13 | Unsafe model format (code-executing pickle) | file | CONFIRMED |
 | C14 | CBOM inconsistent with device or with SBOM | CBOM + config + certs + SBOM | CONFIRMED |
+| C15 | CBOM claims a post-quantum KEM (ML-KEM / Kyber) but the TLS config offers only classical key exchange | CBOM + config | CONFIRMED |
+| C16 | Shadow AI model: model content (GGUF / safetensors magic) in a file with no model name or extension, absent from the AI-BOM | file headers + AI-BOM | CONFIRMED |
+| C17 | GGUF chat template, tokenizer or file type differs from the AI-BOM claim (digest consistent) | AI-BOM + GGUF metadata | CONFIRMED |
 
-Cross-BOM rules (the novelty): C09 (AI-BOM runtime vs SBOM), C14 (CBOM TLS claim vs SBOM OpenSSL version; CBOM vs
+*Amendment (9 Dec 2026, before `rules-frozen`):* C15-C17 added. C15 is a CBOM-vs-config consistency check, not a
+general "uses quantum-vulnerable crypto" policy flag (that would fire on every classical device; stated as future
+work). C16 uses header reads only (GGUF magic, safetensors header shape); ONNX/pickle are not detected by magic.
+C17 checks only claims present in the AI-BOM (`unibom:chat_template_sha256`, `unibom:tokenizer`, `unibom:file_type`).
+Other pre-freeze changes: cipher-string exclusions (`!MD5`) are not usage; CA certificates with legacy signature
+hashes are not flagged; licence expressions are compared per alternative; a CBOM certificate missing from the device
+is a C14; unknown runtimes and unparsed undeclared model-like files are REVIEW, not CONFIRMED.
+
+Cross-BOM rules (the novelty): C15 (CBOM PQC claim vs config), C09 (AI-BOM runtime vs SBOM), C14 (CBOM TLS claim vs SBOM OpenSSL version; CBOM vs
 config; CBOM vs certificates).
 
 ## Synthetic benchmark (`bench/generate.py`)
@@ -47,7 +58,7 @@ config; CBOM vs certificates).
 - Clean bundles contain **benign variations** that naive diffing flags: name case/underscores, Debian epochs and
   revisions, licence aliases, lower-case licence strings in model metadata. They also contain **opaque** components
   whose correct answer is UNVERIFIABLE.
-- Fault injection per class (0 to 3 faults per bundle, 14 classes, plus clean bundles). Each injection writes the
+- Fault injection per class (0 to 3 faults per bundle, 17 classes, plus clean bundles). Each injection writes the
   ground truth (class, subject, expected status).
 - `dev` seeds 0..59 and `test` seeds 1000..1059. Test uses fault variants not used on dev (for example different
   weak-crypto settings, one uncovered on purpose), so frozen rules are checked on variants they were not tuned on.
@@ -64,7 +75,7 @@ Run on a machine with internet access:
 - B4 crypto stand-in: a plain script that checks certificates and greps configs (covers C05, C06, C07).
 - B5 union of B1+B3+B4 ("best single-domain tools combined").
 Say plainly which baselines are stand-ins. Report precision, recall, F1 per class and overall, status accuracy,
-runtime. UniBOM-only classes (C08-C12, C14) have no baseline: say so.
+runtime. UniBOM-only classes (C08-C12, C14-C17) have no baseline: say so.
 
 ## Ablations
 `--no-normalize` (shows false positives from benign variations), `--no-cross` (shows what cross-BOM rules add),

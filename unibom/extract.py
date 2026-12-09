@@ -27,7 +27,7 @@ BIN_PATTERNS = [
 CFG_SUFFIX = {".conf", ".cfg", ".ini", ".yaml", ".yml"}
 CRYPTO_KEYS = re.compile(
     r"^(tls_min_version|min_tls_version|ssl_protocols|tls_ciphers|ciphers|cipher_suites|cipher_mode|"
-    r"integrity_hash|digest|hash_algorithm|model_digest|signature_algorithm|key_exchange|dh_params)$", re.I)
+    r"integrity_hash|digest|hash_algorithm|model_digest|signature_algorithm|key_exchange|tls_groups|dh_params)$", re.I)
 CFG_LINE = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*[=:]\s*(.+?)\s*$")
 
 
@@ -57,6 +57,7 @@ class ModelEv:
     readable: bool
     unsafe: list[str] = field(default_factory=list)
     note: str = ""
+    shadow: bool = False
 
 
 @dataclass
@@ -184,19 +185,20 @@ def _gguf_field(reader, key: str):
         return None
 
 
-def _read_model(root: Path, p: Path) -> ModelEv:
+def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
     rel = str(p.relative_to(root))
     size = p.stat().st_size
     sha = _sha256(p)
     with p.open("rb") as fh:
         head = fh.read(16)
-    suffix = p.suffix.lower()
+    suffix = {"gguf": ".gguf", "safetensors": ".safetensors"}.get(force or "", p.suffix.lower())
     if suffix == ".gguf" or head[:4] == b"GGUF":
         try:
             from gguf import GGUFReader
 
             r = GGUFReader(str(p))
-            meta = {k: _gguf_field(r, k) for k in ("general.name", "general.architecture", "general.license")}
+            meta = {k: _gguf_field(r, k) for k in ("general.name", "general.architecture", "general.license",
+                                                   "general.file_type", "tokenizer.chat_template", "tokenizer.ggml.model")}
             return ModelEv(rel, "gguf", size, sha, {k: v for k, v in meta.items() if v}, True)
         except Exception as e:
             return ModelEv(rel, "gguf", size, sha, {}, False, note=f"gguf parse failed: {e}")
@@ -238,6 +240,24 @@ def _read_model(root: Path, p: Path) -> ModelEv:
     return ModelEv(rel, "unknown", size, sha, {}, False, note="unrecognised or encrypted content")
 
 
+def _shadow_kind(p: Path) -> str | None:
+    """Recognise model content by magic bytes in a file whose name gives no hint (header read only)."""
+    try:
+        size = p.stat().st_size
+        if size < 32:
+            return None
+        with p.open("rb") as fh:
+            head = fh.read(16)
+    except OSError:
+        return None
+    if head[:4] == b"GGUF":
+        return "gguf"
+    n = int.from_bytes(head[:8], "little")
+    if 0 < n < min(size - 8, 100_000_000) and head[8:9] == b"{":
+        return "safetensors"
+    return None
+
+
 def extract_models(root: Path, ev: Evidence) -> None:
     for p in sorted(root.rglob("*")):
         if not p.is_file() or p.is_symlink():
@@ -247,6 +267,12 @@ def extract_models(root: Path, ev: Evidence) -> None:
             continue
         if p.suffix.lower() in MODEL_EXT or "models" in parts[:-1]:
             ev.models.append(_read_model(root, p))
+        else:
+            kind = _shadow_kind(p)
+            if kind:
+                m = _read_model(root, p, force=kind)
+                m.shadow = True
+                ev.models.append(m)
 
 
 # -------------------------------------------------------------------- crypto

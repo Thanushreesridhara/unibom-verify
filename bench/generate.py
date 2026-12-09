@@ -70,6 +70,11 @@ LICENSE_ALIAS = {
     "EPL-2.0": ["EPL-2.0", "Eclipse Public License 2.0"],
     "HPND": ["HPND", "Historical Permission Notice and Disclaimer"],
 }
+TEMPLATES = ["{{ bos_token }}{% for m in messages %}<|user|>{{ m.content }}{% endfor %}",
+             "<|im_start|>{{ role }}\n{{ content }}<|im_end|>", "[INST] {{ prompt }} [/INST]"]
+TOKENIZERS = ["llama", "gpt2"]
+FILE_TYPES = [1, 7, 10]
+KEM_ALG = {"dev": "ML-KEM-768", "test": "Kyber768"}
 MODEL_NAMES = ["wakeword-small", "person-detector", "intent-classifier", "anomaly-net", "speech-tiny", "gesture-net"]
 MODEL_LICENSES = ["apache-2.0", "mit", "cc-by-4.0"]
 SPDX_FROM_LOWER = {"apache-2.0": "Apache-2.0", "mit": "MIT", "cc-by-4.0": "CC-BY-4.0"}
@@ -115,7 +120,7 @@ class Evil:
         return (os.system, ("echo unibom-benchmark-never-executed",))
 
 
-def write_model(path: Path, fmt: str, name: str, lic: str, arch: str):
+def write_model(path: Path, fmt: str, name: str, lic: str, arch: str, extra=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     w = np.zeros((4, 4), dtype=np.float32)
     if fmt == "gguf":
@@ -123,6 +128,8 @@ def write_model(path: Path, fmt: str, name: str, lic: str, arch: str):
         wr = GGUFWriter(str(path), arch)
         wr.add_name(name)
         wr.add_license(lic)
+        if extra:
+            wr.add_chat_template(extra["tmpl"]); wr.add_tokenizer_model(extra["tok"]); wr.add_file_type(extra["ftype"])
         wr.add_tensor("w", w)
         wr.write_header_to_file(); wr.write_kv_data_to_file(); wr.write_tensors_to_file(); wr.close()
     elif fmt == "safetensors":
@@ -155,6 +162,7 @@ class Ctx:
         self.truth: list[dict] = []
         self.used: set = set()
         self.cfg: dict = {}
+        self.cbom_extra: list = []
 
     # --- helpers
     def add_truth(self, cls, subject, status="CONFIRMED"):
@@ -219,6 +227,8 @@ def build_clean(ctx: Ctx):
         needed_rt.add(rt)
         ctx.models.append({"path": f"opt/models/{name}.{ext}", "fmt": fmt, "name": name, "lic": rng.choice(MODEL_LICENSES),
                            "arch": rng.choice(["llama", "qwen2", "gemma"]), "rt": rt})
+        if fmt == "gguf":
+            ctx.models[-1].update(tmpl=rng.choice(TEMPLATES), tok=rng.choice(TOKENIZERS), ftype=rng.choice(FILE_TYPES))
     non_rt = [p for p in PIP if p not in RUNTIME_PKGS]
     chosen = set(rng.sample(non_rt, 6)) | needed_rt
     for p in sorted(chosen):
@@ -266,7 +276,7 @@ def materialize(ctx: Ctx):
         p.write_bytes(b"\x7fELF" + body)
     # models
     for m in ctx.models:
-        write_model(root / m["path"], m["fmt"], m["name"], m["lic"], m["arch"])
+        write_model(root / m["path"], m["fmt"], m["name"], m["lic"], m["arch"], extra=m if m["fmt"] == "gguf" else None)
     # certs and config
     k = keys()
     nb, na = datetime(2025, 6, 1, tzinfo=UTC), datetime(2028, 6, 1, tzinfo=UTC)
@@ -309,6 +319,8 @@ def build_declared(ctx: Ctx):
                  {"name": "unibom:runtime", "value": m["rt"]}, {"name": "unibom:size", "value": str(p.stat().st_size)}]
         if m["fmt"] == "gguf":
             props.append({"name": "unibom:architecture", "value": m["arch"]})
+            props += [{"name": "unibom:chat_template_sha256", "value": hashlib.sha256(m["tmpl"].encode()).hexdigest()},
+                      {"name": "unibom:tokenizer", "value": m["tok"]}, {"name": "unibom:file_type", "value": str(m["ftype"])}]
         ctx.aibom.append({"type": "machine-learning-model", "name": m["name"], "version": "1.2.0", "bom-ref": f"model-{m['name']}",
                           "hashes": [{"alg": "SHA-256", "content": sha256_file(p)}],
                           "licenses": [{"license": {"id": SPDX_FROM_LOWER[m["lic"]]}}] if m["fmt"] != "pickle" or True else [],
@@ -335,6 +347,7 @@ def rebuild_cbom(ctx: Ctx, drop_cert=False, proto_version=None, key_bits=None, e
                       "cryptoProperties": {"assetType": "certificate", "certificateProperties": {"subjectName": "CN=device-01"}},
                       "properties": [{"name": "unibom:file", "value": "etc/ssl/device.pem"},
                                      {"name": "unibom:key_bits", "value": str(key_bits or ctx.leaf_bits)}]})
+    comps += ctx.cbom_extra
     ctx.cbom = comps
 
 
@@ -688,7 +701,57 @@ def f_C14(ctx):
     return False
 
 
-FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 15)}
+def f_C15(ctx):
+    """CBOM claims a post-quantum KEM; the TLS configuration offers only classical groups."""
+    if "tls" in ctx.used:
+        return False
+    ctx.used.add("tls")
+    alg = KEM_ALG[ctx.variant if ctx.variant in KEM_ALG else "dev"]
+    comp = {"type": "cryptographic-asset", "name": alg, "bom-ref": f"alg-{alg}",
+            "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "kem"}}}
+    ctx.cbom_extra.append(comp); ctx.cbom.append(comp)
+    ctx.cfg["key_exchange"] = "x25519" if ctx.variant == "dev" else "secp256r1:x25519"
+    write_cfg(ctx)
+    ctx.add_truth("C15", "etc/app/tls.conf:key_exchange")
+    return True
+
+
+def f_C16(ctx):
+    """A model hidden in a file with no model name or extension, absent from the AI-BOM."""
+    if "shadow" in ctx.used:
+        return False
+    ctx.used.add("shadow")
+    dev = ctx.variant == "dev"
+    rel, fmt = ("opt/app/assets/data.bin", "gguf") if dev else ("var/lib/app/cache.dat", "safetensors")
+    write_model(ctx.root / rel, fmt, "hidden", "mit", "llama",
+                extra={"tmpl": TEMPLATES[0], "tok": "llama", "ftype": 1})
+    ctx.add_truth("C16", rel)
+    return True
+
+
+def f_C17(ctx):
+    """GGUF chat template / tokenizer / file type differs from the AI-BOM claim (digest kept consistent)."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "gguf"]
+    if not ms:
+        return False
+    m = ctx.rng.choice(ms); ctx.used.add(m["path"])
+    mode = ctx.rng.choice(["chat_template", "tokenizer"] if ctx.variant == "dev" else ["file_type", "chat_template"])
+    if mode == "chat_template":
+        m["tmpl"] = TEMPLATES[(TEMPLATES.index(m["tmpl"]) + 1) % len(TEMPLATES)]
+    elif mode == "tokenizer":
+        m["tok"] = "gpt2" if m["tok"] == "llama" else "llama"
+    else:
+        m["ftype"] = FILE_TYPES[(FILE_TYPES.index(m["ftype"]) + 1) % len(FILE_TYPES)]
+    p = ctx.root / m["path"]
+    write_model(p, "gguf", m["name"], m["lic"], m["arch"], extra=m)
+    c = ctx.model_comp(m["path"])
+    c["hashes"] = [{"alg": "SHA-256", "content": sha256_file(p)}]
+    set_prop(c, "unibom:size", str(p.stat().st_size))
+    ctx.add_truth("C17", f"{m['path']}:{mode}")
+    return True
+
+
+FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 18)}
 
 
 def write_boms(ctx: Ctx, bundle: Path, rng):

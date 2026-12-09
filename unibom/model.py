@@ -23,6 +23,9 @@ CLASSES = {
     "C12": "Wrong or missing licence information",
     "C13": "Unsafe model format (code-executing pickle opcodes)",
     "C14": "CBOM inconsistent with device evidence or with the SBOM",
+    "C15": "CBOM claims a post-quantum KEM but the TLS configuration offers only classical key exchange",
+    "C16": "Shadow AI model: model content in a file without model name or extension, absent from the AI-BOM",
+    "C17": "GGUF chat template, tokenizer or file type differs from the AI-BOM claim",
 }
 
 

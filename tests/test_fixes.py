@@ -16,12 +16,12 @@ def bom(components):
 
 def bundle(tmp_path, files=None, sbom=None, cbom=None, aibom=None):
     root = tmp_path / "rootfs"
-    root.mkdir()
+    root.mkdir(exist_ok=True)
     for rel, data in (files or {}).items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(data if isinstance(data, bytes) else data.encode())
-    (tmp_path / "bom").mkdir()
+    (tmp_path / "bom").mkdir(exist_ok=True)
     for name, comps in (("sbom", sbom), ("cbom", cbom), ("aibom", aibom)):
         if comps is not None:
             (tmp_path / "bom" / f"{name}.cdx.json").write_text(json.dumps(bom(comps)))
@@ -125,3 +125,57 @@ def test_known_runtime_wrong_for_format_is_confirmed(tmp_path):
     files, ai = _model("onnxruntime")
     f = found(tmp_path, files=files, aibom=ai, sbom=[])
     assert f[("C09", "opt/models/m.safetensors")].status == "CONFIRMED"
+
+
+# ---- C15 / C16 / C17 benign and boundary cases -------------------------------------------------
+def _kem_cbom(name="ML-KEM-768"):
+    return [{"type": "cryptographic-asset", "name": name,
+             "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "kem"}}}]
+
+
+def test_c15_hybrid_group_in_config_is_consistent(tmp_path):
+    f = found(tmp_path, files={"etc/app/tls.conf": "key_exchange = X25519MLKEM768\n"}, cbom=_kem_cbom())
+    assert not [k for k in f if k[0] == "C15"]
+
+
+def test_c15_no_pqc_claim_means_no_finding(tmp_path):
+    f = found(tmp_path, files={"etc/app/tls.conf": "key_exchange = x25519\n"}, cbom=[])
+    assert not [k for k in f if k[0] == "C15"]
+
+
+def test_c15_classical_only_config_flagged(tmp_path):
+    f = found(tmp_path, files={"etc/app/tls.conf": "key_exchange = x25519\n"}, cbom=_kem_cbom("Kyber768"))
+    assert f[("C15", "etc/app/tls.conf:key_exchange")].status == "CONFIRMED"
+
+
+def test_c16_gguf_magic_in_unnamed_file(tmp_path):
+    f = found(tmp_path, files={"opt/app/blob.dat": b"GGUF" + bytes(64)}, aibom=[])
+    assert ("C16", "opt/app/blob.dat") in f
+
+
+def test_c16_ordinary_binary_not_flagged(tmp_path):
+    f = found(tmp_path, files={"opt/app/blob.dat": b"\x7fELF" + bytes(range(256))}, aibom=[])
+    assert not [k for k in f if k[0] in {"C03", "C16"}]
+
+
+def test_c17_matching_claims_are_clean(tmp_path):
+    import bench.generate as g
+    from bench.generate import write_model
+    extra = {"tmpl": g.TEMPLATES[0], "tok": "llama", "ftype": 1}
+    p = tmp_path / "rootfs" / "opt/models/m.gguf"
+    write_model(p, "gguf", "m", "mit", "llama", extra=extra)
+    data = p.read_bytes()
+    comp = {"type": "machine-learning-model", "name": "m", "version": "1", "licenses": [{"license": {"id": "MIT"}}],
+            "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(data).hexdigest()}],
+            "externalReferences": [{"type": "website", "url": "https://example.invalid/m"}],
+            "properties": prop(**{"unibom:file": "opt/models/m.gguf", "unibom:format": "gguf", "unibom:size": str(len(data)),
+                                  "unibom:runtime": "llama-cpp-python",
+                                  "unibom:chat_template_sha256": hashlib.sha256(extra["tmpl"].encode()).hexdigest(),
+                                  "unibom:tokenizer": "llama", "unibom:file_type": "1"})}
+    sbom = [{"type": "library", "name": "llama-cpp-python", "version": "1", "purl": "pkg:pypi/llama-cpp-python@1"}]
+    f = found(tmp_path, files={}, aibom=[comp], sbom=sbom)
+    assert not [k for k in f if k[0] == "C17"]
+    comp["properties"] = prop(**{**{p_["name"]: p_["value"] for p_ in comp["properties"]}, "unibom:tokenizer": "gpt2"})
+    (tmp_path / "bom" / "aibom.cdx.json").write_text(json.dumps(bom([comp])))
+    got = {x.key() for x in verify(tmp_path, None, REF_DATE).findings}
+    assert ("C17", "opt/models/m.gguf:tokenizer") in got

@@ -6,6 +6,7 @@ checking contribute.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -28,6 +29,7 @@ DEPRECATED = re.compile(
     r"tlsv1(?:\.[01])?(?![.\d])|tls ?1\.[01](?!\d))(?![a-z0-9])")
 KNOWN_RUNTIMES = {r for rts in RUNTIME_FOR_FORMAT.values() for r in rts}
 EXCLUSION = re.compile(r"!\+?[A-Za-z0-9_@=.\-]+")  # OpenSSL cipher-string exclusions, e.g. "!MD5:!aNULL"
+KEM = re.compile(r"(?i)ml-?kem|kyber")
 TLS_KEYS = {"tls_min_version", "min_tls_version"}
 OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3"}
 
@@ -166,6 +168,11 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 claim = a.props.get("unibom:key_bits")
                 if claim and claim.isdigit() and int(claim) != c.key_bits:
                     F.append(Finding("C14", f"cert-claim:{c.path}", CONFIRMED, f"CBOM says {claim}-bit key, certificate has {c.key_bits}", [c.path]))
+        if any(a.asset_type == "algorithm" and KEM.search(a.name) for a in dc):
+            for cfg in ev.cfgs:
+                if cfg.key in {"key_exchange", "tls_groups"} and not KEM.search(cfg.value):
+                    F.append(Finding("C15", f"{cfg.path}:{cfg.key}", CONFIRMED,
+                                     f"CBOM claims a post-quantum KEM, config {cfg.key} = {cfg.value} is classical only", [cfg.path]))
         on_device = {c.path for c in ev.certs}
         for fpath, a in declared_files.items():
             if fpath and fpath not in on_device:
@@ -189,7 +196,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
         installed = {nn(p.name) for p in ev.packages} | {nn(b.name) for b in ev.binstrs}
         sbom_names = {nn(d.name) for d in ds}
         for path, m in evmodels.items():
-            if path not in dmodels:
+            if path not in dmodels and m.shadow:
+                F.append(Finding("C16", path, CONFIRMED, f"{m.fmt} model content in an unnamed file, not in AI-BOM", [path]))
+            elif path not in dmodels:
                 F.append(Finding("C03", path, CONFIRMED if m.readable else REVIEW,
                                  "model file on device but not in AI-BOM" if m.readable
                                  else "model-like file on device (unparsed) but not in AI-BOM", [path]))
@@ -217,6 +226,16 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             elif d.props.get("unibom:architecture") and m.meta.get("general.architecture") and \
                     d.props["unibom:architecture"] != m.meta["general.architecture"]:
                 F.append(Finding("C10", path, CONFIRMED, "declared architecture differs from file metadata", [path]))
+            if m.fmt == "gguf":
+                tmpl = m.meta.get("tokenizer.chat_template")
+                for key, claim, actual in (
+                        ("chat_template", d.props.get("unibom:chat_template_sha256"),
+                         hashlib.sha256(tmpl.encode()).hexdigest() if tmpl else None),
+                        ("tokenizer", d.props.get("unibom:tokenizer"), m.meta.get("tokenizer.ggml.model")),
+                        ("file_type", d.props.get("unibom:file_type"),
+                         str(m.meta["general.file_type"]) if m.meta.get("general.file_type") is not None else None)):
+                    if claim and actual and claim != actual:
+                        F.append(Finding("C17", f"{path}:{key}", CONFIRMED, f"AI-BOM {key} claim differs from the GGUF file", [path]))
             file_lic = m.meta.get("general.license") or m.meta.get("license")
             if d.licenses and file_lic and nl(d.licenses[0]) != nl(str(file_lic)):
                 F.append(Finding("C12", path, CONFIRMED, f"AI-BOM licence {d.licenses[0]}, model file says {file_lic}", [path]))
