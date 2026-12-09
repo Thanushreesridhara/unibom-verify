@@ -280,3 +280,31 @@ def test_vex_export_validates_and_lists_c04(tmp_path):
     assert JsonStrictValidator(SchemaVersion.V1_6).validate_str(doc) is None
     v = json.loads(doc)["vulnerabilities"]
     assert v and v[0]["id"] == "SYN-DEB-openssl" and v[0]["analysis"]["state"] == "in_triage"
+
+
+# ---- v2: shadow model sniffing for pickle and ONNX ---------------------------------------------
+_OTHER = [{"type": "machine-learning-model", "name": "other", "version": "1"}]
+
+
+def test_shadow_pickle_unlisted_import_is_c16_and_c13_review(tmp_path):
+    f = found(tmp_path, files={"opt/app/cache.dat": b"\x80\x02cpip\nmain\n)R."}, aibom=_OTHER)
+    assert f[("C16", "opt/app/cache.dat")].status == "CONFIRMED"
+    assert f[("C13", "opt/app/cache.dat")].status == "REVIEW"
+
+
+def test_shadow_pickle_dangerous_import_is_c13_confirmed(tmp_path):
+    f = found(tmp_path, files={"opt/app/cache.dat": b"\x80\x02cos\nsystem\n)R."}, aibom=_OTHER)
+    assert f[("C13", "opt/app/cache.dat")].status == "CONFIRMED"
+
+
+def test_shadow_onnx_detected_by_content(tmp_path):
+    import onnx
+    from onnx import TensorProto, helper
+    g = helper.make_graph([helper.make_node("Identity", ["x"], ["y"])], "g",
+                          [helper.make_tensor_value_info("x", TensorProto.FLOAT, [1])],
+                          [helper.make_tensor_value_info("y", TensorProto.FLOAT, [1])])
+    m = helper.make_model(g)
+    path = tmp_path / "m.onnx"; onnx.save(m, str(path))
+    sub = tmp_path / "b"; sub.mkdir()
+    f = found(sub, files={"opt/app/blob.dat": path.read_bytes()}, aibom=_OTHER)
+    assert ("C16", "opt/app/blob.dat") in f

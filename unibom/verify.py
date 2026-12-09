@@ -261,6 +261,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                                  else "model-like file on device (unparsed) but not in AI-BOM", [path]))
             if path not in dmodels and m.unsafe:
                 F.append(Finding("C13", path, CONFIRMED, "undeclared pickle imports code-executing callables: " + ", ".join(m.unsafe[:3]), [path]))
+            elif path not in dmodels and m.unknown_imports:
+                F.append(Finding("C13", path, REVIEW, "undeclared pickle imports outside the plain-weights allowlist: " + ", ".join(m.unknown_imports[:3]), [path]))
         for path, d in dmodels.items():
             m = evmodels.get(path)
             if m is None:

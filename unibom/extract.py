@@ -261,16 +261,16 @@ def _shadow_kind(p: Path) -> str | None:
     """Recognise model content by magic bytes in a file whose name gives no hint (header read only)."""
     try:
         size = p.stat().st_size
-        if size < 32:
+        if size < 8:
             return None
         with p.open("rb") as fh:
             head = fh.read(16)
     except OSError:
         return None
-    if head[:4] == b"GGUF":
+    if head[:4] == b"GGUF" and size >= 32:
         return "gguf"
     n = int.from_bytes(head[:8], "little")
-    if 0 < n < min(size - 8, 100_000_000) and head[8:9] == b"{":
+    if size >= 32 and 0 < n < min(size - 8, 100_000_000) and head[8:9] == b"{":
         return "safetensors"
     if head[:1] == b"\x80" and 2 <= head[1] <= 5 and size <= 64_000_000:      # pickle protocol 2-5: must parse to STOP
         import pickletools
@@ -280,7 +280,7 @@ def _shadow_kind(p: Path) -> str | None:
                 return "pickle"
         except Exception:
             return None
-    if head[:1] == b"\x08" and 1 <= head[1] <= 12 and head[2:3] in (b"\x12", b"\x1a") and size <= 200_000_000:   # ONNX ModelProto
+    if head[:1] == b"\x08" and 1 <= head[1] <= 30 and head[2:3] in (b"\x12", b"\x1a", b"\x22", b"\x2a", b"\x32", b"\x3a", b"\x42") and size <= 200_000_000:   # ONNX ModelProto
         try:
             import onnx
             m = onnx.load(str(p), load_external_data=False)

@@ -162,8 +162,8 @@
   "C18"
  ],
  "runtime_s": {
-  "median": 0.006372899000780308,
-  "p95": 0.009044899999935296
+  "median": 0.006022509499416628,
+  "p95": 0.008432051999989199
  },
  "informational_c15": {
   "tp": 309,
@@ -237,13 +237,13 @@
    ],
    [
     "dev-0011",
-    "C04",
-    "pypi:tokenizers"
+    "C02",
+    "pypi:scikit-learn"
    ],
    [
     "dev-0011",
-    "C02",
-    "pypi:scikit-learn"
+    "C04",
+    "pypi:tokenizers"
    ],
    [
     "dev-0012",
@@ -257,13 +257,13 @@
    ],
    [
     "dev-0014",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C09",
+    "opt/models/wakeword-small.pt"
    ],
    [
     "dev-0014",
-    "C09",
-    "opt/models/wakeword-small.pt"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0014",
@@ -317,23 +317,23 @@
    ],
    [
     "dev-0026",
-    "C14",
-    "protocol:tls"
-   ],
-   [
-    "dev-0026",
     "C01",
     "opt/models/person-detector-v2.safetensors"
    ],
    [
-    "dev-0027",
-    "C13",
-    "opt/models/wakeword-small.pt"
+    "dev-0026",
+    "C14",
+    "protocol:tls"
    ],
    [
     "dev-0027",
     "C18",
     "etc/app/tls.conf:key_exchange"
+   ],
+   [
+    "dev-0027",
+    "C13",
+    "opt/models/wakeword-small.pt"
    ],
    [
     "dev-0029",
@@ -357,8 +357,8 @@
    ],
    [
     "dev-0033",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C04",
+    "pypi:numpy"
    ],
    [
     "dev-0033",
@@ -367,8 +367,8 @@
    ],
    [
     "dev-0033",
-    "C04",
-    "pypi:numpy"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0034",
@@ -377,13 +377,13 @@
    ],
    [
     "dev-0037",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C12",
+    "pypi:opencv-python-headless"
    ],
    [
     "dev-0037",
-    "C12",
-    "pypi:opencv-python-headless"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0037",
@@ -392,13 +392,13 @@
    ],
    [
     "dev-0038",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C18",
+    "etc/app/tls.conf:key_exchange"
    ],
    [
     "dev-0038",
-    "C18",
-    "etc/app/tls.conf:key_exchange"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0038",
@@ -417,23 +417,23 @@
    ],
    [
     "dev-0040",
-    "C14",
-    "protocol:tls"
-   ],
-   [
-    "dev-0040",
     "C13",
     "opt/models/speech-tiny.pt"
    ],
    [
-    "dev-0041",
-    "C12",
-    "pypi:tokenizers"
+    "dev-0040",
+    "C14",
+    "protocol:tls"
    ],
    [
     "dev-0041",
     "C04",
     "pypi:requests"
+   ],
+   [
+    "dev-0041",
+    "C12",
+    "pypi:tokenizers"
    ],
    [
     "dev-0042",
@@ -442,13 +442,13 @@
    ],
    [
     "dev-0043",
-    "C07",
-    "etc/ssl/device.pem"
+    "C13",
+    "opt/models/wakeword-small.pt"
    ],
    [
     "dev-0043",
-    "C13",
-    "opt/models/wakeword-small.pt"
+    "C07",
+    "etc/ssl/device.pem"
    ],
    [
     "dev-0043",
@@ -457,8 +457,8 @@
    ],
    [
     "dev-0044",
-    "C07",
-    "etc/ssl/device.pem"
+    "C01",
+    "pypi:tokenizers"
    ],
    [
     "dev-0044",
@@ -467,13 +467,13 @@
    ],
    [
     "dev-0044",
-    "C18",
-    "etc/app/tls.conf:key_exchange"
+    "C07",
+    "etc/ssl/device.pem"
    ],
    [
     "dev-0044",
-    "C01",
-    "pypi:tokenizers"
+    "C18",
+    "etc/app/tls.conf:key_exchange"
    ],
    [
     "dev-0045",
@@ -487,13 +487,13 @@
    ],
    [
     "dev-0046",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C18",
+    "etc/app/tls.conf:key_exchange"
    ],
    [
     "dev-0046",
-    "C18",
-    "etc/app/tls.conf:key_exchange"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0047",
@@ -532,18 +532,13 @@
    ],
    [
     "dev-0050",
-    "C07",
-    "etc/ssl/device.pem"
-   ],
-   [
-    "dev-0050",
     "C02",
     "generic:vendor-fw-blob"
    ],
    [
-    "dev-0052",
-    "C01",
-    "pypi:paho-mqtt"
+    "dev-0050",
+    "C07",
+    "etc/ssl/device.pem"
    ],
    [
     "dev-0052",
@@ -551,14 +546,19 @@
     "pypi:pyyaml"
    ],
    [
-    "dev-0053",
-    "C04",
-    "deb:mosquitto"
+    "dev-0052",
+    "C01",
+    "pypi:paho-mqtt"
    ],
    [
     "dev-0053",
     "C01",
     "opt/models/gesture-net-v2.pt"
+   ],
+   [
+    "dev-0053",
+    "C04",
+    "deb:mosquitto"
    ],
    [
     "dev-0054",
@@ -582,13 +582,13 @@
    ],
    [
     "dev-0058",
-    "C12",
-    "opt/models/person-detector.onnx"
+    "C14",
+    "cert-claim:etc/ssl/device.pem"
    ],
    [
     "dev-0058",
-    "C14",
-    "cert-claim:etc/ssl/device.pem"
+    "C12",
+    "opt/models/person-detector.onnx"
    ],
    [
     "dev-0059",
@@ -623,6 +623,6 @@
   ]
  },
  "meta": {
-  "commit": "b4d842465b687622d9721cf02e4187f8ebb61f4e"
+  "commit": "77b6452c37d79c6f60a830c3db384057baa0b372"
  }
 }
