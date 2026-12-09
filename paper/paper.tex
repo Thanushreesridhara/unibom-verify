@@ -1,14 +1,14 @@
 \documentclass[sigconf,nonacm]{acmart}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{tabularx}
 \settopmatter{printfolios=true}
 \input{numbers.tex}
 
 \begin{document}
 \title{UniBOM-Verify: Checking SBOM, CBOM and AI-BOM Claims Against the Device, and Against Each Other}
 
-% TODO(author): add your affiliation and email (single-blind review: names are allowed).
 \author{Thanushree Sridhara}
-\affiliation{\institution{Institution}\country{Country}}
-\email{author@example.org}
+\affiliation{\institution{Technische Universit\"at Ilmenau}\city{Ilmenau}\country{Germany}}
 
 \begin{abstract}
 SBOMs, CBOMs and AI-BOMs are declarations: they are produced from metadata and rarely checked against the device,
@@ -52,11 +52,36 @@ The BOM author is treated as potentially mistaken or careless, not as an adaptiv
 unpacking, dynamic analysis, SPDX, and statically linked components without version strings.
 
 \section{Approach}
-\textbf{Pipeline.} Collect the rootfs and BOMs $\rightarrow$ extract evidence $\rightarrow$ normalise names, versions
+\textbf{Pipeline} (Fig.~\ref{fig:arch}). Collect the rootfs and BOMs $\rightarrow$ extract evidence $\rightarrow$ normalise names, versions
 and licences $\rightarrow$ apply per-BOM rules $\rightarrow$ apply cross-BOM rules $\rightarrow$ label status $\rightarrow$ JSON/Markdown report.
 All analysis is static. Evidence comes from pip \texttt{dist-info}, the dpkg status file, version strings in ELF
 binaries (OpenSSL, BusyBox), GGUF, safetensors and ONNX headers read with their libraries, pickle streams read with
 \texttt{pickletools} (never loaded), PEM certificates, and crypto settings in \texttt{etc/} configuration files.
+
+
+\begin{figure*}[t]\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize,node distance=5mm and 7mm,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,inner sep=3pt,fill=gray!8},
+  bin/.style={box,fill=blue!8},bout/.style={box,fill=green!10},brule/.style={box,fill=orange!10},
+  ar/.style={-{Stealth[length=2mm]},thick}]
+\node[bin](fw){Firmware image\\(gzip / SquashFS / tar)};
+\node[box,right=of fw](un){Unpack\\\texttt{unpack.py}};
+\node[bin,below=of fw](bom){SBOM, CBOM, AI-BOM\\(CycloneDX 1.6)};
+\node[box,right=of un](ev){Evidence extraction\\packages (dpkg, opkg, pip), ELF strings,\\model headers, pickle opcodes,\\certificates, \texttt{etc/} configuration};
+\node[box,right=of ev](nm){Normalise\\names, versions,\\licences};
+\node[brule,right=of nm,yshift=6mm](pb){Per-BOM rules\\C01--C13, C16, C17};
+\node[brule,below=3mm of pb](cb){Cross-BOM rules\\C09, C14, C18};
+\node[brule,below=3mm of cb](pq){Informational\\C15 (RSA/PQC)};
+\node[bout,right=of cb,xshift=2mm](rp){Report\\\textsc{confirmed}\\\textsc{review}\\\textsc{unverifiable}\\+ exposure summary};
+\node[bout,below=of rp,yshift=2mm](vx){JSON, Markdown,\\VEX (C04)};
+\draw[ar](fw)--(un);\draw[ar](un)--(ev);\draw[ar](ev)--(nm);
+\draw[ar](bom.east)-|(nm.south);
+\draw[ar](nm.east)--++(3mm,0)|-(pb.west);\draw[ar](nm.east)--++(3mm,0)|-(cb.west);\draw[ar](nm.east)--++(3mm,0)|-(pq.west);
+\draw[ar](pb.east)-|(rp.north west);\draw[ar](cb.east)--(rp.west);\draw[ar](pq.east)-|(rp.south west);
+\draw[ar](rp)--(vx);
+\end{tikzpicture}}
+\caption{UniBOM-Verify architecture. Everything is static: files are read, never executed or loaded.}\Description{Flow diagram: a firmware image is unpacked, evidence is extracted and normalised together with the three BOMs, then per-BOM, cross-BOM and informational rules run, producing a report with three status labels and JSON, Markdown and VEX outputs.}
+\label{fig:arch}\end{figure*}
 
 \textbf{Normalisation.} Real BOMs and devices differ harmlessly: \texttt{PyYAML} vs \texttt{pyyaml}, Debian epochs and
 revisions, licence aliases. Normalisation is part of the method; the ablation (Sec.~\ref{sec:results}) shows its effect.
@@ -70,7 +95,7 @@ lists OpenSSL~1.0.2u; neither BOM is syntactically wrong, and only the pair expo
 C14 and C18 (CBOM consistency) and C16--C17 (shadow models; GGUF tokenizer, chat-template and file-type claims) are additions. C15 is informational: it lists every RSA, elliptic-curve or Diffie--Hellman asset in certificates, configuration and the CBOM (status \textsc{review}) for migration planning, and each report carries an RSA/PQC exposure summary. It does not say that these algorithms are broken today; RSA below 2048 bits remains C06.
 
 \begin{table*}[t]\caption{Verification taxonomy: evidence and typical status (\textsc{c}onfirmed, \textsc{r}eview, \textsc{u}nverifiable).}\label{tab:tax}
-\small\begin{tabular}{@{}llll@{}}\toprule
+\small\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
 ID & Class & Evidence & Status\\\midrule
 C01 & Declared component missing on device & BOM + inventory & C / U (no inventory)\\
 C02 & Wrong component version & BOM + package or binary string & C / R (binary string) / U (opaque)\\
@@ -88,7 +113,7 @@ C15 & Quantum-vulnerable public-key asset in use or declared (informational) & c
 C16 & Shadow model (model magic bytes, unnamed file, not in AI-BOM) & file headers + AI-BOM & C\\
 C17 & GGUF template / tokenizer / file-type claim differs from file & AI-BOM + GGUF metadata & C\\
 C18 & CBOM post-quantum claim vs TLS configuration (cross-BOM; C15 in v1) & CBOM + config & C\\\bottomrule
-\end{tabular}\end{table*}
+\end{tabularx}\end{table*}
 
 \section{Benchmark and Methodology}
 The generator builds one bundle per seed: an unpacked device (\texttt{rootfs/}), three CycloneDX~1.6 BOMs and a
