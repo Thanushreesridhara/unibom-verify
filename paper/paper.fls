@@ -391,6 +391,11 @@ INPUT ./fig_recall_test.pdf
 INPUT ./fig_recall_test.pdf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss9.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss8.tfm
+INPUT ./fig_v1_v2.pdf
+INPUT ./fig_v1_v2.pdf
+INPUT ./fig_v1_v2.pdf
+INPUT ./fig_v1_v2.pdf
+INPUT ./fig_v1_v2.pdf
 INPUT ./paper.bbl
 INPUT ./paper.bbl
 INPUT paper.bbl

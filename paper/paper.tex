@@ -135,25 +135,11 @@ The generator builds one bundle per seed: an unpacked device (\texttt{rootfs/}),
 in different formats per device. Clean bundles carry benign variations that naive diffing flags (name case and underscores, Debian
 epochs, licence aliases) and opaque components whose correct answer is \textsc{unverifiable}. Each bundle receives
 0--3 injected faults from the 17 fault classes; RSA-heavy device variants (different on dev and test) supply the C15 ground truth. The BOMs of ten sampled dev seeds validate against the CycloneDX~1.6 JSON schema in the test suite.
-\textbf{Protocol and v1/v2} (Fig.~\ref{fig:proto}). Dev seeds 0--59 were used for developing rules; the rules were frozen (git tag \texttt{rules-frozen}, v1) and test seeds
+\textbf{Protocol and v1/v2}. Dev seeds 0--59 were used for developing rules; the rules were frozen (git tag \texttt{rules-frozen}, v1) and test seeds
 1000--1059 were evaluated once. We then ran v1 on real OpenWrt firmware and on hand-built evasion cases, which exposed failures (below). The fixes, plus the C15 class, form v2, frozen under a new tag (\texttt{rules-frozen-v2}) before a fresh split, test seeds 2000--2059 with variants not used on dev, was generated and evaluated once. Tables and numbers in this paper are from the v2 run; v1 numbers are from its own run. We did not run v1 rules on the v2 split. (An earlier smoke run of the initial code on the v1 test split preceded all rule changes and is not a result.) All devices, versions and advisories are
 synthetic; advisory identifiers start with \texttt{SYN-}.
 
 
-\begin{figure}[t]\centering
-\resizebox{\columnwidth}{!}{\begin{tikzpicture}[font=\scriptsize,
-  b/.style={draw,rounded corners=2pt,align=center,inner sep=3pt,minimum height=8mm},ar/.style={-{Stealth[length=1.8mm]},thick}]
-\node[b,fill=blue!8](d){Dev seeds 0--59\\develop rules};
-\node[b,fill=gray!15,right=5mm of d](f1){Freeze v1\\tag};
-\node[b,fill=green!10,right=5mm of f1](t1){Test 1000--1059\\once: 99/100};
-\node[b,fill=red!10,below=6mm of t1](rw){Real OpenWrt +\\evasion cases: v1 fails};
-\node[b,fill=blue!8,left=5mm of rw](fx){Fix, add C15\\(dev only)};
-\node[b,fill=gray!15,left=5mm of fx](f2){Freeze v2\\tag};
-\node[b,fill=green!10,below=6mm of f2](t2){Fresh test\\2000--2059, once};
-\draw[ar](d)--(f1);\draw[ar](f1)--(t1);\draw[ar](t1)--(rw);\draw[ar](rw)--(fx);\draw[ar](fx)--(f2);\draw[ar](f2)--(t2);
-\end{tikzpicture}}
-\caption{Evaluation protocol. Each frozen version is tested on a split generated after its freeze, once.}\Description{Flow: develop on dev seeds, freeze v1, run test once, find failures on real firmware and evasion cases, fix, freeze v2, run a fresh test split once.}
-\label{fig:proto}\end{figure}
 
 \textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth.
 We report micro precision, recall and F1, status accuracy, the false-negative rate, and wall-clock time per bundle; per-class numbers
@@ -188,7 +174,11 @@ Syft needs \nsyftMed{}~ms per bundle. The bundles are tiny; these numbers say no
 \textbf{Case study: cross-BOM contradiction.} In test bundle \texttt{test-2010} the CBOM TLS claim and the SBOM's OpenSSL version contradict each other, while each BOM is syntactically valid, so a schema validator accepts all three and a software-only inventory diff has no notion of the CBOM claim.
 UniBOM-Verify reports C14 (\texttt{cross:tls-openssl}, \textsc{confirmed}), and the finding disappears when the cross-BOM rules are disabled.
 
-\textbf{Real firmware (v1 versus v2).} We unpacked three public OpenWrt~23.05 images (two x86-64, one ath79) with \texttt{unibom/unpack.py} (gunzip and \texttt{unsquashfs}). Ground truth is independent of our rules: a Syft SBOM of the same rootfs should raise no alarm; the SBOM of release 23.05.0 checked against the 23.05.5 rootfs has \nrwTwoN{} differences read from the two \texttt{opkg} status files; and a mutation of the real SBOM injects \nrwThreeN{} faults by construction. Frozen v1 found \nrwTwoOld{} and \nrwThreeOld{}: it did not read opkg, so every package looked missing or unverifiable, and it reported 68--73 false \textsc{confirmed} C01 findings on components lacking a file-location claim. v2 reads opkg, marks such components \textsc{unverifiable}, and finds \nrwTwo{} of \nrwTwoN{} and \nrwThree{} of \nrwThreeN{} with no false positive on the package inventory. This is a small sample of one firmware family, not a detection rate, and the v2 fixes were made after seeing the v1 failures.
+\textbf{Real firmware (v1 versus v2, Fig.~\ref{fig:v1v2}).} We unpacked three public OpenWrt~23.05 images (two x86-64, one ath79) with \texttt{unibom/unpack.py} (gunzip and \texttt{unsquashfs}). Ground truth is independent of our rules: a Syft SBOM of the same rootfs should raise no alarm; the SBOM of release 23.05.0 checked against the 23.05.5 rootfs has \nrwTwoN{} differences read from the two \texttt{opkg} status files; and a mutation of the real SBOM injects \nrwThreeN{} faults by construction. Frozen v1 found \nrwTwoOld{} and \nrwThreeOld{}: it did not read opkg, so every package looked missing or unverifiable, and it reported 68--73 false \textsc{confirmed} C01 findings on components lacking a file-location claim. v2 reads opkg, marks such components \textsc{unverifiable}, and finds \nrwTwo{} of \nrwTwoN{} and \nrwThree{} of \nrwThreeN{} with no false positive on the package inventory. This is a small sample of one firmware family, not a detection rate, and the v2 fixes were made after seeing the v1 failures.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig_v1_v2.pdf}
+\caption{Share of ground-truth findings detected by the frozen v1 and v2 rules (counts above bars). The synthetic bars use different splits (v1: seeds 1000--1059, v2: 2000--2059); the real-firmware and evasion bars use the same inputs for both versions, but v2 was tuned after seeing the v1 failures.}\Description{Grouped bar chart. Synthetic test: v1 99 of 100, v2 94 of 94. Real OpenWrt version drift: v1 0 of 81, v2 81 of 81. Real OpenWrt mutated SBOM: v1 0 of 45, v2 45 of 45. Evasion cases: v1 0 of 7, v2 5 of 7.}
+\label{fig:v1v2}\end{figure}
 
 \textbf{Evasion cases.} Seven hand-built synthetic cases, such as an undeclared ONNX model in an unnamed file, a pickle importing a callable outside the dangerous list, or a certificate under an unscanned extension, were missed by v1 (\nadvOld{} of \nadvN{}) and \nadvHit{} of \nadvN{} are detected by v2. The two remaining misses are a model swapped for different bytes with a matching digest in the BOM, and a package hidden from both the package database and the SBOM; static offline checks cannot detect either, because the claim and the evidence are consistent. A BOM author who controls both evades verification.
 

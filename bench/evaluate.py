@@ -172,8 +172,8 @@ def figure(res: dict, split: str, out: Path):
     ax.bar([i - 0.2 for i in x], [rec(u, c) for c in cls], 0.4, label="UniBOM-Verify", color="#1f77b4")
     ax.bar([i + 0.2 for i in x], [rec(b5, c) for c in cls], 0.4, label="Union baseline (B5)", color="#ff7f0e")
     ax.set_xticks(list(x)); ax.set_xticklabels(cls, rotation=90, fontsize=6)
-    ax.set_ylabel("Recall", fontsize=7); ax.set_ylim(0, 1.05); ax.tick_params(axis="y", labelsize=6)
-    ax.legend(fontsize=5.5, loc="lower right", frameon=False)
+    ax.set_ylabel("Recall", fontsize=7); ax.set_ylim(0, 1.3); ax.tick_params(axis="y", labelsize=6)
+    ax.legend(fontsize=5.5, loc="upper center", ncol=2, frameon=False)
     fig.tight_layout()
     fig.savefig(out, format="pdf")
 

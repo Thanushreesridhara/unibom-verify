@@ -15,11 +15,11 @@ rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-B
         ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
         ("B2 Grype (real CVE data)", b2), ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
 T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\\label{tab:overall}",
-     "\\small\\begin{tabular}{@{}lrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & ms\\\\\\midrule"]
+     "\\small\\resizebox{\\columnwidth}{!}{\\begin{tabular}{@{}lrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & ms\\\\\\midrule"]
 for n, r in rows:
     m = r["micro"]
     T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {f(m['precision'])} & {f(m['recall'])} & {f(m['f1'])} & {ms(r)}\\\\")
-T += ["\\bottomrule\\end{tabular}\\end{table}", ""]
+T += ["\\bottomrule\\end{tabular}}\\end{table}", ""]
 
 # Table: per class
 cls = sorted(u["per_class"])
@@ -57,3 +57,8 @@ N = {
 }
 (Path(__file__).parent / "numbers.tex").write_text("".join(f"\\newcommand{{\\n{k}}}{{{v}}}\n" for k, v in N.items()))
 print(N)
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from bench.evaluate import figure   # redraw the per-class recall figure from the v2 result files
+figure({"unibom": u, "b5": b5}, "test", Path(__file__).parent / "fig_recall_test.pdf")
