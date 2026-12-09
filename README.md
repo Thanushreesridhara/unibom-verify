@@ -45,7 +45,29 @@ directory (the run-once rule). Re-running into a fresh directory is a reproducti
 Headline (committed results, synthetic test split, 60 bundles, 100 ground-truth findings): UniBOM-Verify 99 TP, 0 FP, 1 FN
 (the miss is a generator inconsistency, see `results/error_analysis.md`); union of single-domain baselines 24 TP.
 
-## Repository layout
+## v2 (rules frozen at tag `rules-frozen-v2`)
+v1 was frozen first and then stress-tested on real OpenWrt firmware and on hand-built evasion cases; the failures
+(no opkg reader; generic components without a path reported as missing; unnamed pickle/ONNX models not found) were
+fixed in v2, which has its own tag and a fresh test split (seeds 2000-2059, generated after the freeze, run once).
+Everything below is in `results/` and every number comes from `python -m bench.evaluate`, `scripts/real_firmware.py`
+and `python -m bench.adversarial`. The benchmark is synthetic and written by the same author as the rules, so the
+perfect scores below show that the rules agree with the generator, not that they would score 1.0 on real devices.
+
+- Synthetic v2 test split (60 bundles, 94 ground-truth fault findings): UniBOM-Verify 94 TP, 0 FP, 0 FN; union of
+  baselines B0-B5 27 TP (`results/v2/test/summary_test.md`). Informational C15 findings are reported separately
+  (376 TP, 0 FP, 0 FN).
+- Real OpenWrt firmware (3 public images, unpacked with `unibom/unpack.py`; small sample, not a detection rate): on a
+  mutated real SBOM v1 found 0 of 45 injected faults and 0 of 81 version-drift differences, v2 finds 45 of 45 and 81 of 81
+  with 0 false positives (`results/real_firmware_v1.md`, `results/real_firmware_v2.md`).
+- Adversarial BOMs (`results/adversarial_v2.md`): 5 of 7 evasion cases detected (v1: 0 of 7). The two misses, a
+  provenance lie with a matching digest and a package hidden from both the package database and the SBOM, cannot be
+  detected by static offline checks and are documented as limits.
+- `--emit-vex FILE` writes the C04 findings as a CycloneDX 1.6 VEX document (state `in_triage`: presence only, no
+  reachability claim). `docs/CONTROL_MAPPING.md` maps finding classes to published guidance; it is not a compliance claim.
+- C15 (v2) is an informational finding for quantum-vulnerable public-key crypto (RSA, EC, DH) in certificates,
+  configuration and the CBOM, with an "RSA/PQC exposure summary" per device. It is migration-planning information and
+  does not claim that these algorithms are broken today. The v1 class C15 (CBOM post-quantum claim vs TLS config) is C18 in v2.
+
 ```
 unibom/    verifier: model.py (findings, classes), extract.py (evidence), bomio.py (CycloneDX readers),
            normalize.py, verify.py (all rules), __main__.py (CLI)
@@ -59,7 +81,7 @@ results/   committed outputs    examples/  sample bundle and report        docs/
 C01 missing component, C02 wrong version, C03 undeclared dependency/model, C04 vulnerable component (advisory list),
 C05 deprecated crypto, C06 weak key, C07 expired/self-signed certificate, C08 missing AI-BOM metadata, C09 model/runtime
 inconsistency (cross-BOM), C10 model claim vs file, C11 unverifiable provenance, C12 licence, C13 code-executing pickle,
-C14 CBOM inconsistent with device/SBOM (cross-BOM), C15 CBOM post-quantum claim vs TLS config (cross-BOM),
+C14 CBOM inconsistent with device/SBOM (cross-BOM), C15 quantum-vulnerable public-key crypto (informational), C18 CBOM post-quantum claim vs TLS config (cross-BOM),
 C16 shadow AI model, C17 GGUF template/tokenizer/file-type claim.
 
 ## Baselines
