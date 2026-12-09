@@ -65,6 +65,9 @@ def _inventory(components, normalized: bool):
     inv = {}
     for c in components:
         pu = parse_purl(c.get("purl"))
+        if pu is None:   # Syft omits the purl of dpkg packages when the rootfs has no /etc/os-release
+            ptype = {p.get("name"): p.get("value") for p in c.get("properties", [])}.get("syft:package:type")
+            pu = (ptype, c.get("name", ""), c.get("version", "")) if ptype else None
         if not pu or pu[0] not in ("pypi", "deb"):
             continue
         eco, name, ver = pu
