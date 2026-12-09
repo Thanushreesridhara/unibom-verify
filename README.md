@@ -18,6 +18,18 @@ pip install -r requirements.txt                       # pinned; tested on Python
 Baselines need [Syft](https://github.com/anchore/syft) and [Grype](https://github.com/anchore/grype) on your PATH
 (results here used Syft 1.57.2 and Grype 0.122.1; run `grype db update` once). Without them, B1/B2 are skipped with install hints.
 
+### Pinned baseline versions and configuration
+| Baseline | Version | Invocation / configuration |
+|---|---|---|
+| B1 Syft + diff | Syft 1.57.2 | `syft dir:<rootfs> -o cyclonedx-json -q`; the diff reads only `pypi` and `deb` components against the SBOM (`bench/baselines.py`, `b1_syft_diff`); normalised and raw variants |
+| B2 Grype | Grype 0.122.1 | `grype sbom:<syft sbom> -o json -q`; real vulnerability data. The database snapshot of the committed run was not recorded; one checked on 2026-12-09 was schema v6.1.10, built 2026-12-09T06:24:53Z, so Grype counts can differ on re-runs |
+| B3 picklescan | 1.0.5 (`requirements.txt`) | `scan_file_path` on files with extension `.pt .pth .pkl .ckpt .bin` |
+| B4 crypto stand-in | this repo | plain script, not an existing tool |
+| B0 schema | `cyclonedx-python-lib` (pinned in `requirements.txt`) | strict JSON validation against CycloneDX 1.6 |
+| extra: ModelScan | 0.8.8 (`pip install modelscan`) | `modelscan scan -p <file copy named .pkl> -r json` (its PyTorch scanner skips raw pickle streams under `.pt`/`.bin` names) |
+| extra: sbomqs | v2.1.4 (release binary) | `sbomqs score --json <sbom>` |
+`python scripts/extra_baselines.py` runs the two extra baselines (needs `modelscan` and `sbomqs` on PATH).
+
 ## Quick start
 ```bash
 python -m unibom verify examples/dev-0001 --advisories bench/advisories.json --ref-date 2026-12-09          # Markdown report
@@ -87,7 +99,7 @@ C16 shadow AI model, C17 GGUF template/tokenizer/file-type claim.
 ## Baselines
 B0 CycloneDX schema validation; B1 Syft + diff (C01-C03, normalised and raw variants); B2 Grype on the Syft SBOM (C04,
 **real** vulnerability data, not comparable with the synthetic advisories); B3 picklescan (C13); B4 **crypto stand-in**
-(a plain script written for this benchmark, not an existing tool); B5 union of B1, B3, B4. Classes C08-C12 and C14-C17 have
+(a plain script written for this benchmark, not an existing tool); B5 union of B1, B3, B4. Classes C08-C12, C14 and C16-C18 have
 no baseline. Configuration is in `bench/baselines.py`; run with `python -m bench.evaluate --split dev --tools b1_normalized b3 b4 b5`.
 
 ## How to add things
@@ -99,22 +111,48 @@ in `bench/generate.py` (a new device style is a new branch next to `debian` / `v
 format (for example SPDX), write a loader that returns the same `DSoft` / `DModel` / `DCrypto` records; the rules do not change.
 
 **A rule (worked example).** Suppose we want to flag SBOM components that declare no version.
-1. Add the class in `unibom/model.py`: `"C18": "SBOM component without a version"`.
+1. Add the class in `unibom/model.py`: `"C99": "SBOM component without a version"` (C99 is an illustrative id; C01-C18 are taken).
 2. Add the rule in `unibom/verify.py`, in the software section, inside the loop over `ds`:
    ```python
    if not d.version:
-       F.append(Finding("C18", f"{d.eco or 'any'}:{nn(d.name)}", CONFIRMED, "SBOM component has no version"))
+       F.append(Finding("C99", f"{d.eco or 'any'}:{nn(d.name)}", CONFIRMED, "SBOM component has no version"))
    ```
 3. Add a test in `tests/test_fixes.py` that builds a minimal bundle with a version-less component and asserts
-   `("C18", "pypi:foo")` is in the findings (see the helpers `bundle` and `found` there).
-4. For the benchmark, add `f_C18` to `bench/generate.py` (inject the fault, call `ctx.add_truth`), and include it in `FAULTS`.
-This C18 is only an illustration and is **not** part of the tool. Changing rules after the `rules-frozen` tag invalidates the
+   `("C99", "pypi:foo")` is in the findings (see the helpers `bundle` and `found` there).
+4. For the benchmark, add `f_C99` to `bench/generate.py` (inject the fault, call `ctx.add_truth`), and include it in `FAULTS`.
+This C99 is only an illustration and is **not** part of the tool. Changing rules after a freeze tag (`rules-frozen`, `rules-frozen-v2`, `rules-frozen-v3`) invalidates the
 frozen test protocol; tag a new freeze and start a new test split if you do.
 
+## Use in CI
+`unibom verify` exits 1 when a `CONFIRMED` finding exists. A minimal GitHub Actions job (also in `examples/ci/unibom-verify.yml`):
+```yaml
+name: verify-boms
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m unibom verify path/to/bundle --format json > unibom-report.json   # non-zero exit fails the job on CONFIRMED findings
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: unibom-report, path: unibom-report.json}
+```
+Example inputs for such a job are in `examples/dev-0001/bom/` (`sbom.cdx.json`, `cbom.cdx.json`, `aibom.cdx.json`, synthetic).
+
+## v3 additions (analysis scripts; no rule changes)
+`scripts/comparable_classes.py` (recall on classes a baseline can emit), `scripts/stats.py` (Wilson intervals, tested),
+`scripts/real_resources.py` and `scripts/real_coverage.py` (time, memory and entry coverage on real rootfs),
+`scripts/extra_baselines.py` (ModelScan, sbomqs) and `scripts/heldout_image.py` (one Ubuntu Base arm64 image, run once after tag
+`rules-frozen-v3`). Analyses: `results/baseline_error_analysis.md`, `results/cross_bom_ablation_analysis.md`.
+
 ## Limitations
-Synthetic benchmark written by the same author as the rules; no firmware unpacking; static analysis only; CycloneDX only (no
+Synthetic benchmark written by the same author as the rules; the unpack step handles gzip, SquashFS and tar only; static analysis only; CycloneDX only (no
 SPDX); no TFLite or TensorRT parsing; encrypted or opaque content is `UNVERIFIABLE` by design; the advisory list is
-synthetic; weak DH groups and similar are not covered; real firmware images, adversarial BOM authors and documentation as an
+synthetic; weak DH groups and similar are not covered; real firmware was tried on three OpenWrt images (tuned on) and one held-out Ubuntu Base image; adversarial BOM authors beyond seven development cases and documentation as an
 evidence source were not evaluated. Pickle files are analysed with opcode scanning only and are never loaded.
 The real-artifact check (`results/real_check.md`) shows extraction works on real files, not detection rates.
 
