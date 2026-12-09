@@ -1,0 +1,23 @@
+{
+ "modelscan_C13": {
+  "tp": 8,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "sbomqs": {
+  "n_faulty_sbom": 31,
+  "n_clean_sbom": 29,
+  "mean_score_faulty": 4.079070831230371,
+  "mean_score_clean": 4.0811385064848835,
+  "min_faulty": 4.062084257206207,
+  "max_faulty": 4.090821566110398,
+  "min_clean": 4.079098915989159,
+  "max_clean": 4.090821566110398
+ },
+ "versions": {
+  "modelscan": "modelscan, version 0.8.8",
+  "sbomqs": "v2.1.4"
+ }
+}
