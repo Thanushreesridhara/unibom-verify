@@ -14,11 +14,11 @@ ms = lambda r: f"{r['runtime_s']['median'] * 1000:.0f}"
 rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-BOM rules", nc),
         ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
         ("B2 Grype (real CVE data)", b2), ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
-T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\\label{tab:overall}",
-     "\\small\\resizebox{\\columnwidth}{!}{\\begin{tabular}{@{}lrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & ms\\\\\\midrule"]
+T = ["\\begin{table}[t]\\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. FNR: misses over ground truth. FPR: share of (bundle, class) pairs with no ground truth that received a finding. Status accuracy is in the text. Median ms: wall-clock per bundle.}\\label{tab:overall}",
+     "\\small\\resizebox{\\columnwidth}{!}{\\begin{tabular}{@{}lrrrrrrrrr@{}}\\toprule", "Tool & TP & FP & FN & P & R & F1 & FNR & FPR & ms\\\\\\midrule"]
 for n, r in rows:
     m = r["micro"]
-    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {f(m['precision'])} & {f(m['recall'])} & {f(m['f1'])} & {ms(r)}\\\\")
+    T.append(f"{n} & {m['tp']} & {m['fp']} & {m['fn']} & {f(m['precision'])} & {f(m['recall'])} & {f(m['f1'])} & {f(r['fnr'])} & {f(r['fpr_bundle_class'])} & {ms(r)}\\\\")
 T += ["\\bottomrule\\end{tabular}}\\end{table}", ""]
 
 # Table: per class

@@ -48,15 +48,14 @@ Post-quantum migration is a further reason to inventory cryptographic assets: NI
 Given an unpacked device root filesystem and its three BOMs, decide for each claim whether the device supports it.
 A finding is \textsc{confirmed} when deterministic evidence supports it, \textsc{review} when it rests on a heuristic or partial
 evidence, and \textsc{unverifiable} when the evidence is inaccessible (encrypted or opaque content, no package inventory).
-The BOM author is treated as potentially mistaken or careless, not as an adaptive adversary. Out of scope: firmware
-unpacking, dynamic analysis, SPDX, and statically linked components without version strings.
+The BOM author is treated as potentially mistaken or careless; Sec.~\ref{sec:results} also tests seven hand-built evasion cases, but an adaptive adversary who controls both the BOM and the evidence is out of scope. Also out of scope: dynamic analysis, SPDX, and statically linked components without version strings. A thin unpack step (gzip, SquashFS, tar) turns firmware images into a root filesystem; encrypted or unsupported images are reported as unsupported, not guessed at.
 
 \section{Approach}
 \textbf{Pipeline} (Fig.~\ref{fig:arch}). Collect the rootfs and BOMs $\rightarrow$ extract evidence $\rightarrow$ normalise names, versions
 and licences $\rightarrow$ apply per-BOM rules $\rightarrow$ apply cross-BOM rules $\rightarrow$ label status $\rightarrow$ JSON/Markdown report.
-All analysis is static. Evidence comes from pip \texttt{dist-info}, the dpkg status file, version strings in ELF
+All analysis is static. Evidence comes from pip \texttt{dist-info}, the dpkg and opkg status files, version strings in ELF
 binaries (OpenSSL, BusyBox), GGUF, safetensors and ONNX headers read with their libraries, pickle streams read with
-\texttt{pickletools} (never loaded), PEM certificates, and crypto settings in \texttt{etc/} configuration files.
+\texttt{pickletools} (never loaded), PEM certificates, and crypto settings in \texttt{etc/} configuration files (key--value, JSON, TOML).
 
 
 \begin{figure*}[t]\centering
@@ -142,7 +141,7 @@ synthetic; advisory identifiers start with \texttt{SYN-}.
 
 
 \textbf{Ground truth and metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth.
-We report micro precision, recall and F1, status accuracy, the false-negative rate, and wall-clock time per bundle; per-class numbers
+We report micro precision, recall and F1, status accuracy, false-negative rate (FNR), false-positive rate over (bundle, class) pairs (FPR), and wall-clock time per bundle; per-class numbers
 are in \texttt{results/}.
 
 \textbf{Baselines.} B0 CycloneDX schema validation (structure only); B1 Syft~v1.57.2 on the rootfs diffed

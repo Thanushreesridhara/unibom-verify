@@ -1,16 +1,16 @@
-\begin{table}[t]\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. Status acc.: share of true positives with the right status. Median ms: wall-clock per bundle.}\label{tab:overall}
-\small\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Tool & TP & FP & FN & P & R & F1 & ms\\\midrule
-UniBOM-Verify & 94 & 0 & 0 & 1.000 & 1.000 & 1.000 & 7\\
-\ \ no normalisation & 93 & 684 & 1 & 0.120 & 0.989 & 0.214 & 6\\
-\ \ no cross-BOM rules & 93 & 0 & 1 & 1.000 & 0.989 & 0.995 & 7\\
-B0 schema validator & 0 & 0 & 94 & -- & 0.000 & -- & 5\\
-B1 Syft+diff (normalised) & 6 & 0 & 88 & 1.000 & 0.064 & 0.120 & 1093\\
-B1 Syft+diff (raw) & 6 & 231 & 88 & 0.025 & 0.064 & 0.036 & 1110\\
-B2 Grype (real CVE data) & 3 & 259 & 91 & 0.011 & 0.032 & 0.017 & 2562\\
-B3 picklescan & 8 & 0 & 86 & 1.000 & 0.085 & 0.157 & 1\\
-B4 crypto stand-in & 13 & 0 & 81 & 1.000 & 0.138 & 0.243 & 1\\
-B5 union (B1+B3+B4) & 27 & 0 & 67 & 1.000 & 0.287 & 0.446 & 1121\\
+\begin{table}[t]\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs. FNR: misses over ground truth. FPR: share of (bundle, class) pairs with no ground truth that received a finding. Status accuracy is in the text. Median ms: wall-clock per bundle.}\label{tab:overall}
+\small\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+Tool & TP & FP & FN & P & R & F1 & FNR & FPR & ms\\\midrule
+UniBOM-Verify & 94 & 0 & 0 & 1.000 & 1.000 & 1.000 & 0.000 & 0.000 & 7\\
+\ \ no normalisation & 93 & 684 & 1 & 0.120 & 0.989 & 0.214 & 0.011 & 0.190 & 6\\
+\ \ no cross-BOM rules & 93 & 0 & 1 & 1.000 & 0.989 & 0.995 & 0.011 & 0.000 & 7\\
+B0 schema validator & 0 & 0 & 94 & -- & 0.000 & -- & 1.000 & 0.000 & 5\\
+B1 Syft+diff (normalised) & 6 & 0 & 88 & 1.000 & 0.064 & 0.120 & 0.936 & 0.000 & 1093\\
+B1 Syft+diff (raw) & 6 & 231 & 88 & 0.025 & 0.064 & 0.036 & 0.936 & 0.117 & 1110\\
+B2 Grype (real CVE data) & 3 & 259 & 91 & 0.011 & 0.032 & 0.017 & 0.968 & 0.059 & 2562\\
+B3 picklescan & 8 & 0 & 86 & 1.000 & 0.085 & 0.157 & 0.915 & 0.000 & 1\\
+B4 crypto stand-in & 13 & 0 & 81 & 1.000 & 0.138 & 0.243 & 0.862 & 0.000 & 1\\
+B5 union (B1+B3+B4) & 27 & 0 & 67 & 1.000 & 0.287 & 0.446 & 0.713 & 0.000 & 1121\\
 \bottomrule\end{tabular}}\end{table}
 
 \begin{table}[t]\caption{Per-class results on the test split (synthetic). n: ground-truth findings. UniBOM columns: TP/FP/FN. Union: TP of B5. -- : no baseline can emit the class.}\label{tab:perclass}
