@@ -8,6 +8,8 @@ CONFIRMED = "CONFIRMED"      # supported by deterministic evidence from the devi
 REVIEW = "REVIEW"            # heuristic or partial evidence; a human should check
 UNVERIFIABLE = "UNVERIFIABLE"  # evidence is not accessible (encrypted, opaque, missing inventory)
 
+INFORMATIONAL = {"C15"}      # reported, but never a fault: does not fail a build
+
 CLASSES = {
     "C01": "Missing component: declared but not found on the device",
     "C02": "Incorrect component version (or version not checkable)",
@@ -68,6 +70,11 @@ class Report:
         for f in self.findings:
             out[f.status] += 1
         return out
+
+    def failed(self, fail_on: str = "confirmed") -> bool:
+        """True if any fault finding is at or above ``fail_on`` ("confirmed" or "review")."""
+        levels = {CONFIRMED} if fail_on == "confirmed" else {CONFIRMED, REVIEW}
+        return any(f.status in levels and f.cls not in INFORMATIONAL for f in self.findings)
 
     def to_markdown(self) -> str:
         lines = [f"# UniBOM verification report: {self.bundle}", ""]

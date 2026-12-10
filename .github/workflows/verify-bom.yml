@@ -1,0 +1,93 @@
+# Reusable workflow: verify one bundle (<bundle>/rootfs and <bundle>/bom/*.cdx.json), upload SARIF, fail the job on findings.
+#
+#   jobs:
+#     bom:
+#       permissions: {contents: read, security-events: write}
+#       uses: Thanushreesridhara/unibom-verify/.github/workflows/verify-bom.yml@main
+#       with:
+#         bundle: path/to/bundle
+name: verify-bom
+
+on:
+  workflow_call:
+    inputs:
+      bundle:
+        description: Bundle directory in the calling repository
+        required: true
+        type: string
+      advisories:
+        description: Advisory list (JSON) in the calling repository; empty for none
+        required: false
+        type: string
+        default: ""
+      fail-on:
+        description: Lowest status that fails the job (confirmed or review)
+        required: false
+        type: string
+        default: confirmed
+      upload-code-scanning:
+        description: Also send the SARIF file to GitHub code scanning (needs security-events write)
+        required: false
+        type: boolean
+        default: true
+      tool-repository:
+        required: false
+        type: string
+        default: Thanushreesridhara/unibom-verify
+      tool-ref:
+        description: Branch, tag or commit of UniBOM-Verify to run
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.tool-repository }}
+          ref: ${{ inputs.tool-ref }}
+          path: .unibom-tool
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install UniBOM-Verify
+        run: pip install -c .unibom-tool/requirements.txt ./.unibom-tool
+      - name: Verify bundle
+        id: verify
+        env:
+          BUNDLE: ${{ inputs.bundle }}
+          ADVISORIES: ${{ inputs.advisories }}
+          FAIL_ON: ${{ inputs.fail-on }}
+        run: |
+          args=(verify "$BUNDLE" --format sarif --fail-on "$FAIL_ON")
+          if [ -n "$ADVISORIES" ]; then args+=(--advisories "$ADVISORIES"); fi
+          code=0
+          unibom "${args[@]}" > unibom.sarif || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 2 means the check did not run: stop here, there is nothing to upload
+          if [ "$code" -ge 2 ]; then exit "$code"; fi
+      - name: Upload SARIF as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unibom-sarif
+          path: unibom.sarif
+      - name: Upload SARIF to code scanning
+        if: inputs.upload-code-scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: unibom.sarif
+          category: unibom-verify
+      - name: Fail on findings
+        if: steps.verify.outputs.code != '0'
+        env:
+          FAIL_ON: ${{ inputs.fail-on }}
+        run: |
+          echo "UniBOM-Verify found findings at or above '$FAIL_ON'. See the unibom-sarif artifact."
+          exit 1

@@ -1,0 +1,9 @@
+# send only what the Dockerfile copies
+*
+!requirements.txt
+!pyproject.toml
+!README.md
+!LICENSE
+!unibom/
+!bench/advisories.json
+**/__pycache__

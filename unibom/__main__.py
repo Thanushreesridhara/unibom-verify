@@ -1,4 +1,7 @@
-"""Command line: ``python -m unibom verify <bundle> [--advisories FILE] [--format json|md]``."""
+"""Command line: ``python -m unibom verify <bundle> [--advisories FILE] [--format json|md|sarif] [--fail-on confirmed|review]``.
+
+Exit codes: 0 no finding at or above --fail-on, 1 at least one, 2 the check did not run.
+"""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +18,9 @@ def main(argv=None) -> int:
     v = sub.add_parser("verify", help="verify one unpacked device bundle (<bundle>/rootfs and <bundle>/bom/*.cdx.json)")
     v.add_argument("bundle")
     v.add_argument("--advisories", help="JSON advisory list (see bench/advisories.json for the format)")
-    v.add_argument("--format", choices=["json", "md"], default="md")
+    v.add_argument("--format", choices=["json", "md", "sarif"], default="md")
+    v.add_argument("--fail-on", choices=["confirmed", "review"], default="confirmed",
+                   help="lowest status that gives exit code 1 (informational C15 never does)")
     v.add_argument("--ref-date", help="reference date for certificate expiry, YYYY-MM-DD (default: today)")
     v.add_argument("--no-normalize", action="store_true", help="ablation: exact string comparison")
     v.add_argument("--no-cross", action="store_true", help="ablation: disable cross-BOM rules")
@@ -38,8 +43,12 @@ def main(argv=None) -> int:
     except Exception as e:   # exit code 2 = the check did not run; a CI gate must not read it as clean
         print(f"unibom: error: {e}", file=sys.stderr)
         return 2
-    print(rep.to_json() if args.format == "json" else rep.to_markdown())
-    return 0 if not rep.summary()["CONFIRMED"] else 1
+    if args.format == "sarif":
+        from .sarif import dumps as to_sarif
+        print(to_sarif(rep))
+    else:
+        print(rep.to_json() if args.format == "json" else rep.to_markdown())
+    return 1 if rep.failed(args.fail_on) else 0
 
 
 if __name__ == "__main__":
