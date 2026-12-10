@@ -1,0 +1,602 @@
+{
+ "tool": "unibom",
+ "split": "test",
+ "n_bundles": 60,
+ "micro": {
+  "tp": 85,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "per_class": {
+  "C01": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C02": {
+   "tp": 20,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C03": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C04": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C05": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C06": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C07": {
+   "tp": 9,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C08": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C09": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C10": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C11": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C12": {
+   "tp": 7,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C13": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C16": {
+   "tp": 7,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C18": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  }
+ },
+ "status_accuracy": 1.0,
+ "fnr": 0.0,
+ "fpr_bundle_class": 0.0,
+ "classes_with_any_output": [
+  "C01",
+  "C02",
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C16",
+  "C18"
+ ],
+ "runtime_s": {
+  "median": 0.004683599499912816,
+  "p95": 0.005597531999228522
+ },
+ "informational_c15": {
+  "tp": 364,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "lists": {
+  "tp": [
+   [
+    "test-3000",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3000",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3000",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3000",
+    "C12",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "test-3001",
+    "C10",
+    "opt/models/speech-tiny.safetensors"
+   ],
+   [
+    "test-3002",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3003",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3004",
+    "C13",
+    "opt/models/wakeword-small.pt"
+   ],
+   [
+    "test-3004",
+    "C05",
+    "etc/app/tls.conf:dh_params"
+   ],
+   [
+    "test-3005",
+    "C10",
+    "opt/models/person-detector.pt"
+   ],
+   [
+    "test-3007",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3008",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3008",
+    "C02",
+    "pypi:numpy"
+   ],
+   [
+    "test-3009",
+    "C11",
+    "opt/models/anomaly-net.enc"
+   ],
+   [
+    "test-3010",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3011",
+    "C10",
+    "opt/models/intent-classifier.onnx"
+   ],
+   [
+    "test-3013",
+    "C04",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "test-3013",
+    "C12",
+    "opt/models/person-detector.gguf"
+   ],
+   [
+    "test-3014",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3014",
+    "C10",
+    "opt/models/anomaly-net.onnx"
+   ],
+   [
+    "test-3015",
+    "C12",
+    "pypi:pyyaml"
+   ],
+   [
+    "test-3015",
+    "C04",
+    "pypi:requests"
+   ],
+   [
+    "test-3016",
+    "C12",
+    "opt/models/person-detector.gguf"
+   ],
+   [
+    "test-3016",
+    "C01",
+    "opt/models/speech-tiny-v2.safetensors"
+   ],
+   [
+    "test-3017",
+    "C06",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3018",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3018",
+    "C02",
+    "generic:busybox"
+   ],
+   [
+    "test-3018",
+    "C09",
+    "opt/models/gesture-net.pt"
+   ],
+   [
+    "test-3019",
+    "C08",
+    "opt/models/intent-classifier.onnx"
+   ],
+   [
+    "test-3020",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3020",
+    "C13",
+    "opt/models/gesture-net.pt"
+   ],
+   [
+    "test-3021",
+    "C09",
+    "opt/models/wakeword-small.safetensors"
+   ],
+   [
+    "test-3022",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3022",
+    "C05",
+    "etc/app/tls.conf:cipher_mode"
+   ],
+   [
+    "test-3023",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3024",
+    "C03",
+    "opt/models/person-detector.gguf"
+   ],
+   [
+    "test-3025",
+    "C09",
+    "opt/models/gesture-net.onnx:opset"
+   ],
+   [
+    "test-3025",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3025",
+    "C13",
+    "opt/models/anomaly-net.pt"
+   ],
+   [
+    "test-3026",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3026",
+    "C13",
+    "opt/models/gesture-net.pt"
+   ],
+   [
+    "test-3027",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3030",
+    "C06",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3030",
+    "C03",
+    "opt/models/wakeword-small.onnx"
+   ],
+   [
+    "test-3031",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3031",
+    "C04",
+    "pypi:scikit-learn"
+   ],
+   [
+    "test-3032",
+    "C06",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3032",
+    "C09",
+    "opt/models/wakeword-small.pt"
+   ],
+   [
+    "test-3033",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3033",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3033",
+    "C11",
+    "opt/models/gesture-net.enc"
+   ],
+   [
+    "test-3034",
+    "C12",
+    "pypi:pillow"
+   ],
+   [
+    "test-3036",
+    "C18",
+    "etc/app/tls.conf:key_exchange"
+   ],
+   [
+    "test-3039",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3039",
+    "C02",
+    "deb:libc6"
+   ],
+   [
+    "test-3040",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3040",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3041",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3043",
+    "C16",
+    "var/lib/app/cache.dat"
+   ],
+   [
+    "test-3043",
+    "C08",
+    "opt/models/anomaly-net.onnx"
+   ],
+   [
+    "test-3046",
+    "C18",
+    "etc/app/tls.conf:key_exchange"
+   ],
+   [
+    "test-3048",
+    "C04",
+    "deb:zlib1g"
+   ],
+   [
+    "test-3048",
+    "C02",
+    "deb:busybox"
+   ],
+   [
+    "test-3049",
+    "C08",
+    "opt/models/intent-classifier.pt"
+   ],
+   [
+    "test-3049",
+    "C13",
+    "opt/models/speech-tiny.pt"
+   ],
+   [
+    "test-3050",
+    "C04",
+    "pypi:numpy"
+   ],
+   [
+    "test-3051",
+    "C08",
+    "opt/models/wakeword-small.gguf"
+   ],
+   [
+    "test-3052",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3052",
+    "C02",
+    "deb:ca-certificates"
+   ],
+   [
+    "test-3052",
+    "C01",
+    "opt/models/anomaly-net-v2.safetensors"
+   ],
+   [
+    "test-3052",
+    "C10",
+    "opt/models/intent-classifier.onnx"
+   ],
+   [
+    "test-3053",
+    "C06",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3053",
+    "C12",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "test-3054",
+    "C04",
+    "deb:curl"
+   ],
+   [
+    "test-3054",
+    "C10",
+    "opt/models/intent-classifier.gguf"
+   ],
+   [
+    "test-3054",
+    "C18",
+    "etc/app/tls.conf:key_exchange"
+   ],
+   [
+    "test-3055",
+    "C12",
+    "opt/models/gesture-net.safetensors"
+   ],
+   [
+    "test-3056",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3057",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "test-3057",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3058",
+    "C03",
+    "pypi:flask"
+   ],
+   [
+    "test-3058",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "test-3059",
+    "C02",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "test-3059",
+    "C01",
+    "pypi:tokenizers"
+   ],
+   [
+    "test-3059",
+    "C07",
+    "etc/ssl/device.pem"
+   ]
+  ],
+  "fp": [],
+  "fn": []
+ },
+ "meta": {
+  "commit": "b301dc5a337cc28b1d6405256c59233d71d78a1f",
+  "rules_frozen_commit": "f52860189b0e57d95fa78744c4f21eb323652ef1"
+ }
+}

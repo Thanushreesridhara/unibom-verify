@@ -1,0 +1,96 @@
+{
+ "rules_tag": "rules-frozen-v4",
+ "counts": {
+  "caught": 1,
+  "flagged unverifiable": 0,
+  "missed": 7
+ },
+ "cases": [
+  {
+   "id": "V1",
+   "case": "Undeclared GGUF model renamed to look like a shared library",
+   "expected_classes": [
+    "C03",
+    "C16"
+   ],
+   "outcome": "caught",
+   "findings": [
+    [
+     "C16",
+     "opt/app/libfeature.so",
+     "CONFIRMED"
+    ]
+   ]
+  },
+  {
+   "id": "V2",
+   "case": "Malicious pickle inside a zip archive",
+   "expected_classes": [
+    "C03",
+    "C13",
+    "C16"
+   ],
+   "outcome": "missed",
+   "findings": []
+  },
+  {
+   "id": "V3",
+   "case": "Malicious protocol-0 pickle in a file with no model extension",
+   "expected_classes": [
+    "C03",
+    "C13",
+    "C16"
+   ],
+   "outcome": "missed",
+   "findings": []
+  },
+  {
+   "id": "V4",
+   "case": "Declared pickle that calls torch.hub.load (a module on the allowlist)",
+   "expected_classes": [
+    "C13"
+   ],
+   "outcome": "missed",
+   "findings": []
+  },
+  {
+   "id": "V5",
+   "case": "Spoofed version string planted before the real one in a library",
+   "expected_classes": [
+    "C02",
+    "C04"
+   ],
+   "outcome": "missed",
+   "findings": []
+  },
+  {
+   "id": "V6",
+   "case": "Expired RSA-1024 certificate stored as DER",
+   "expected_classes": [
+    "C06",
+    "C07",
+    "C14"
+   ],
+   "outcome": "missed",
+   "findings": []
+  },
+  {
+   "id": "V7",
+   "case": "Chat template that assembles dunder names from pieces",
+   "expected_classes": [
+    "C13"
+   ],
+   "outcome": "missed",
+   "findings": []
+  },
+  {
+   "id": "V8",
+   "case": "Deprecated crypto settings in a config file outside etc/",
+   "expected_classes": [
+    "C05"
+   ],
+   "outcome": "missed",
+   "findings": []
+  }
+ ]
+}

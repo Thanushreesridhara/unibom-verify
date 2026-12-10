@@ -41,12 +41,13 @@ def sbomqs(sbom: Path) -> float:
 
 
 def main():
-    tp = fp = fn = 0
+    tp = fp = fn = content = 0
     faulty, clean = [], []
     per_bundle = {}
     for b in sorted(DATA.glob("test-*")):
         truth = json.loads((b / "truth.json").read_text())["truth"]
         T = {x["subject"] for x in truth if x["class"] == "C13"}
+        content += sum(1 for s in T if s.endswith((":chat_template", ":external_data")))
         P = modelscan(b / "rootfs")
         tp += len(T & P); fp += len(P - T); fn += len(T - P)
         has = any(x["class"] in SBOM_FAULTS for x in truth)
@@ -54,7 +55,7 @@ def main():
         per_bundle[b.name] = {"has_sbom_fault": has, "score": sc}
         (faulty if has else clean).append(sc)
     prec = tp / (tp + fp) if tp + fp else None
-    res = {"modelscan_C13": {"tp": tp, "fp": fp, "fn": fn, "precision": prec, "recall": tp / (tp + fn) if tp + fn else None},
+    res = {"modelscan_C13": {"tp": tp, "fp": fp, "fn": fn, "chat_template_or_external_data_cases": content, "precision": prec, "recall": tp / (tp + fn) if tp + fn else None},
            "sbomqs": {"per_bundle": per_bundle, "n_faulty_sbom": len(faulty), "n_clean_sbom": len(clean),
                       "mean_score_faulty": statistics.mean(faulty) if faulty else None, "mean_score_clean": statistics.mean(clean) if clean else None,
                       "min_faulty": min(faulty) if faulty else None, "max_faulty": max(faulty) if faulty else None,
@@ -67,7 +68,7 @@ def main():
     overlap = q["min_faulty"] <= q["max_clean"] and q["min_clean"] <= q["max_faulty"]
     md = ["# Extra real baselines on the synthetic test split", "",
           f"Versions: {res['versions']['modelscan']}; sbomqs {res['versions']['sbomqs']}. Synthetic benchmark, not a detection rate.", "",
-          f"- **ModelScan, class C13** ({m['tp'] + m['fn']} ground-truth findings, including chat templates and ONNX external data, which it does not target): "
+          f"- **ModelScan, class C13** ({m['tp'] + m['fn']} ground-truth findings, of which {m['chat_template_or_external_data_cases']} are chat templates or ONNX external data, which it does not target): "
           f"TP {m['tp']}, FP {m['fp']}, FN {m['fn']}. It scans a copy renamed `.pkl`, because its PyTorch scanner skips raw pickle streams under `.pt` / `.bin` names. It cannot emit other classes.",
           f"- **sbomqs** scores SBOM quality and emits no taxonomy findings. Mean score on SBOMs with a verification fault (C01-C04, C12; n={q['n_faulty_sbom']}) {q['mean_score_faulty']:.3f}, without (n={q['n_clean_sbom']}) {q['mean_score_clean']:.3f}; "
           f"ranges [{q['min_faulty']:.3f}, {q['max_faulty']:.3f}] vs [{q['min_clean']:.3f}, {q['max_clean']:.3f}]" + (", which overlap: the quality score does not separate wrong content from right." if overlap else ".")]

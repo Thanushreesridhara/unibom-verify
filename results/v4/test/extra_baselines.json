@@ -1,0 +1,266 @@
+{
+ "modelscan_C13": {
+  "tp": 5,
+  "fp": 0,
+  "fn": 0,
+  "chat_template_or_external_data_cases": 0,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "sbomqs": {
+  "per_bundle": {
+   "test-3000": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-3001": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3002": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-3003": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3004": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3005": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3006": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3007": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3008": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3009": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3010": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3011": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3012": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3013": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3014": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-3015": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3016": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3017": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3018": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3019": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3020": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3021": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3022": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3023": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3024": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-3025": {
+    "has_sbom_fault": false,
+    "score": 4.090821566110398
+   },
+   "test-3026": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3027": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3028": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3029": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3030": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-3031": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3032": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3033": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3034": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3035": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3036": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3037": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3038": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3039": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-3040": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-3041": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-3042": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3043": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3044": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3045": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3046": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3047": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3048": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-3049": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3050": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3051": {
+    "has_sbom_fault": false,
+    "score": 4.079098915989159
+   },
+   "test-3052": {
+    "has_sbom_fault": true,
+    "score": 4.078786906290115
+   },
+   "test-3053": {
+    "has_sbom_fault": true,
+    "score": 4.082063008130081
+   },
+   "test-3054": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-3055": {
+    "has_sbom_fault": true,
+    "score": 4.079098915989159
+   },
+   "test-3056": {
+    "has_sbom_fault": false,
+    "score": 4.082063008130081
+   },
+   "test-3057": {
+    "has_sbom_fault": true,
+    "score": 4.081378986866792
+   },
+   "test-3058": {
+    "has_sbom_fault": true,
+    "score": 4.0630081300813
+   },
+   "test-3059": {
+    "has_sbom_fault": true,
+    "score": 4.090821566110398
+   }
+  },
+  "n_faulty_sbom": 28,
+  "n_clean_sbom": 32,
+  "mean_score_faulty": 4.080187092673052,
+  "mean_score_clean": 4.081225178514121,
+  "min_faulty": 4.0630081300813,
+  "max_faulty": 4.090821566110398,
+  "min_clean": 4.079098915989159,
+  "max_clean": 4.090821566110398
+ },
+ "versions": {
+  "modelscan": "modelscan, version 0.8.8",
+  "sbomqs": "v2.1.4"
+ }
+}

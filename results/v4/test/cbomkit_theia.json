@@ -1,0 +1,53 @@
+{
+ "tool": "cbomkit-theia v1.3.0 + adapter",
+ "image_id": "sha256:97ccaa5c0dea08a324b873b9a1bbbe3e639e3fa47e8c163e9292b70faed54314",
+ "classes": [
+  "C05",
+  "C06",
+  "C07"
+ ],
+ "per_class": {
+  "C05": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2
+  },
+  "C06": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0
+  },
+  "C07": {
+   "tp": 9,
+   "fp": 60,
+   "fn": 0
+  }
+ },
+ "without_selfsigned_rule": {
+  "tp": 10,
+  "fp": 0,
+  "fn": 5,
+  "per_class": {
+   "C05": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 2
+   },
+   "C06": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0
+   },
+   "C07": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 3
+   }
+  }
+ },
+ "tp": 13,
+ "fp": 60,
+ "fn": 2,
+ "recall": 0.8666666666666667,
+ "precision": 0.1780821917808219
+}

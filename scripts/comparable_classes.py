@@ -43,7 +43,7 @@ def main(d: Path) -> None:
               f"- C04: Grype (B2) can emit it, but its real vulnerability data is not comparable with the synthetic `SYN-` advisories, and B5 excludes Grype, so C04 ({count('C04')} findings) is not in the set.",
               f"- C02: included although {opaque} of its {count('C02')} findings are generic components that a package diff cannot emit; this lowers the baselines' recall.",
               "- C03 and C01: included although some of their findings concern model files and AI-BOM entries that B1 does not read.",
-              f"- C13: included although {content} of its {count('C13')} findings are chat templates or ONNX external-data paths, which a pickle scanner is not built to find; this also lowers the baselines' recall.",
+              f"- C13: {content} of its {count('C13')} findings in this split are chat templates or ONNX external-data paths, which a pickle scanner is not built to find.",
               "- All other classes: no baseline emits them, so they are outside the set; the all-class numbers include them."]
     (d / "comparable_classes.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
