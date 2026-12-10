@@ -33,3 +33,17 @@ def test_onnxruntime_library_counts_as_runtime(tmp_path):
     assert key in run(bundle(tmp_path, aibom=[model("opt/models/a.onnx")]))
     assert key not in run(bundle(tmp_path, files={"lib/libonnxruntime.so.1.0.0": b"\x7fELF\x00"},
                                  aibom=[model("opt/models/a.onnx")]))
+
+
+def _pkg(tmp_path, device, declared):
+    meta = f"Name: torchaudio\nVersion: 1.0\nLicense: {device}\n"
+    sbom = [{**lib("torchaudio", "1.0"), "licenses": [{"license": {"id": declared}}]}]
+    return run(bundle(tmp_path, files={"lib/site-packages/torchaudio-1.0.dist-info/METADATA": meta}, sbom=sbom))
+
+
+def test_unnumbered_bsd_agrees_with_a_numbered_one(tmp_path):
+    assert ("C12", "pypi:torchaudio") not in _pkg(tmp_path, "BSD License", "BSD-2-Clause")
+
+
+def test_bsd_still_contradicts_another_licence(tmp_path):
+    assert ("C12", "pypi:torchaudio") in _pkg(tmp_path, "BSD License", "MIT")

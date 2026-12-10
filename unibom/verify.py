@@ -81,6 +81,12 @@ def _names_a_licence(text: str) -> bool:
     return any(x in UNVERSIONED_LICENCES or re.search(r"\d", x) for x in _lic_set([text], norm_license))
 
 
+def _unnumbered_bsd(device: str, declared: list[str]) -> bool:
+    """The device only says "BSD" and the BOM names one of the numbered BSD licences: no contradiction."""
+    return _lic_set([device], norm_license) == {"bsd"} and \
+        any(re.fullmatch(r"bsd-\d-clause", x) for x in _lic_set(declared, norm_license))
+
+
 def _tls_version(value: str):
     m = re.search(r"(\d)\.(\d)", value)
     return (int(m.group(1)), int(m.group(2))) if m else None
@@ -168,7 +174,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 if not veq(d.version, p.version, p.eco):
                     have_versions = ", ".join(sorted({x.version for x in installs}))
                     F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {have_versions}", [p.source]))
-                if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)):
+                if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)) \
+                        and not (normalize and _unnumbered_bsd(p.license, d.licenses)):
                     F.append(Finding("C12", subj, CONFIRMED if _names_a_licence(p.license) else REVIEW,
                                      f"declared licence {', '.join(d.licenses)}, package metadata says {p.license}", [p.source]))
             elif d.ctype == "operating-system" and not d.props.get("unibom:path"):
