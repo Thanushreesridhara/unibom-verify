@@ -408,6 +408,17 @@ def _shadow_kind(p: Path) -> str | None:
     return None
 
 
+def _is_text(p: Path) -> bool:
+    """True for a small file that is entirely UTF-8 text without control characters."""
+    if p.stat().st_size > 1_000_000:
+        return False
+    try:
+        text = p.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return bool(text) and not any(c < " " and c not in "\t\n\r\f" for c in text)
+
+
 def extract_models(root: Path, ev: Evidence) -> None:
     for p in sorted(root.rglob("*")):
         if not p.is_file() or p.is_symlink():
@@ -416,7 +427,9 @@ def extract_models(root: Path, ev: Evidence) -> None:
         if any(x in {"site-packages", "dist-packages"} for x in parts):
             continue
         if p.suffix.lower() in MODEL_EXT or ("models" in parts[:-1] and p.suffix.lower() not in SUPPORT_EXT):
-            ev.models.append(_read_model(root, p))
+            m = _read_model(root, p)
+            if not (m.fmt == "unknown" and _is_text(p)):    # encoding tables, settings and licence texts are not models
+                ev.models.append(m)
         else:
             kind = _shadow_kind(p)
             if kind:
