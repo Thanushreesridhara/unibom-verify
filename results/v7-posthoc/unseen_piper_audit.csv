@@ -1,0 +1,7 @@
+id,image,class,status,subject,message,stratum_size,verdict,cause
+1,piper,C05,CONFIRMED,cbom:RSA-PKCS1-1.5-SHA-1,CBOM lists deprecated RSA-PKCS1-1.5-SHA-1,2,,
+2,piper,C05,CONFIRMED,cbom:SHA-1,CBOM lists deprecated SHA-1,2,,
+3,piper,C07,REVIEW,etc/ssl/certs/ca-certificates.crt,expired CA certificate 2025-05-12,4,,
+4,piper,C07,REVIEW,usr/lib/python3/dist-packages/pip/_vendor/certifi/cacert.pem,expired CA certificate 2025-05-12,4,,
+5,piper,C07,REVIEW,usr/share/ca-certificates/mozilla/Baltimore_CyberTrust_Root.crt,expired CA certificate 2025-05-12,4,,
+6,piper,C07,REVIEW,usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority.crt,expired CA certificate 2026-11-27,4,,
