@@ -1,0 +1,13 @@
+# CBOMkit-theia as an extra baseline for C05-C07 (synthetic test split)
+
+Image ghcr.io/cbomkit/cbomkit-theia:latest, version 1.3.0, id `sha256:97ccaa5c0dea08a324b873b9a1bbbe3e639e3fa47e8c163e9292b70faed54314`. Command per bundle: `docker run --rm --mount type=bind,source=<rootfs>,target=/scan,readonly ghcr.io/cbomkit/cbomkit-theia:latest dir /scan --spec-version 1.6`; findings come from the adapter in `scripts/theia_baseline.py` (Theia emits a CBOM, not findings).
+
+| Tool | TP | FP | FN |
+|---|---|---|---|
+| UniBOM-Verify | 12 | 0 | 3 |
+| B4 crypto stand-in | 7 | 0 | 8 |
+| CBOMkit-theia + adapter | 6 | 63 | 9 |
+| CBOMkit-theia + adapter, no self-signed rule | 5 | 0 | 10 |
+
+Per class (theia): C05 0/0/6, C06 3/0/3, C07 3/63/0 (TP/FP/FN). Dropping the self-signed rule changes the false positives from 63 to 0: Theia's CBOM has no CA flag, so that rule cannot exclude the self-signed CA certificate every bundle carries.
+Theia reads OpenSSL configuration files, not the benchmark's key-value TLS config (4 config-based C05 findings in the ground truth).
