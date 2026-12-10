@@ -1,0 +1,58 @@
+{
+ "emba_commit": "9eab5f3da486a69da2fd7f59af3ecf6865fb4579",
+ "image": "embeddedanalyzer/emba:2.0.5a",
+ "synthetic": {
+  "devices": 60,
+  "failed": [],
+  "per_class": {
+   "C01": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3
+   },
+   "C02": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 18
+   },
+   "C03": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0
+   }
+  },
+  "median_seconds": 33.75
+ },
+ "routers": {
+  "x86-23.05.5": {
+   "seconds": 64.7,
+   "failed": false,
+   "installed": 150,
+   "listed": 150,
+   "listed_with_right_version": 150,
+   "not_installed_but_listed": 0
+  },
+  "x86-23.05.0": {
+   "seconds": 66.8,
+   "failed": false,
+   "installed": 150,
+   "listed": 150,
+   "listed_with_right_version": 150,
+   "not_installed_but_listed": 0
+  },
+  "ath79-23.05.5": {
+   "seconds": 65.6,
+   "failed": false,
+   "installed": 146,
+   "listed": 146,
+   "listed_with_right_version": 146,
+   "not_installed_but_listed": 0
+  }
+ },
+ "drift_23.05.0_to_23.05.5": {
+  "expected": 81,
+  "tp": 81,
+  "fp": 0,
+  "fn": 0
+ }
+}
