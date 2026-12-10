@@ -117,6 +117,16 @@ def _present(root: Path, rel: str | None) -> bool:
     return p.is_symlink() or p.is_file()
 
 
+def _listed_file(root: Path, props: dict) -> str | None:
+    """The first file Syft says it found the component in (``syft:location:N:path``) that is on the device."""
+    for name, value in sorted(props.items()):
+        if re.fullmatch(r"syft:location:\d+:path", name or ""):
+            rel = (value or "").lstrip("/")
+            if _present(root, rel):
+                return rel
+    return None
+
+
 def _unsafe_location(loc: str) -> bool:
     loc = loc.replace("\\", "/")
     return loc.startswith("/") or bool(re.match(r"[A-Za-z]:", loc)) or ".." in loc.split("/")
@@ -178,6 +188,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                         and not (normalize and _unnumbered_bsd(p.license, d.licenses)):
                     F.append(Finding("C12", subj, CONFIRMED if _names_a_licence(p.license) else REVIEW,
                                      f"declared licence {', '.join(d.licenses)}, package metadata says {p.license}", [p.source]))
+            elif d.eco is None and (where := _listed_file(root, d.props)):
+                # a loose program file that the generator saw: it is there, but no package record gives its version
+                F.append(Finding("C01", subj, UNVERIFIABLE, f"file {where} is on the device; its version cannot be checked", [where]))
             elif d.ctype == "operating-system" and not d.props.get("unibom:path"):
                 F.append(Finding("C01", subj, UNVERIFIABLE, "operating-system entry, not a package: cannot be checked"))
             elif d.eco not in SOFTWARE_ECOS and not d.props.get("unibom:path"):

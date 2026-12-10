@@ -47,3 +47,17 @@ def test_unnumbered_bsd_agrees_with_a_numbered_one(tmp_path):
 
 def test_bsd_still_contradicts_another_licence(tmp_path):
     assert ("C12", "pypi:torchaudio") in _pkg(tmp_path, "BSD License", "MIT")
+
+
+def _loose(tmp_path, files):
+    entry = {"type": "application", "name": "cli",
+             "properties": [{"name": "syft:location:0:path", "value": "/opt/tool/cli.exe"}]}
+    return run(bundle(tmp_path, files={"var/lib/dpkg/status": "", **files}, sbom=[entry]))
+
+
+def test_loose_file_that_is_there_is_unverifiable_not_missing(tmp_path):
+    assert _loose(tmp_path, {"opt/tool/cli.exe": b"MZ"})[("C01", "any:cli")].status == "UNVERIFIABLE"
+
+
+def test_loose_file_that_is_gone_is_still_missing(tmp_path):
+    assert _loose(tmp_path, {})[("C01", "any:cli")].status == "CONFIRMED"
