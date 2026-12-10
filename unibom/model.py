@@ -21,12 +21,12 @@ CLASSES = {
     "C10": "AI model claim contradicted by the model file (digest, size, format, architecture)",
     "C11": "Unverifiable provenance claim (model file unreadable, for example encrypted)",
     "C12": "Wrong or missing licence information",
-    "C13": "Unsafe model format (code-executing pickle opcodes)",
+    "C13": "Unsafe model content: code-executing pickle imports or chat template, or external data outside the model directory",
     "C14": "CBOM inconsistent with device evidence or with the SBOM",
     "C15": "Quantum-vulnerable public-key crypto (RSA / EC / DH) in use or declared; informational, for migration planning",
     "C16": "Shadow AI model: model content in a file without model name or extension, absent from the AI-BOM",
     "C17": "GGUF chat template, tokenizer or file type differs from the AI-BOM claim",
-    "C18": "CBOM claims a post-quantum KEM but the TLS configuration offers only classical key exchange",
+    "C18": "CBOM post-quantum claim contradicted by the TLS configuration or by the crypto library in the SBOM",
 }
 
 

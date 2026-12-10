@@ -1,0 +1,694 @@
+{
+ "tool": "unibom",
+ "split": "dev",
+ "n_bundles": 60,
+ "micro": {
+  "tp": 100,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "per_class": {
+  "C01": {
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C02": {
+   "tp": 22,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C03": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C04": {
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C05": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C06": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C07": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C08": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C09": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C10": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C11": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C12": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C13": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C14": {
+   "tp": 10,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C16": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C17": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "C18": {
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  }
+ },
+ "status_accuracy": 1.0,
+ "fnr": 0.0,
+ "fpr_bundle_class": 0.0,
+ "classes_with_any_output": [
+  "C01",
+  "C02",
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C14",
+  "C16",
+  "C17",
+  "C18"
+ ],
+ "runtime_s": {
+  "median": 0.004642567000246345,
+  "p95": 0.005896682000184228
+ },
+ "informational_c15": {
+  "tp": 308,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "lists": {
+  "tp": [
+   [
+    "dev-0000",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0001",
+    "C04",
+    "deb:openssl"
+   ],
+   [
+    "dev-0001",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0001",
+    "C14",
+    "cross:tls-openssl"
+   ],
+   [
+    "dev-0002",
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0002",
+    "C02",
+    "pypi:pillow"
+   ],
+   [
+    "dev-0004",
+    "C09",
+    "opt/models/anomaly-net.onnx:opset"
+   ],
+   [
+    "dev-0004",
+    "C01",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "dev-0004",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0004",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0005",
+    "C02",
+    "pypi:scikit-learn"
+   ],
+   [
+    "dev-0005",
+    "C01",
+    "pypi:tokenizers"
+   ],
+   [
+    "dev-0006",
+    "C09",
+    "opt/models/anomaly-net.gguf"
+   ],
+   [
+    "dev-0006",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0007",
+    "C05",
+    "etc/app/tls.conf:integrity_hash"
+   ],
+   [
+    "dev-0009",
+    "C10",
+    "opt/models/wakeword-small.safetensors"
+   ],
+   [
+    "dev-0010",
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0010",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0011",
+    "C02",
+    "pypi:scikit-learn"
+   ],
+   [
+    "dev-0011",
+    "C04",
+    "pypi:tokenizers"
+   ],
+   [
+    "dev-0012",
+    "C18",
+    "etc/app/tls.conf:key_exchange"
+   ],
+   [
+    "dev-0012",
+    "C04",
+    "pypi:tokenizers"
+   ],
+   [
+    "dev-0012",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0012",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0013",
+    "C11",
+    "opt/models/gesture-net.enc"
+   ],
+   [
+    "dev-0014",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0015",
+    "C09",
+    "opt/models/wakeword-small.pt"
+   ],
+   [
+    "dev-0016",
+    "C12",
+    "opt/models/person-detector.safetensors"
+   ],
+   [
+    "dev-0017",
+    "C06",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0018",
+    "C17",
+    "opt/models/intent-classifier.gguf:tokenizer"
+   ],
+   [
+    "dev-0018",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0019",
+    "C03",
+    "pypi:flask"
+   ],
+   [
+    "dev-0020",
+    "C10",
+    "opt/models/speech-tiny.pt"
+   ],
+   [
+    "dev-0020",
+    "C05",
+    "etc/app/tls.conf:dh_params"
+   ],
+   [
+    "dev-0021",
+    "C06",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0023",
+    "C17",
+    "opt/models/anomaly-net.gguf:tokenizer"
+   ],
+   [
+    "dev-0023",
+    "C03",
+    "opt/models/gesture-net.pt"
+   ],
+   [
+    "dev-0026",
+    "C01",
+    "opt/models/person-detector-v2.safetensors"
+   ],
+   [
+    "dev-0026",
+    "C14",
+    "protocol:tls"
+   ],
+   [
+    "dev-0027",
+    "C16",
+    "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0027",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0028",
+    "C16",
+    "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0028",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0029",
+    "C08",
+    "opt/models/wakeword-small.onnx"
+   ],
+   [
+    "dev-0029",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0030",
+    "C05",
+    "etc/app/tls.conf:integrity_hash"
+   ],
+   [
+    "dev-0031",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0031",
+    "C17",
+    "opt/models/wakeword-small.gguf:chat_template"
+   ],
+   [
+    "dev-0033",
+    "C03",
+    "pypi:scikit-learn"
+   ],
+   [
+    "dev-0033",
+    "C04",
+    "pypi:numpy"
+   ],
+   [
+    "dev-0033",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0034",
+    "C04",
+    "pypi:scikit-learn"
+   ],
+   [
+    "dev-0035",
+    "C10",
+    "opt/models/intent-classifier.onnx"
+   ],
+   [
+    "dev-0035",
+    "C14",
+    "cert-claim:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0037",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0037",
+    "C14",
+    "cert-claim:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0037",
+    "C01",
+    "pypi:pyyaml"
+   ],
+   [
+    "dev-0038",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0038",
+    "C04",
+    "pypi:pyyaml"
+   ],
+   [
+    "dev-0038",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0039",
+    "C12",
+    "opt/models/person-detector.onnx"
+   ],
+   [
+    "dev-0039",
+    "C16",
+    "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0040",
+    "C13",
+    "opt/models/gesture-net.pt"
+   ],
+   [
+    "dev-0040",
+    "C14",
+    "protocol:tls"
+   ],
+   [
+    "dev-0041",
+    "C04",
+    "pypi:requests"
+   ],
+   [
+    "dev-0041",
+    "C12",
+    "pypi:tokenizers"
+   ],
+   [
+    "dev-0042",
+    "C12",
+    "opt/models/person-detector.gguf"
+   ],
+   [
+    "dev-0043",
+    "C09",
+    "opt/models/wakeword-small.gguf"
+   ],
+   [
+    "dev-0043",
+    "C13",
+    "opt/models/anomaly-net.onnx:external_data"
+   ],
+   [
+    "dev-0044",
+    "C01",
+    "opt/models/person-detector-v2.gguf"
+   ],
+   [
+    "dev-0044",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0044",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0044",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0045",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0045",
+    "C02",
+    "pypi:scikit-learn"
+   ],
+   [
+    "dev-0046",
+    "C18",
+    "etc/app/tls.conf:key_exchange"
+   ],
+   [
+    "dev-0046",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0046",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0047",
+    "C16",
+    "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0047",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0048",
+    "C14",
+    "cross:tls-openssl"
+   ],
+   [
+    "dev-0048",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0049",
+    "C16",
+    "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0049",
+    "C05",
+    "etc/app/tls.conf:dh_params"
+   ],
+   [
+    "dev-0050",
+    "C07",
+    "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0050",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0051",
+    "C16",
+    "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0052",
+    "C01",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "dev-0052",
+    "C04",
+    "pypi:pyyaml"
+   ],
+   [
+    "dev-0053",
+    "C01",
+    "pypi:flask"
+   ],
+   [
+    "dev-0053",
+    "C08",
+    "opt/models/speech-tiny.onnx"
+   ],
+   [
+    "dev-0054",
+    "C05",
+    "etc/app/tls.conf:integrity_hash"
+   ],
+   [
+    "dev-0055",
+    "C11",
+    "opt/models/person-detector.enc"
+   ],
+   [
+    "dev-0056",
+    "C01",
+    "opt/models/speech-tiny-v2.pt"
+   ],
+   [
+    "dev-0057",
+    "C13",
+    "opt/models/intent-classifier.gguf:chat_template"
+   ],
+   [
+    "dev-0058",
+    "C12",
+    "opt/models/person-detector.onnx"
+   ],
+   [
+    "dev-0058",
+    "C14",
+    "cert-claim:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0059",
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0059",
+    "C08",
+    "opt/models/person-detector.onnx"
+   ],
+   [
+    "dev-0059",
+    "C02",
+    "generic:vendor-fw-blob"
+   ]
+  ],
+  "fp": [],
+  "fn": []
+ },
+ "meta": {
+  "commit": "a1c5dfe425e2b81577cb90053b5e3c748636feb7"
+ }
+}

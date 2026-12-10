@@ -23,3 +23,4 @@ paper/*.fdb_latexmk
 paper/*.fls
 paper/*.synctex.gz
 REVIEW_BRIEF.md
+bench/data_v4

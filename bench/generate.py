@@ -20,6 +20,7 @@ import json
 import os
 import pickle
 import random
+import re
 import shutil
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -72,7 +73,17 @@ LICENSE_ALIAS = {
     "HPND": ["HPND", "Historical Permission Notice and Disclaimer"],
 }
 TEMPLATES = ["{{ bos_token }}{% for m in messages %}<|user|>{{ m.content }}{% endfor %}",
-             "<|im_start|>{{ role }}\n{{ content }}<|im_end|>", "[INST] {{ prompt }} [/INST]"]
+             "<|im_start|>{{ role }}\n{{ content }}<|im_end|>", "[INST] {{ prompt }} [/INST]",
+             # benign but busy, in the style of real chat templates: must not be flagged
+             "{% set ns = namespace(system=false) %}{% for message in messages %}{% if message['role'] == 'system' %}"
+             "{% set ns.system = true %}{% endif %}{{ message['content'] | trim }}{% endfor %}"]
+# Injected chat-template payloads. Text only: nothing renders or evaluates them. Dev and test differ.
+TEMPLATE_PAYLOADS = {
+    "dev": "{{ self.__init__.__globals__.__builtins__.__import__('os').popen('echo unibom-never-executed').read() }}",
+    "test": "{% for c in ().__class__.__mro__[1].__subclasses__() %}{{ c|attr('__name__') }}{% endfor %}",
+}
+CLEAN_OPSET = 17                                    # supported by every onnxruntime version the generator installs
+OPSET_ABOVE = {"1.16.3": 20, "1.18.0": 22}          # dev: one above what the installed onnxruntime supports
 TOKENIZERS = ["llama", "gpt2"]
 FILE_TYPES = [1, 7, 10]
 KEM_ALG = {"dev": "ML-KEM-768", "test": "Kyber768"}
@@ -142,10 +153,20 @@ def write_model(path: Path, fmt: str, name: str, lic: str, arch: str, extra=None
         from onnx import TensorProto, helper
         x = helper.make_tensor_value_info("X", TensorProto.FLOAT, [1, 4])
         y = helper.make_tensor_value_info("Y", TensorProto.FLOAT, [1, 4])
-        g = helper.make_graph([helper.make_node("Identity", ["X"], ["Y"])], name, [x], [y])
-        m = helper.make_model(g, producer_name="unibom-bench")
+        extra = extra or {}
+        external = extra.get("external")
+        inits = []
+        if external:        # a tensor stored outside the model file; only the location string is written here
+            t = TensorProto(name="W", data_type=TensorProto.FLOAT, dims=[4], data_location=TensorProto.EXTERNAL)
+            entry = t.external_data.add()
+            entry.key, entry.value = "location", external
+            inits.append(t)
+        g = helper.make_graph([helper.make_node("Identity", ["X"], ["Y"])], name, [x], [y], initializer=inits)
+        m = helper.make_model(g, producer_name="unibom-bench",
+                              opset_imports=[helper.make_opsetid("", extra.get("opset", CLEAN_OPSET))])
+        m.ir_version = 9
         onnx.helper.set_model_props(m, {"license": lic})
-        onnx.save(m, str(path))
+        path.write_bytes(m.SerializeToString())
     elif fmt == "pickle":
         path.write_bytes(pickle.dumps(collections.OrderedDict(w=[0.0, 1.0, 2.0])))
 
@@ -300,7 +321,11 @@ def materialize(ctx: Ctx):
         p.write_bytes(b"\x7fELF" + body)
     # models
     for m in ctx.models:
-        write_model(root / m["path"], m["fmt"], m["name"], m["lic"], m["arch"], extra=m if m["fmt"] == "gguf" else None)
+        if m["fmt"] == "onnx" and rng.random() < 0.3:     # benign variation: weights in a file next to the model
+            m["external"] = f"{m['name']}.onnx.data"
+            (root / m["path"]).parent.mkdir(parents=True, exist_ok=True)
+            (root / m["path"]).with_name(m["external"]).write_bytes(bytes(16))
+        write_model(root / m["path"], m["fmt"], m["name"], m["lic"], m["arch"], extra=m)
     # certs and config
     k = keys()
     nb, na = datetime(2025, 6, 1, tzinfo=UTC), datetime(2028, 6, 1, tzinfo=UTC)
@@ -406,6 +431,136 @@ def rewrite_dpkg(ctx, name, full):
     st.write_text("\n\n".join(out))
 
 
+def rewrite_model(ctx, m):
+    """Write the model file again after changing it, keeping the AI-BOM digest and size consistent."""
+    p = ctx.root / m["path"]
+    write_model(p, m["fmt"], m["name"], m["lic"], m["arch"], extra=m)
+    c = ctx.model_comp(m["path"])
+    c["hashes"] = [{"alg": "SHA-256", "content": sha256_file(p)}]
+    set_prop(c, "unibom:size", str(p.stat().st_size))
+
+
+def drop_sidecar(ctx, m):
+    """Remove the benign external-weights file of a model that is being replaced."""
+    ext = m.pop("external", None)
+    if ext:
+        (ctx.root / m["path"]).with_name(ext).unlink(missing_ok=True)
+
+
+def set_pip(ctx, name, ver, lic="Apache-2.0"):
+    """Install `name` at `ver` on the device and declare exactly that in the SBOM."""
+    ctx.used.add(("pip", name))
+    if name in ctx.pip:
+        rewrite_dist_version(ctx, name, ver)
+        c = ctx.sw_comp("pypi", norm(name))
+        c["version"] = ver; c["purl"] = f"pkg:pypi/{name}@{ver}"
+        return
+    ctx.pip[name] = {"version": ver, "license": lic}
+    d = ctx.root / f"usr/lib/python3/dist-packages/{norm(name).replace('-', '_')}-{ver}.dist-info"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: {ver}\nLicense-Expression: {lic}\n")
+    ctx.sw.append({"_key": ("pypi", norm(name)), "type": "library", "name": name, "version": ver, "bom-ref": f"pypi-{norm(name)}",
+                   "purl": f"pkg:pypi/{name}@{ver}", "licenses": [{"license": {"id": lic}}]})
+
+
+def set_openssl(ctx, ver):
+    """Change the OpenSSL version on the device and in the SBOM (dpkg package or ELF version string)."""
+    if ctx.deb:
+        full = f"{ver}-1+deb13u1"
+        rewrite_dpkg(ctx, "openssl", full)
+        c = ctx.sw_comp("deb", "openssl"); c["version"] = full; c["purl"] = f"pkg:deb/debian/openssl@{full}?arch=amd64"
+    else:
+        g = next(x for x in ctx.generic if x["name"] == "openssl")
+        g["version"] = ver
+        p = ctx.root / g["path"]
+        p.write_bytes(re.sub(rb"OpenSSL \d+\.\d+\.\d+[a-z]?", f"OpenSSL {ver}".encode(), p.read_bytes()))
+        c = ctx.sw_comp("generic", "openssl"); c["version"] = ver; c["purl"] = f"pkg:generic/openssl@{ver}"
+
+
+def f_opset(ctx):
+    """C09: the ONNX model needs a newer opset than the installed and declared onnxruntime supports."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "onnx" and m["rt"] == "onnxruntime"]
+    if not ms:
+        return False
+    m = ms[0]; ctx.used.add(m["path"])
+    if ctx.variant == "dev":
+        m["opset"] = OPSET_ABOVE[ctx.pip["onnxruntime"]["version"]]
+    else:                      # test: the runtime is older instead of the model being very new
+        set_pip(ctx, "onnxruntime", "1.14.1", "MIT")
+        m["opset"] = 19
+    rewrite_model(ctx, m)
+    ctx.add_truth("C09", f"{m['path']}:opset")
+    return True
+
+
+def f_chat_template(ctx):
+    """C13: GGUF chat template with code-reaching Jinja. CONFIRMED only if the declared llama-cpp-python renders it unsandboxed."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "gguf"]
+    if not ms or "llama-cpp-python" not in ctx.pip:
+        return False
+    m = ctx.rng.choice(ms); ctx.used.add(m["path"])
+    vulnerable = ctx.rng.random() < 0.5
+    versions = {"dev": ("0.2.60", "0.2.76"), "test": ("0.2.71", "0.2.72")}[ctx.variant]   # test sits on the boundary
+    set_pip(ctx, "llama-cpp-python", versions[0 if vulnerable else 1], "MIT")
+    m["tmpl"] = m["tmpl"] + TEMPLATE_PAYLOADS[ctx.variant]
+    rewrite_model(ctx, m)
+    set_prop(ctx.model_comp(m["path"]), "unibom:chat_template_sha256", hashlib.sha256(m["tmpl"].encode()).hexdigest())
+    ctx.add_truth("C13", f"{m['path']}:chat_template", "CONFIRMED" if vulnerable else "REVIEW")
+    return True
+
+
+def f_external_data(ctx):
+    """C13: ONNX external data that leaves the model directory (dev: "..", test: absolute path or symlink)."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "onnx"]
+    if not ms:
+        return False
+    m = ms[0]; ctx.used.add(m["path"])
+    kind = "dotdot" if ctx.variant == "dev" else ctx.rng.choice(["absolute", "symlink"])
+    vulnerable = ctx.rng.random() < 0.5
+    affected = {"dotdot": "1.14.1", "absolute": "1.15.0", "symlink": "1.20.1"}[kind]
+    set_pip(ctx, "onnx", affected if vulnerable else "1.21.0")
+    drop_sidecar(ctx, m)
+    if kind == "symlink":
+        link = (ctx.root / m["path"]).with_name("weights.link")
+        link.symlink_to("../../etc/app/tls.conf")
+        m["external"] = "weights.link"
+    else:
+        m["external"] = "../../etc/app/weights.bin" if kind == "dotdot" else "/etc/app/weights.bin"
+    rewrite_model(ctx, m)
+    ctx.add_truth("C13", f"{m['path']}:external_data", "CONFIRMED" if vulnerable else "REVIEW")
+    return True
+
+
+def f_pqc_library(ctx):
+    """C18 (cross-BOM): a post-quantum claim; the SBOM's OpenSSL is too old (CONFIRMED) or merely capable (REVIEW).
+
+    The claim is a CBOM algorithm or a signature setting in the config. Dev and test use different algorithms.
+    """
+    if "tls" in ctx.used:
+        return False
+    ctx.used.add("tls")
+    where, alg = ctx.rng.choice([("cbom", "ML-KEM-768"), ("config", "mldsa65")] if ctx.variant == "dev" else
+                                [("cbom", "X25519MLKEM768"), ("cbom", "SLH-DSA-SHA2-128s"), ("config", "slhdsa_sha2_128s")])
+    capable = ctx.rng.random() < 0.5
+    if capable:
+        set_openssl(ctx, "3.5.0" if ctx.variant == "dev" else "3.5.4")
+    if where == "config":
+        ctx.cfg["signature_algorithm"] = alg
+        ctx.cfg_pk.discard("signature_algorithm")
+        write_cfg(ctx)
+    else:
+        kem = "KEM" in alg
+        comp = {"type": "cryptographic-asset", "name": alg, "bom-ref": f"alg-{alg}",
+                "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "kem" if kem else "signature"}}}
+        ctx.cbom_extra.append(comp); ctx.cbom.append(comp)
+        if kem:                             # the config offers the hybrid group, so only the library check can fire
+            ctx.cfg["key_exchange"] = "X25519MLKEM768"
+            ctx.cfg_pk.discard("key_exchange")
+            write_cfg(ctx)
+    ctx.add_truth("C18", "cross:pqc-openssl", "REVIEW" if capable else "CONFIRMED")
+    return True
+
+
 def f_C01(ctx):
     rng = ctx.rng
     if rng.random() < 0.5 and free_models(ctx):   # phantom model entry
@@ -508,15 +663,17 @@ def f_C05(ctx):
     if rng.random() < 0.2:   # CBOM itself lists a deprecated hash
         n = rng.choice(["SHA-1", "MD5"] if ctx.variant == "dev" else ["3DES", "RC4"])
         ctx.used.add("cbom-alg")
-        ctx.cbom.append({"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
-                         "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "hash" if n in ("SHA-1", "MD5") else "block-cipher"}}})
+        comp = {"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
+                "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "hash" if n in ("SHA-1", "MD5") else "block-cipher"}}}
+        ctx.cbom_extra.append(comp); ctx.cbom.append(comp)      # in cbom_extra so a later rebuild_cbom keeps it
         ctx.add_truth("C05", f"cbom:{n}")
         return True
     if ctx.variant == "dev":
-        opts = [("tls_min_version", "1.0"), ("ciphers", ctx.cfg["ciphers"] + ":RC4-SHA"), ("integrity_hash", "md5")]
+        opts = [("tls_min_version", "1.0"), ("ciphers", ctx.cfg["ciphers"] + ":RC4-SHA"), ("integrity_hash", "md5"),
+                ("dh_params", "DH-512")]
     else:
         opts = [("ssl_protocols", "TLSv1 TLSv1.1 TLSv1.2"), ("cipher_mode", "ECB"), ("ciphers", "DES-CBC3-SHA:AES128-SHA"),
-                ("integrity_hash", "sha1"), ("dh_params", "DH-512")]
+                ("integrity_hash", "sha1"), ("dh_params", "DHE-512"), ("dh_params", "DH-1024")]
     k, v = rng.choice(opts)
     ctx.used.add("tls")
     ctx.cfg[k] = v
@@ -527,7 +684,7 @@ def f_C05(ctx):
     write_cfg(ctx)
     if k == "tls_min_version":
         rebuild_cbom(ctx, proto_version=v)
-    if k == "dh_params":
+    if v == "DH-1024":
         ctx.add_truth("C06", f"etc/app/tls.conf:{k}")     # weak DH group: NOT covered by the rules, expected miss
     else:
         ctx.add_truth("C05", f"etc/app/tls.conf:{k}")
@@ -589,6 +746,8 @@ def f_C08(ctx):
 
 def f_C09(ctx):
     rng = ctx.rng
+    if rng.random() < 0.35 and f_opset(ctx):
+        return True
     ms = free_models(ctx)
     if not ms:
         return False
@@ -644,6 +803,7 @@ def f_C11(ctx):
         return False
     m = ctx.rng.choice(ms); ctx.used.add(m["path"])
     old = ctx.root / m["path"]
+    drop_sidecar(ctx, m)
     new = old.with_suffix(".enc")
     new.write_bytes(bytes(ctx.rng.getrandbits(8) for _ in range(2048)))
     old.unlink()
@@ -674,6 +834,11 @@ def f_C12(ctx):
 
 
 def f_C13(ctx):
+    r = ctx.rng.random()
+    if r < 0.3 and f_chat_template(ctx):
+        return True
+    if 0.3 <= r < 0.6 and f_external_data(ctx):
+        return True
     ms = [m for m in free_models(ctx)]
     if not ms:
         return False
@@ -681,6 +846,7 @@ def f_C13(ctx):
     # turn this model into a malicious pickle with consistent BOM claims (so only C13 fires)
     old = ctx.root / m["path"]
     new = old.with_suffix(".pt")
+    drop_sidecar(ctx, m)
     old.unlink()
     new.write_bytes(pickle.dumps({"weights": [1.0, 2.0], "hook": Evil()}))
     c = ctx.model_comp(m["path"])
@@ -733,6 +899,8 @@ def f_C14(ctx):
 
 def f_C18(ctx):
     """CBOM claims a post-quantum KEM; the TLS configuration offers only classical groups (was C15 in v1)."""
+    if ctx.rng.random() < 0.5 and f_pqc_library(ctx):
+        return True
     if "tls" in ctx.used:
         return False
     ctx.used.add("tls")
@@ -744,6 +912,8 @@ def f_C18(ctx):
     write_cfg(ctx)
     ctx.cfg_pk.add("key_exchange")
     ctx.add_truth("C18", "etc/app/tls.conf:key_exchange")
+    if "mlkem" in alg.lower().replace("-", ""):      # the generator's OpenSSL is older than 3.5 here
+        ctx.add_truth("C18", "cross:pqc-openssl")
     return True
 
 
@@ -783,6 +953,8 @@ def f_C17(ctx):
 
 
 FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 19) if i != 15}   # C15 is informational, never injected
+# single rule variants, so that tests can force each one
+VARIANTS = {"C09/opset": f_opset, "C13/template": f_chat_template, "C13/external": f_external_data, "C18/pqc-lib": f_pqc_library}
 
 
 def write_boms(ctx: Ctx, bundle: Path, rng):
@@ -828,7 +1000,7 @@ def make_bundle(out: Path, seed: int, variant: str, force_faults=None) -> dict:
         classes = rng.sample(sorted(FAULTS), n)
     applied = []
     for c in classes:
-        if FAULTS[c](ctx):
+        if (VARIANTS.get(c) or FAULTS[c])(ctx):
             applied.append(c)
     add_c15_truth(ctx)
     write_boms(ctx, bundle, rng)

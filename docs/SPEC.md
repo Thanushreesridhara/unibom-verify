@@ -112,3 +112,27 @@ Synthetic benchmark; same author for generator and rules; no firmware unpacking 
 no TFLite/TensorRT parsing; encrypted or opaque content is UNVERIFIABLE by design; advisory list is synthetic;
 static analysis only; CycloneDX only (SPDX not covered); weak DH groups and similar are not covered.
 Ethics: all inputs are synthetic or public; pickle files are never loaded; no exploitation.
+
+## Amendment v4 (10 Dec 2026, before `rules-frozen-v4`)
+Developed on dev seeds only. Existing class IDs are reused; "cross" means the check is removed or weakened by `--no-cross`.
+
+| Class | New check | Status | `--no-cross` |
+|---|---|---|---|
+| C05 | `dh_params` of 512 bits or less (1024-bit groups stay uncovered on purpose) | CONFIRMED | unchanged |
+| C09 | ONNX opset of the model above what the SBOM's onnxruntime supports, per the official table [1] (releases 1.0-1.20; others not checked). Subject `path:opset` | CONFIRMED | removed |
+| C13 | GGUF chat template with dunder attribute access, `attr()` filter, import or execution call inside Jinja tags. Text scan; never rendered. Subject `path:chat_template` | CONFIRMED if the SBOM lists llama-cpp-python >= 0.2.30, < 0.2.72 (CVE-2024-34359 [2]); else REVIEW | REVIEW |
+| C13 | ONNX external data with an absolute or `..` location, or a symlink leaving the model directory. Subject `path:external_data` | CONFIRMED if the SBOM lists onnx <= 1.15.0 (traversal, CVE-2024-27318 [3]) or < 1.21.0 (symlink, CVE-2026-34447 [4]); else REVIEW | REVIEW |
+| C14 | Certificate file that cannot be parsed (not PEM, or an algorithm the library lacks, such as SLH-DSA). Subject `unparsed-cert:path` | UNVERIFIABLE | unchanged |
+| C18 | CBOM claim of ML-KEM, ML-DSA or SLH-DSA, or a config value naming ML-DSA or SLH-DSA, against the SBOM's OpenSSL [5]. Subject `cross:pqc-openssl` | CONFIRMED if OpenSSL < 3.5 and no liboqs / oqs-provider; REVIEW if >= 3.5 (capability, not proof of use) | removed |
+
+Fixes: SBOM entries of ecosystems without a reader (npm, Go, Maven, ...) are UNVERIFIABLE, not missing; CBOM certificates
+are located by `evidence.occurrences` as well as `unibom:file`; a path that is not a bundle exits with code 2.
+
+Limits: the template and external-data checks are static pattern checks, so obfuscated payloads can evade them.
+
+[1] https://onnxruntime.ai/docs/reference/compatibility.html
+[2] https://github.com/advisories/GHSA-56xg-wfcc-g829
+[3] https://nvd.nist.gov/vuln/detail/CVE-2024-27318
+[4] https://nvd.nist.gov/vuln/detail/CVE-2026-34447
+[5] https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
+(all read 10 Dec 2026)

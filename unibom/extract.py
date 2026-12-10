@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import posixpath
 import re
 import zipfile
 from dataclasses import dataclass, field
@@ -60,6 +62,10 @@ class ModelEv:
     unknown_imports: list[str] = field(default_factory=list)
     note: str = ""
     shadow: bool = False
+    templates: dict = field(default_factory=dict)        # GGUF chat templates, kept as plain text (never rendered)
+    opset: int | None = None                             # ONNX default-domain opset
+    external: list[str] = field(default_factory=list)    # ONNX external-data locations, as written in the file
+    escaping_links: list[str] = field(default_factory=list)  # symlinks that leave the directory of an external-data model
 
 
 @dataclass
@@ -89,6 +95,7 @@ class Evidence:
     models: list[ModelEv] = field(default_factory=list)
     certs: list[CertEv] = field(default_factory=list)
     cfgs: list[CfgEv] = field(default_factory=list)
+    unparsed_certs: list[str] = field(default_factory=list)   # certificate files the library cannot read
     has_dpkg: bool = False
     has_pip: bool = False
     has_opkg: bool = False
@@ -200,6 +207,50 @@ def _gguf_field(reader, key: str):
         return None
 
 
+def _onnx_tensors(graph):
+    """Every tensor of a graph, including those in attributes and subgraphs."""
+    yield from graph.initializer
+    for s in graph.sparse_initializer:
+        yield s.values
+        yield s.indices
+    for node in graph.node:
+        for a in node.attribute:
+            if a.HasField("t"):
+                yield a.t
+            yield from a.tensors
+            if a.HasField("g"):
+                yield from _onnx_tensors(a.g)
+            for g in a.graphs:
+                yield from _onnx_tensors(g)
+
+
+def _link_escapes(rel_dir: str, link: Path, link_rel_dir: str) -> bool:
+    """True if a symlink points outside ``rel_dir``. Decided from the link text; the target is never opened."""
+    target = os.readlink(link)
+    if target.startswith("/"):
+        return True
+    resolved = posixpath.normpath(posixpath.join(link_rel_dir, target))
+    return not (resolved == rel_dir or resolved.startswith(rel_dir + "/") or (rel_dir == "." and not resolved.startswith("..")))
+
+
+def _escaping_links(root: Path, model: Path, locations: list[str]) -> list[str]:
+    """Symlinks in the model directory, or on the way to an external-data file, that leave the model directory."""
+    base = model.parent
+    rel_dir = base.relative_to(root).as_posix()
+    candidates = {x for x in base.iterdir() if x.is_symlink()}
+    for loc in locations:
+        cur = base
+        for part in posixpath.normpath(loc).split("/"):
+            if part in ("", ".", ".."):
+                break
+            cur = cur / part
+            if cur.is_symlink():
+                candidates.add(cur)
+                break
+    return sorted(x.relative_to(root).as_posix() for x in candidates
+                  if _link_escapes(rel_dir, x, x.parent.relative_to(root).as_posix()))
+
+
 def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
     rel = str(p.relative_to(root))
     size = p.stat().st_size
@@ -214,7 +265,9 @@ def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
             r = GGUFReader(str(p))
             meta = {k: _gguf_field(r, k) for k in ("general.name", "general.architecture", "general.license",
                                                    "general.file_type", "tokenizer.chat_template", "tokenizer.ggml.model")}
-            return ModelEv(rel, "gguf", size, sha, {k: v for k, v in meta.items() if v}, True)
+            templates = {k: _gguf_field(r, k) for k in r.fields if k.startswith("tokenizer.chat_template")}
+            return ModelEv(rel, "gguf", size, sha, {k: v for k, v in meta.items() if v}, True,
+                           templates={k: v for k, v in templates.items() if isinstance(v, str)})
         except Exception as e:
             return ModelEv(rel, "gguf", size, sha, {}, False, note=f"gguf parse failed: {e}")
     if suffix == ".safetensors":
@@ -237,7 +290,11 @@ def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
             meta = {kv.key: kv.value for kv in m.metadata_props}
             if m.producer_name:
                 meta["producer"] = m.producer_name
-            return ModelEv(rel, "onnx", size, sha, meta, True)
+            opset = next((o.version for o in m.opset_import if o.domain in ("", "ai.onnx")), None)
+            external = sorted({kv.value for t in _onnx_tensors(m.graph) if t.data_location == onnx.TensorProto.EXTERNAL
+                               for kv in t.external_data if kv.key == "location"})
+            return ModelEv(rel, "onnx", size, sha, meta, True, opset=opset, external=external,
+                           escaping_links=_escaping_links(root, p, external) if external else [])
         except Exception as e:
             return ModelEv(rel, "onnx", size, sha, {}, False, note=f"onnx parse failed: {e}")
     if suffix in PICKLE_EXT:
@@ -306,6 +363,10 @@ def extract_models(root: Path, ev: Evidence) -> None:
                 m = _read_model(root, p, force=kind)
                 m.shadow = True
                 ev.models.append(m)
+    # a weights file referenced by an ONNX model is part of that model, not a model of its own
+    sidecars = {posixpath.normpath(posixpath.join(posixpath.dirname(m.path), loc))
+                for m in ev.models for loc in m.external if not loc.startswith("/")}
+    ev.models = [m for m in ev.models if not (m.path in sidecars and m.fmt == "unknown")]
 
 
 # -------------------------------------------------------------------- crypto
@@ -322,12 +383,25 @@ def extract_crypto(root: Path, ev: Evidence) -> None:
             with p.open("rb") as fh:
                 sniff = fh.read(27) == b"-----BEGIN CERTIFICATE-----"
         if p.suffix.lower() in {".pem", ".crt", ".cer"} or sniff:
+            data = p.read_bytes()
+            # a .pem file may hold only a key; .crt / .cer are certificates by name, so a DER one is reported too
+            looks_like_cert = b"BEGIN CERTIFICATE" in data or (p.suffix.lower() != ".pem" and bool(data))
             try:
-                certs = x509.load_pem_x509_certificates(p.read_bytes())
+                certs = x509.load_pem_x509_certificates(data)
             except Exception:
+                if looks_like_cert:
+                    ev.unparsed_certs.append(rel)
                 continue
             for c in certs:
-                pub = c.public_key()
+                try:      # unsupported algorithms (for example SLH-DSA) raise here
+                    pub = c.public_key()
+                    sig_hash = c.signature_hash_algorithm
+                    subject, issuer = c.subject.rfc4514_string(), c.issuer.rfc4514_string()
+                    self_signed, not_after = c.subject == c.issuer, c.not_valid_after_utc
+                except Exception:
+                    if rel not in ev.unparsed_certs:
+                        ev.unparsed_certs.append(rel)
+                    continue
                 if isinstance(pub, rsa.RSAPublicKey):
                     kt, kb = "RSA", pub.key_size
                 elif isinstance(pub, ec.EllipticCurvePublicKey):
@@ -340,9 +414,8 @@ def extract_crypto(root: Path, ev: Evidence) -> None:
                     is_ca = c.extensions.get_extension_for_class(x509.BasicConstraints).value.ca
                 except Exception:
                     is_ca = False
-                sig = c.signature_hash_algorithm.name if c.signature_hash_algorithm else "none"
-                ev.certs.append(CertEv(rel, c.subject.rfc4514_string(), c.issuer.rfc4514_string(), is_ca,
-                                       c.subject == c.issuer, c.not_valid_after_utc, kt, kb, sig))
+                sig = sig_hash.name if sig_hash else "none"
+                ev.certs.append(CertEv(rel, subject, issuer, is_ca, self_signed, not_after, kt, kb, sig))
         elif p.suffix.lower() == ".json" and rel.startswith("etc"):
             try:
                 doc = json.loads(p.read_text(errors="replace"))

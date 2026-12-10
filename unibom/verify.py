@@ -28,15 +28,35 @@ DEPRECATED = re.compile(
     r"(?i)(?<![a-z0-9])(md5|md4|sha-?1|3des|des|rc4|rc2|ecb|null|export|sslv2|sslv3|"
     r"tlsv1(?:\.[01])?(?![.\d])|tls ?1\.[01](?!\d))(?![a-z0-9])")
 KNOWN_RUNTIMES = {r for rts in RUNTIME_FOR_FORMAT.values() for r in rts}
+SOFTWARE_ECOS = (None, "pypi", "deb", "opkg", "generic")   # ecosystems the extractors can check
+# Highest ONNX opset per onnxruntime release, from the official table (read 2026-12-10):
+# https://onnxruntime.ai/docs/reference/compatibility.html  Releases not listed there are not checked.
+ORT_MAX_OPSET = {"1.0": 11, "1.1": 11, "1.2": 11, "1.3": 12, "1.4": 12, "1.5": 12, "1.6": 13, "1.7": 13, "1.8": 14,
+                 "1.9": 15, "1.10": 15, "1.11": 16, "1.12": 17, "1.13": 17, "1.14": 18, "1.15": 19, "1.16": 19,
+                 "1.17": 20, "1.18": 21, "1.19": 21, "1.20": 21}
+ORT_NAMES = {"onnxruntime", "onnxruntime-gpu"}
+# Jinja constructs that a chat template has no need for. Searched as text inside {{ }} and {% %}; never rendered.
+JINJA_TAG = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
+JINJA_DANGER = [
+    ("dunder attribute access", re.compile(r"__[A-Za-z]+__")),
+    ("attr() filter", re.compile(r"\|\s*attr\s*\(")),
+    ("import statement", re.compile(r"^\{%-?\s*(?:import|from)\s|(?<![A-Za-z_])import\s+(?:os|sys|subprocess)\b")),
+    ("process or code execution call", re.compile(r"(?<![A-Za-z_])(?:popen|system|subprocess|eval|exec)\s*\(")),
+]
 EXCLUSION = re.compile(r"!\+?[A-Za-z0-9_@=.\-]+")  # OpenSSL cipher-string exclusions, e.g. "!MD5:!aNULL"
 KEM = re.compile(r"(?i)ml-?kem|kyber")
+# OpenSSL 3.5.0 added ML-KEM, ML-DSA and SLH-DSA (release notes, 8 April 2025):
+# https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
+OPENSSL_PQC = re.compile(r"(?i)ml-?kem|ml-?dsa|slh-?dsa")   # includes the X25519MLKEM768 hybrid
+PQC_SIGNATURE = re.compile(r"(?i)ml-?dsa|slh-?dsa")
+OQS = re.compile(r"liboqs|oqs-?provider")
 PK_TOKEN = re.compile(r"(?i)(?<![a-z0-9])(rsa|ecdsa|ecdhe|ecdh|dhe|dh|x25519|x448|ed25519|secp\d+\w*|prime256v1)(?![a-z0-9])")
 PK_CFG_KEYS = {"ciphers", "cipher_suites", "key_exchange", "tls_groups", "dh_params", "signature_algorithm"}
 PQC_NAME = re.compile(r"(?i)ml-?kem|kyber|ml-?dsa|dilithium|slh-?dsa|sphincs|falcon|fn-?dsa|xmss|(?<![a-z])lms(?![a-z])")
 SIZE_IN_NAME = re.compile(r"(?i)(?:rsa|dh|ec|p)[-_ ]?(\d{3,4})")
 UNQUANTUM = "informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
 TLS_KEYS = {"tls_min_version", "min_tls_version"}
-OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3"}
+OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3", "libssl3t64", "libopenssl3"}
 
 
 def _lic_set(values, nl) -> set[str]:
@@ -56,6 +76,17 @@ def _tls_version(value: str):
 
 def _in_range(v: str, intro: str, fixed: str, eco: str | None) -> bool:
     return vkey(intro or "0", eco) <= vkey(v, eco) < vkey(fixed, eco)
+
+
+def dangerous_template(text: str) -> list[str]:
+    """Names of the dangerous constructs found in a chat template (static text scan)."""
+    tags = JINJA_TAG.findall(text)
+    return [label for label, rx in JINJA_DANGER if any(rx.search(t) for t in tags)]
+
+
+def _unsafe_location(loc: str) -> bool:
+    loc = loc.replace("\\", "/")
+    return loc.startswith("/") or bool(re.match(r"[A-Za-z]:", loc)) or ".." in loc.split("/")
 
 
 def load_advisories(path: Path | str | None) -> list[dict]:
@@ -102,6 +133,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {p.version}", [p.source]))
                 if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)):
                     F.append(Finding("C12", subj, CONFIRMED, f"declared licence {", ".join(d.licenses)}, package metadata says {p.license}", [p.source]))
+            elif d.eco not in SOFTWARE_ECOS and not d.props.get("unibom:path"):
+                F.append(Finding("C01", subj, UNVERIFIABLE, f"no reader for the {d.eco} ecosystem: cannot be checked"))
             elif d.eco == "generic" or d.props.get("unibom:path"):
                 path = d.props.get("unibom:path", "")
                 if not path:
@@ -146,11 +179,16 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             F.append(Finding("C06", c.path, CONFIRMED, f"{c.key_type}-{c.key_bits} key", [c.path]))
         if c.sig_hash in {"md5", "sha1"} and not c.is_ca:
             F.append(Finding("C05", f"{c.path}:signature", CONFIRMED, f"certificate signed with {c.sig_hash}", [c.path]))
+    for path_ in ev.unparsed_certs:
+        F.append(Finding("C14", f"unparsed-cert:{path_}", UNVERIFIABLE,
+                         "certificate cannot be parsed (not PEM, or an unsupported algorithm): claims about it cannot be checked", [path_]))
     for cfg in ev.cfgs:
         bad = False
         if cfg.key in TLS_KEYS:
             v = _tls_version(cfg.value)
             bad = v is not None and v < (1, 2)
+        elif cfg.key == "dh_params" and any(int(n) <= 512 for n in re.findall(r"(?<!\d)\d{3,4}(?!\d)", cfg.value)):
+            bad = True
         else:
             bad = bool(DEPRECATED.search(EXCLUSION.sub("", cfg.value)))
         if bad:
@@ -165,7 +203,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     F.append(Finding("C05", f"cbom:{a.name}", CONFIRMED, f"CBOM lists deprecated {a.name}"))
                 if a.name.upper().startswith("RSA") and size.isdigit() and int(size) < 2048:
                     F.append(Finding("C06", f"cbom:{a.name}", CONFIRMED, f"CBOM lists RSA-{size}"))
-        declared_files = {a.props.get("unibom:file"): a for a in dc if a.asset_type == "certificate"}
+        declared_files = {loc: a for a in dc if a.asset_type == "certificate" for loc in a.locations}
         for c in ev.certs:
             if c.is_ca:
                 continue
@@ -181,9 +219,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 if cfg.key in {"key_exchange", "tls_groups"} and not KEM.search(cfg.value):
                     F.append(Finding("C18", f"{cfg.path}:{cfg.key}", CONFIRMED,
                                      f"CBOM claims a post-quantum KEM, config {cfg.key} = {cfg.value} is classical only", [cfg.path]))
-        on_device = {c.path for c in ev.certs}
+        on_device = {c.path for c in ev.certs} | set(ev.unparsed_certs)
         for fpath, a in declared_files.items():
-            if fpath and fpath not in on_device:
+            if fpath not in on_device:
                 F.append(Finding("C14", f"declared-cert-missing:{fpath}", CONFIRMED, "certificate declared in CBOM not found on device"))
         proto = next((a for a in dc if a.asset_type == "protocol"), None)
         if proto:
@@ -196,6 +234,21 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     if nn(d.name) in OPENSSL_NAMES and d.version and vkey(d.version, d.eco) < vkey("1.1.1", d.eco):
                         F.append(Finding("C14", "cross:tls-openssl", CONFIRMED,
                                          f"CBOM claims TLS 1.3 but SBOM lists {d.name} {d.version}"))
+
+    # ------------------------------------------------------------- post-quantum claim vs the crypto library in the SBOM
+    pqc_claims = [f"CBOM claims {a.name}" for a in dc if a.asset_type == "algorithm" and OPENSSL_PQC.search(a.name)]
+    pqc_claims += [f"{c.path} sets {c.key} = {c.value}" for c in ev.cfgs if PQC_SIGNATURE.search(EXCLUSION.sub("", c.value))]
+    if cross and pqc_claims:
+        libs = [d for d in ds if nn(d.name) in OPENSSL_NAMES and d.version]
+        newest = max(libs, key=lambda d: vkey(d.version, d.eco), default=None)
+        if newest and vkey(newest.version, newest.eco) >= vkey("3.5"):
+            F.append(Finding("C18", "cross:pqc-openssl", REVIEW,
+                             f"{pqc_claims[0]}; SBOM lists {newest.name} {newest.version}, which is capable of it, "
+                             "but that does not show the device uses it"))
+        elif newest and not any(OQS.search(nn(d.name)) for d in ds):
+            F.append(Finding("C18", "cross:pqc-openssl", CONFIRMED,
+                             f"{pqc_claims[0]} but SBOM lists {newest.name} {newest.version} (ML-KEM, ML-DSA and SLH-DSA "
+                             "arrived in OpenSSL 3.5) and no liboqs or oqs-provider"))
 
     # ------------------------------------------------------------- C15: quantum-vulnerable public-key crypto (informational)
     # RSA < 2048 stays a C06 (CONFIRMED); every other RSA / EC / DH asset is an informational REVIEW finding.
@@ -235,7 +288,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                         continue      # C06 above
                     declared_pk += 1
                     F.append(Finding("C15", f"cbom:{a.name}", REVIEW, f"CBOM declares {a.name}: {UNQUANTUM}"))
-        declared_cert_files = {a.props.get("unibom:file"): a for a in dc if a.asset_type == "certificate"}
+        declared_cert_files = {loc: a for a in dc if a.asset_type == "certificate" for loc in a.locations}
         for fpath in declared_cert_files:
             if fpath in cert_assets:
                 declared_pk += 1
@@ -245,6 +298,30 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
     pqc_summary = {"assets_found_total": len(cert_assets) + config_assets + rsa_weak, "certificate_keys": len(cert_assets) + rsa_weak,
                    "config_entries": config_assets, "declared_in_cbom": declared_pk, "undeclared": undeclared,
                    "rsa_below_2048": rsa_weak, "pqc_declared": bool(pqc_names), "pqc_algorithms": sorted(set(pqc_names))}
+
+    # ------------------------------------------------------------- unsafe content inside model files
+    def declared_versions(names):
+        return [d for d in ds if nn(d.name) in names and d.version] if cross else []
+
+    for m in ev.models:
+        hits = sorted({h for text in m.templates.values() for h in dangerous_template(text)})
+        if hits:
+            old = [d for d in declared_versions({nn("llama-cpp-python")})
+                   if vkey("0.2.30") <= vkey(d.version) < vkey("0.2.72")]
+            why = f"; SBOM lists llama-cpp-python {old[0].version}, affected by CVE-2024-34359" if old else ""
+            F.append(Finding("C13", f"{m.path}:chat_template", CONFIRMED if old else REVIEW,
+                             f"chat template contains {', '.join(hits)}{why}", [m.path]))
+        outside = [x for x in m.external if _unsafe_location(x)]
+        if outside or m.escaping_links:
+            onnx_pkgs = declared_versions({"onnx"})
+            cves = []
+            if outside:
+                cves += [f"onnx {d.version} is affected by CVE-2024-27318" for d in onnx_pkgs if vkey(d.version) < vkey("1.16.0")]
+            if m.escaping_links:
+                cves += [f"onnx {d.version} is affected by CVE-2026-34447" for d in onnx_pkgs if vkey(d.version) < vkey("1.21.0")]
+            what = [f"external data at {x}" for x in outside] + [f"symlink {x} leaves the model directory" for x in m.escaping_links]
+            F.append(Finding("C13", f"{m.path}:external_data", CONFIRMED if cves else REVIEW,
+                             "; ".join(what[:3] + cves[:2]), [m.path]))
 
     # ------------------------------------------------------------- AI models (AI-BOM)
     if aibom:
@@ -305,6 +382,12 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             elif m.unknown_imports:
                 F.append(Finding("C13", path, REVIEW, "pickle imports outside the plain-weights allowlist: " + ", ".join(m.unknown_imports[:3]), [path]))
             rt = d.props.get("unibom:runtime")
+            if cross and m.opset and rt and nn(rt) in {nn(x) for x in ORT_NAMES}:
+                limits = [(x, ORT_MAX_OPSET.get(".".join(x.version.split(".")[:2]))) for x in declared_versions({nn(rt)})]
+                if limits and all(top is not None and m.opset > top for _, top in limits):
+                    lib, top = limits[0]
+                    F.append(Finding("C09", f"{path}:opset", CONFIRMED,
+                                     f"model uses ONNX opset {m.opset}; SBOM lists {lib.name} {lib.version}, which supports up to {top}", [path]))
             needed = [nn(x) for x in RUNTIME_FOR_FORMAT.get(m.fmt, [])]
             if rt:
                 if needed and nn(rt) not in needed:

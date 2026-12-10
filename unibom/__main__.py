@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 from .verify import load_advisories, verify
 
@@ -20,12 +21,23 @@ def main(argv=None) -> int:
     v.add_argument("--no-cross", action="store_true", help="ablation: disable cross-BOM rules")
     v.add_argument("--emit-vex", metavar="FILE", help="write the C04 findings as a CycloneDX 1.6 VEX document")
     args = ap.parse_args(argv)
-    ref = datetime.strptime(args.ref_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) if args.ref_date else None
-    rep = verify(args.bundle, load_advisories(args.advisories), ref, not args.no_normalize, not args.no_cross)
-    if args.emit_vex:
-        from .vex import dumps
-        with open(args.emit_vex, "w") as fh:
-            fh.write(dumps(rep))
+    try:
+        bundle = Path(args.bundle)
+        if not (bundle / "rootfs").is_dir():
+            raise ValueError(f"{bundle} is not a bundle: no rootfs/ directory")
+        if not any((bundle / "bom" / f"{n}.cdx.json").is_file() for n in ("sbom", "cbom", "aibom")):
+            raise ValueError(f"{bundle} has no BOM in bom/ (sbom.cdx.json, cbom.cdx.json or aibom.cdx.json)")
+        if args.advisories and not Path(args.advisories).is_file():
+            raise ValueError(f"advisory list {args.advisories} not found")
+        ref = datetime.strptime(args.ref_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) if args.ref_date else None
+        rep = verify(bundle, load_advisories(args.advisories), ref, not args.no_normalize, not args.no_cross)
+        if args.emit_vex:
+            from .vex import dumps
+            with open(args.emit_vex, "w") as fh:
+                fh.write(dumps(rep))
+    except Exception as e:   # exit code 2 = the check did not run; a CI gate must not read it as clean
+        print(f"unibom: error: {e}", file=sys.stderr)
+        return 2
     print(rep.to_json() if args.format == "json" else rep.to_markdown())
     return 0 if not rep.summary()["CONFIRMED"] else 1
 

@@ -62,6 +62,7 @@ class DCrypto:
     asset_type: str
     crypto: dict
     props: dict
+    locations: list[str] = field(default_factory=list)   # file paths on the device (unibom:file and evidence.occurrences)
 
 
 def load_bom(path: Path | str | None) -> dict | None:
@@ -103,5 +104,9 @@ def declared_crypto(bom: dict) -> list[DCrypto]:
         if c.get("type") != "cryptographic-asset":
             continue
         cp = c.get("cryptoProperties", {}) or {}
-        out.append(DCrypto(c.get("name", ""), cp.get("assetType", ""), cp, _props(c)))
+        props = _props(c)
+        occurrences = (c.get("evidence") or {}).get("occurrences") or []
+        paths = [props.get("unibom:file")] + [o.get("location") for o in occurrences if isinstance(o, dict)]
+        locations = list(dict.fromkeys(x.lstrip("/") for x in paths if x))
+        out.append(DCrypto(c.get("name", ""), cp.get("assetType", ""), cp, props, locations))
     return out
