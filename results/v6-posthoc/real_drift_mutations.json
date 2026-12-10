@@ -1,0 +1,145 @@
+{
+ "drift": {
+  "base": "mcr.microsoft.com/onnxruntime/server@sha256:7c1a6772f5a19e8c0bee16ebd0d5fc1d31c31b5d27dffe69957465044b830c70",
+  "target": "mcr.microsoft.com/onnxruntime/server@sha256:a23da0977bbc4aca4d3de56ad648ebde86031e61d7a3b7cbe1daaebbc7f6ad3d",
+  "expected": 5,
+  "matched": 1,
+  "missed": [
+   [
+    "C02",
+    "deb:e2fslibs"
+   ],
+   [
+    "C02",
+    "deb:e2fsprogs"
+   ],
+   [
+    "C02",
+    "deb:libcomerr2"
+   ],
+   [
+    "C02",
+    "deb:libss2"
+   ]
+  ],
+  "unexpected": []
+ },
+ "mutations": [
+  {
+   "image": "llamacpp",
+   "id": "M1",
+   "change": "removed libgomp1 from the SBOM",
+   "expected": [
+    "C03",
+    "deb:libgomp1"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "llamacpp",
+   "id": "M2",
+   "change": "changed one character of the model's SHA-256 in the AI-BOM",
+   "expected": [
+    "C10",
+    "opt/models/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "llamacpp",
+   "id": "M3",
+   "change": "added a config file that allows TLS 1.0",
+   "expected": [
+    "C05",
+    "etc/zz-unibom-mutation/tls.conf:tls_min_version"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "onnxruntime",
+   "id": "M1",
+   "change": "removed libgomp1 from the SBOM",
+   "expected": [
+    "C03",
+    "deb:libgomp1"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "onnxruntime",
+   "id": "M2",
+   "change": "changed one character of the model's SHA-256 in the AI-BOM",
+   "expected": [
+    "C10",
+    "opt/models/model.onnx"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "onnxruntime",
+   "id": "M3",
+   "change": "added a config file that allows TLS 1.0",
+   "expected": [
+    "C05",
+    "etc/zz-unibom-mutation/tls.conf:tls_min_version"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "ollama",
+   "id": "M1",
+   "change": "removed libstdc++6 from the SBOM",
+   "expected": [
+    "C03",
+    "deb:libstdc++6"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "ollama",
+   "id": "M2",
+   "change": "no AI-BOM entry for the model",
+   "outcome": "not applicable"
+  },
+  {
+   "image": "ollama",
+   "id": "M3",
+   "change": "added a config file that allows TLS 1.0",
+   "expected": [
+    "C05",
+    "etc/zz-unibom-mutation/tls.conf:tls_min_version"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "vllm",
+   "id": "M1",
+   "change": "removed libgomp1 from the SBOM",
+   "expected": [
+    "C03",
+    "deb:libgomp1"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "vllm",
+   "id": "M2",
+   "change": "changed one character of the model's SHA-256 in the AI-BOM",
+   "expected": [
+    "C10",
+    "opt/models/SmolLM2-135M-Instruct/model.safetensors"
+   ],
+   "outcome": "detected"
+  },
+  {
+   "image": "vllm",
+   "id": "M3",
+   "change": "added a config file that allows TLS 1.0",
+   "expected": [
+    "C05",
+    "etc/zz-unibom-mutation/tls.conf:tls_min_version"
+   ],
+   "outcome": "detected"
+  }
+ ]
+}
