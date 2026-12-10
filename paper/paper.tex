@@ -176,13 +176,34 @@ UniBOM-Verify reports C14 (\path{cross:tls-openssl}, \textsc{confirmed}), and th
 \textbf{Development evasion cases.} Seven hand-built synthetic development cases (the rules were tuned on them), such as an undeclared ONNX model in an unnamed file, a pickle importing a callable outside the dangerous list, or a certificate under an unscanned extension, were missed by the initial rules (\nadvOld{} of \nadvN{}); the revised rules detect \nadvHit{} of \nadvN{}. The two misses are a model swapped for different bytes with a matching digest in the BOM, and a package hidden from both the package database and the SBOM; static offline checks cannot detect either: claim and evidence are consistent, so an author controlling both evades verification.
 
 \section{Impact and Pipeline Fit}
-\textbf{Who uses it.} Manufacturers can compare a build-time BOM with the shipped image; auditors and buyers can check a supplier's BOM against the delivered firmware. Operators get a prioritised list: \textsc{confirmed} findings need action, \textsc{review} findings need a person, and \textsc{unverifiable} findings state what could not be checked, so a missing finding is not read as assurance.
+\textbf{Why verification is needed.} Bills of materials are becoming obligations: the EU Cyber Resilience Act asks manufacturers of products with digital elements to draw up an SBOM and applies in general from 11~December 2027~\cite{cra2024}, and US law already requires an SBOM in premarket submissions for ``cyber devices'', which include connected medical devices~\cite{fdacyber}. A document that exists can still be wrong. CBOMs serve post-quantum migration planning~\cite{nistir8547}, and AI-BOMs that name models and runtimes serve AI supply-chain transparency; both are only useful if they match the product.
 
-\textbf{Fit into the SafeIoT pipeline.} UniBOM-Verify is meant as a gate after the unpack and SBOM-generation stages: CycloneDX~1.6 JSON and the unpacked root filesystem go in; a JSON or Markdown report and an optional CycloneDX VEX document (C04) come out. The command-line program (\texttt{python -m unibom verify}) exits non-zero on a \textsc{confirmed} finding, so a CI/CD step fails on it, and analysis is local, offline and static. It is MIT-licensed and replaces nothing upstream; we have not integrated it with SafeIoT or any other pipeline.
+\textbf{Who uses it.}
+\begin{itemize}
+\item \emph{Manufacturers}: fail a release in CI when the build-time BOMs no longer match the shipped image.
+\item \emph{Auditors}: start from \textsc{confirmed} findings with their evidence, spend manual time on \textsc{review}, and report \textsc{unverifiable} items as not checked.
+\item \emph{Regulators} (market surveillance): test a submitted BOM against a product bought on the market, offline and without running its code.
+\item \emph{Enterprise buyers}: make a verification report part of acceptance, so procurement compares suppliers on checked claims, not on the presence of a file.
+\end{itemize}
+None of these uses has been tried with such users, and a report is evidence to weigh, not a compliance verdict.
+
+\textbf{Fit into a continuous pipeline such as SafeIoT.} For each product and firmware release: fetch the image, unpack it, take the vendor's BOMs (or generate them), run \texttt{python -m unibom verify}, and store the JSON report. Re-running when the firmware, a BOM or the advisory list changes, and comparing reports between releases, shows new contradictions and fixed ones. The program exits non-zero on a \textsc{confirmed} finding, runs locally and offline, and ships with a container file and a reusable GitHub workflow. We have not integrated it with SafeIoT.
+
+\textbf{Scalability across IoT domains.} The checks depend on how a device stores its software, not on what it does (Table~\ref{tab:domains}). Each bundle is verified independently, so many devices can run in parallel.
+
+\begin{table}[t]\caption{Device domains: what the current readers cover and what was tested.}\label{tab:domains}
+\footnotesize\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.4cm}@{}}\toprule
+Domain & What is needed & Tested\\\midrule
+Routers, gateways & covered (opkg, dpkg) & three OpenWrt images\\
+Edge-AI systems & covered (pip, GGUF, ONNX, safetensors, pickle) & synthetic; server container images\\
+Cameras, smart-home hubs & covered if Linux with a supported package database & no\\
+Industrial and medical IoT & as above; vendor builds without a package database are mostly \textsc{unverifiable} & no\\
+Sensors, microcontrollers (RTOS) & new unpacker and readers & no, not supported\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Reusable contributions (MIT).} The verifier, its 18-class taxonomy and rules with unit tests, a seeded benchmark generator with ground truth, evasion cases, baseline adapters, and scripts that regenerate the reported numbers.
 
 \textbf{Relation to published guidance.} Appendix~\ref{app:map} (Table~\ref{tab:map}) maps finding classes to topics in the NTIA minimum elements, the NIST IoT baseline and the NIST post-quantum documents. It is a topic-level mapping, not a compliance claim.
-
-\textbf{Scope across device types.} The readers cover dpkg and opkg databases, Python packages, ELF version strings, X.509 certificates and GGUF, safetensors, ONNX and pickle models: routers, gateways, edge-AI and other Linux-based devices. We evaluated only the synthetic benchmark, OpenWrt and one Ubuntu Base image; RTOS-based or medical devices need new readers.
 
 \section{Error Analysis, Limitations and Ethics}
 \textbf{Errors.} On the test split UniBOM-Verify has no false positive and no miss. The initial rules' one miss was a generator inconsistency (a later fault erased an earlier TLS claim that the truth file still listed), since fixed (\path{results/error_analysis.md}).
