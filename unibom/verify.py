@@ -62,6 +62,7 @@ SIZE_IN_NAME = re.compile(r"(?i)(?:rsa|dh|ec|p)[-_ ]?(\d{3,4})")
 UNQUANTUM = "informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
 TLS_KEYS = {"tls_min_version", "min_tls_version"}
 UNVERSIONED_LICENCES = {"mit", "isc", "zlib", "unlicense", "hpnd", "wtfpl"}   # specific although they carry no number
+SOURCE_LINE = re.compile(r"#L\d+$")
 OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3", "libssl3t64", "libopenssl3"}
 
 
@@ -140,6 +141,13 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
     ds = declared_software(sbom) if sbom else []
     dm = declared_models(aibom) if aibom else []
     dc = declared_crypto(cbom) if cbom else []
+    # some generators list every model name found in source code, with "file#L12" as its location: that is a mention,
+    # not a claim that a model file is on the device (post-hoc fix, see docs/SPEC.md)
+    is_mention = lambda m: bool(SOURCE_LINE.search(m.props.get("unibom:file") or ""))
+    mentions = sum(map(is_mention, dm))
+    if mentions:
+        dm = [m for m in dm if not is_mention(m)]
+        notes.append(f"{mentions} AI-BOM entries only point to a line of source code; they were not checked as model files")
 
     # ------------------------------------------------------------- software (SBOM)
     ev_idx: dict[tuple, list] = {}      # a package can be installed more than once (system and virtualenv)
