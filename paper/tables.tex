@@ -1,14 +1,13 @@
-\begin{table*}[t]\caption{Test split (60 synthetic bundles, 94 ground-truth fault findings; informational C15 reported separately). Micro-averaged over (class, subject) pairs; brackets are 95\% Wilson intervals (precision over emitted findings, recall over ground truth). Comparable-class recall covers the classes where at least one baseline can emit findings (C01--C03, C05--C07, C13; 51 findings). FPR: share of (bundle, class) pairs with no ground truth that received a finding; FP/bundle: false positives per bundle. FPR is not comparable across tools with different class scopes. Status accuracy is in the text. Median ms: wall-clock per bundle. $^\dagger$Grype uses a real CVE database and reports 259 matches, which are not comparable with the synthetic \texttt{SYN-} advisories, so its counts are not shown.}\label{tab:overall}
-\small\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lrrrccrrrr@{}}\toprule
-Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FPR & FP/bundle & ms\\\midrule
-UniBOM-Verify & 94 & 0 & 0 & 1.00 [0.96, 1.00] & 1.00 [0.96, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 0.00 & 7\\
-\ \ no normalisation & 93 & 684 & 1 & 0.12 [0.10, 0.14] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.190 & 11.40 & 6\\
-\ \ no cross-BOM rules & 93 & 0 & 1 & 1.00 [0.96, 1.00] & 0.99 [0.94, 1.00] & 1.00 [0.93, 1.00] & 0.000 & 0.00 & 7\\
-B0 schema validator & 0 & 0 & 94 & -- & 0.00 [0.00, 0.04] & 0.00 [0.00, 0.07] & 0.000 & 0.00 & 5\\
-B1 Syft+diff (normalised) & 6 & 0 & 88 & 1.00 [0.61, 1.00] & 0.06 [0.03, 0.13] & 0.12 [0.06, 0.23] & 0.000 & 0.00 & 1093\\
-B1 Syft+diff (raw) & 6 & 231 & 88 & 0.03 [0.01, 0.05] & 0.06 [0.03, 0.13] & 0.12 [0.06, 0.23] & 0.117 & 3.85 & 1110\\
-B2 Grype (real CVE data)$^\dagger$ & -- & -- & -- & -- & -- & -- & -- & -- & 2562\\
-B3 picklescan & 8 & 0 & 86 & 1.00 [0.68, 1.00] & 0.09 [0.04, 0.16] & 0.16 [0.08, 0.28] & 0.000 & 0.00 & 1\\
-B4 crypto stand-in & 13 & 0 & 81 & 1.00 [0.77, 1.00] & 0.14 [0.08, 0.22] & 0.25 [0.16, 0.39] & 0.000 & 0.00 & 1\\
-B5 union (B1+B3+B4) & 27 & 0 & 67 & 1.00 [0.88, 1.00] & 0.29 [0.21, 0.39] & 0.53 [0.40, 0.66] & 0.000 & 0.00 & 1121\\
+\begin{table*}[t]\caption{\emph{Synthetic} test split: 60 bundles, 103 ground-truth fault findings (informational C15 excluded). Micro-averaged over (class, subject) pairs; brackets are 95\% Wilson intervals. Comparable-class recall: the classes at least one baseline can emit (C01--C03, C05--C07, C13; 60 findings). FNR: share of ground-truth findings missed. ms: median wall-clock per bundle. Grype (B2) uses real CVE data, not comparable with the synthetic \texttt{SYN-} advisories, and is omitted.}\label{tab:overall}
+\small\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lrrrcccrr@{}}\toprule
+Tool & TP & FP & FN & Precision & Recall & Comparable-class recall & FNR & ms\\\midrule
+UniBOM-Verify & 100 & 0 & 3 & 1.00 [0.96, 1.00] & 0.97 [0.92, 0.99] & 0.95 [0.86, 0.98] & 0.029 & 12\\
+\ \ no normalisation & 100 & 671 & 3 & 0.13 [0.11, 0.16] & 0.97 [0.92, 0.99] & 0.95 [0.86, 0.98] & 0.029 & 5\\
+\ \ no cross-BOM rules & 91 & 0 & 12 & 1.00 [0.96, 1.00] & 0.88 [0.81, 0.93] & 0.95 [0.86, 0.98] & 0.117 & 5\\
+B0 schema validator & 0 & 0 & 103 & -- & 0.00 [0.00, 0.04] & 0.00 [0.00, 0.06] & 1.000 & 3\\
+B1 Syft+diff (normalised) & 6 & 0 & 97 & 1.00 [0.61, 1.00] & 0.06 [0.03, 0.12] & 0.10 [0.05, 0.20] & 0.942 & 456\\
+B1 Syft+diff (raw) & 6 & 231 & 97 & 0.03 [0.01, 0.05] & 0.06 [0.03, 0.12] & 0.10 [0.05, 0.20] & 0.942 & 458\\
+B3 picklescan & 3 & 0 & 100 & 1.00 [0.44, 1.00] & 0.03 [0.01, 0.08] & 0.05 [0.02, 0.14] & 0.971 & 1\\
+B4 crypto stand-in & 7 & 0 & 96 & 1.00 [0.65, 1.00] & 0.07 [0.03, 0.13] & 0.12 [0.06, 0.22] & 0.932 & 1\\
+B5 union (B1+B3+B4) & 16 & 0 & 87 & 1.00 [0.81, 1.00] & 0.16 [0.10, 0.24] & 0.27 [0.17, 0.39] & 0.845 & 457\\
 \bottomrule\end{tabular}\end{table*}
