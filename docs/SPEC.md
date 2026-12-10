@@ -194,6 +194,9 @@ EMBA (release v2.0.5, container `embeddedanalyzer/emba:2.0.5a`) analyses firmwar
 - Inputs: the 60 synthetic v5 test bundles, and the three OpenWrt root filesystems with the 23.05.0 to 23.05.5 drift pair (ground truth from the `opkg` status files).
 - Each input is run once. A run that fails or times out is reported as failed.
 - FACT is not part of this comparison unless it can be installed in an isolated environment.
+- Setup changes found while testing on one dev bundle: EMBA's outer wrapper is replaced by a direct container
+  start (so the input is copied into the log folder as the wrapper does), and an empty placeholder stands in for
+  its CVE database, which the SBOM modules do not use.
 
 ## Post-hoc fixes for false positives found in the real-image audit
 
