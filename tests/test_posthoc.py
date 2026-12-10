@@ -61,3 +61,11 @@ def test_loose_file_that_is_there_is_unverifiable_not_missing(tmp_path):
 
 def test_loose_file_that_is_gone_is_still_missing(tmp_path):
     assert _loose(tmp_path, {})[("C01", "any:cli")].status == "CONFIRMED"
+
+
+def test_unnumbered_apache_agrees_with_apache_2(tmp_path):
+    assert ("C12", "pypi:torchaudio") not in _pkg(tmp_path, "Apache Software License", "Apache-2.0")
+
+
+def test_apache_still_contradicts_another_licence(tmp_path):
+    assert ("C12", "pypi:torchaudio") in _pkg(tmp_path, "Apache Software License", "MIT")

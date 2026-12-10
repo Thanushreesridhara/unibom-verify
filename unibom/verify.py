@@ -81,10 +81,14 @@ def _names_a_licence(text: str) -> bool:
     return any(x in UNVERSIONED_LICENCES or re.search(r"\d", x) for x in _lic_set([text], norm_license))
 
 
-def _unnumbered_bsd(device: str, declared: list[str]) -> bool:
-    """The device only says "BSD" and the BOM names one of the numbered BSD licences: no contradiction."""
-    return _lic_set([device], norm_license) == {"bsd"} and \
-        any(re.fullmatch(r"bsd-\d-clause", x) for x in _lic_set(declared, norm_license))
+# licence names without a number on the device, and the numbered identifiers each of them agrees with
+UNNUMBERED = {"bsd": r"bsd-\d-clause", "apache-software": r"apache-\d\.\d"}
+
+
+def _unnumbered_licence(device: str, declared: list[str]) -> bool:
+    """The device only says "BSD" or "Apache Software License" and the BOM names a numbered one: no contradiction."""
+    pattern = UNNUMBERED.get(next(iter(_lic_set([device], norm_license)), ""))
+    return bool(pattern) and any(re.fullmatch(pattern, x) for x in _lic_set(declared, norm_license))
 
 
 def _tls_version(value: str):
@@ -185,7 +189,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     have_versions = ", ".join(sorted({x.version for x in installs}))
                     F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {have_versions}", [p.source]))
                 if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)) \
-                        and not (normalize and _unnumbered_bsd(p.license, d.licenses)):
+                        and not (normalize and _unnumbered_licence(p.license, d.licenses)):
                     F.append(Finding("C12", subj, CONFIRMED if _names_a_licence(p.license) else REVIEW,
                                      f"declared licence {', '.join(d.licenses)}, package metadata says {p.license}", [p.source]))
             elif d.eco is None and (where := _listed_file(root, d.props)):
