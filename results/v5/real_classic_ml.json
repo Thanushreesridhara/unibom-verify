@@ -1,0 +1,87 @@
+{
+ "rules_frozen_commit": "e070bfd373eff23840871e29cacdb833f23a73ad",
+ "models": {
+  "sklearn-pkl": {
+   "provenance": {
+    "files": [
+     {
+      "path": "opt/models/churn_model.pkl",
+      "url": "https://huggingface.co/OKTAYBBS/DataScientst-models/resolve/c40104b6f379f3bc7a0f5d000cdf35fa8caf9467/classification/churn_model.pkl",
+      "sha256": "746ebfaca9bfb1bdee915c5a016a0f12a20a550438d41d3e889e8f3796d9b6b6"
+     }
+    ],
+    "aibom": {
+     "tool": "aisbom-cli 1.8.1",
+     "failed_first": {
+      "cdxgen 13.9.0 (aibom)": "ran, but lists no model entry for the added file"
+     }
+    }
+   },
+   "recognised_as": "pickle",
+   "readable": true,
+   "dangerous_imports": [],
+   "imports_outside_allowlist": [
+    "dtype.dtype",
+    "joblib.numpy_pickle.NumpyArrayWrapper",
+    "ndarray.dtype",
+    "sklearn.ensemble._forest.RandomForestClassifier",
+    "sklearn.tree._classes.DecisionTreeClassifier"
+   ],
+   "findings": [
+    {
+     "class": "C08",
+     "status": "CONFIRMED",
+     "subject": "opt/models/churn_model.pkl",
+     "message": "AI-BOM entry lacks: version, license, source"
+    },
+    {
+     "class": "C09",
+     "status": "REVIEW",
+     "subject": "opt/models/churn_model.pkl",
+     "message": "no runtime for pickle found on device (may be statically linked)"
+    },
+    {
+     "class": "C13",
+     "status": "REVIEW",
+     "subject": "opt/models/churn_model.pkl",
+     "message": "pickle imports outside the plain-weights allowlist: dtype.dtype, joblib.numpy_pickle.NumpyArrayWrapper, ndarray.dtype"
+    }
+   ]
+  },
+  "sklearn-joblib": {
+   "provenance": {
+    "files": [
+     {
+      "path": "opt/models/sklearn_model.joblib",
+      "url": "https://huggingface.co/2gether330/diabetes-rf-regressor/resolve/dfd32a45edd8a3f48f12c8e7fff250f84d5bfd40/sklearn_model.joblib",
+      "sha256": "02703c3c1b7d58b3aa273c0b361f09ea0ce60a44d7be4a3b171a353d9ad986e2"
+     }
+    ],
+    "aibom": {
+     "tool": "aisbom-cli 1.8.1",
+     "failed_first": {
+      "cdxgen 13.9.0 (aibom)": "ran, but lists no model entry for the added file"
+     }
+    }
+   },
+   "recognised_as": "unknown",
+   "readable": false,
+   "dangerous_imports": [],
+   "imports_outside_allowlist": [],
+   "findings": [
+    {
+     "class": "C08",
+     "status": "CONFIRMED",
+     "subject": "opt/models/sklearn_model.joblib",
+     "message": "AI-BOM entry lacks: version, license, source"
+    },
+    {
+     "class": "C11",
+     "status": "UNVERIFIABLE",
+     "subject": "opt/models/sklearn_model.joblib",
+     "message": "model file unreadable (encrypted or unknown format): claims cannot be checked"
+    }
+   ]
+  }
+ }
+}
