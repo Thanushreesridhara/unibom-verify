@@ -111,7 +111,8 @@ class Evidence:
 # ------------------------------------------------------------------ software
 def _pip_license(msg) -> str | None:
     lic = msg.get("License-Expression") or msg.get("License")
-    if lic and lic.strip().upper() not in {"UNKNOWN", ""}:
+    # some packages put the licence text here; its first line is a copyright notice, not a licence name
+    if lic and lic.strip().upper() not in {"UNKNOWN", ""} and not lic.strip().lower().startswith("copyright"):
         return lic.strip().splitlines()[0]
     for c in msg.get_all("Classifier") or []:
         if c.startswith("License :: OSI Approved :: "):

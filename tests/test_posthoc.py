@@ -69,3 +69,12 @@ def test_unnumbered_apache_agrees_with_apache_2(tmp_path):
 
 def test_apache_still_contradicts_another_licence(tmp_path):
     assert ("C12", "pypi:torchaudio") in _pkg(tmp_path, "Apache Software License", "MIT")
+
+
+def test_copyright_line_is_not_a_licence_name(tmp_path):
+    meta = ("Name: numpy\nVersion: 1.0\nLicense: Copyright (c) 2005-2024, NumPy Developers.\n"
+            "Classifier: License :: OSI Approved :: BSD License\n")
+    files = {"lib/site-packages/numpy-1.0.dist-info/METADATA": meta}
+    sbom = lambda x: [{**lib("numpy", "1.0"), "licenses": [{"license": {"id": x}}]}]
+    assert ("C12", "pypi:numpy") not in run(bundle(tmp_path, files=files, sbom=sbom("BSD-3-Clause")))
+    assert ("C12", "pypi:numpy") in run(bundle(tmp_path, files=files, sbom=sbom("MIT")))
