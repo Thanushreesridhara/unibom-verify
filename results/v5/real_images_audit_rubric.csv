@@ -1,31 +1,31 @@
 id,image,class,status,subject,message,stratum_size,verdict,cause
-1,llamacpp,C05,CONFIRMED,cbom:SHA-1,CBOM lists deprecated SHA-1,2,,
-2,llamacpp,C09,REVIEW,opt/models/SmolLM2-135M-Instruct-Q4_K_M.gguf,"AI-BOM runtime llama.cpp is not listed in the SBOM; it is often compiled into a binary, which a package list does not show",1,,
-3,ollama,C03,REVIEW,root/.ollama/models/blobs/sha256-f02dd72bb2423204352eabc5637b44d79d17f109fdb510a7c51455892aa2d216,model-like file on device (unparsed) but not in AI-BOM,7,,
-4,ollama,C05,CONFIRMED,cbom:RSA-PKCS1-1.5-SHA-1,CBOM lists deprecated RSA-PKCS1-1.5-SHA-1,2,,
-5,onnxruntime,C09,REVIEW,opt/models/model.onnx,no runtime for onnx found on device (may be statically linked),1,,
-6,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/huggingface_hub/hub_mixin.py#L134,model declared in AI-BOM but file not on device,1304,,
-7,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/model_hosting_container_standards/common/custom_code_ref_resolver/function_loader.py#L31,model declared in AI-BOM but file not on device,1304,,
-8,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/networkx/readwrite/tests/test_graphml.py#L1000,model declared in AI-BOM but file not on device,1304,,
-9,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/pydantic/v1/schema.py#L428,model declared in AI-BOM but file not on device,1304,,
-10,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/torch/utils/bundled_inputs.py#L132,model declared in AI-BOM but file not on device,1304,,
-11,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/torchaudio/pipelines/_wav2vec2/utils.py#L27,model declared in AI-BOM but file not on device,1304,,
-12,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/activations_tf.py#L101,model declared in AI-BOM but file not on device,1304,,
-13,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/modelcard.py#L87,model declared in AI-BOM but file not on device,1304,,
-14,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/deepseek_v2/modeling_deepseek_v2.py#L591,model declared in AI-BOM but file not on device,1304,,
-15,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/deprecated/vit_hybrid/configuration_vit_hybrid.py#L31,model declared in AI-BOM but file not on device,1304,,
-16,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/longt5/modeling_flax_longt5.py#L1831,model declared in AI-BOM but file not on device,1304,,
-17,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/nemotron/modeling_nemotron.py#L898,model declared in AI-BOM but file not on device,1304,,
-18,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/omdet_turbo/configuration_omdet_turbo.py#L31,model declared in AI-BOM but file not on device,1304,,
-19,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/parakeet/modeling_parakeet.py#L483,model declared in AI-BOM but file not on device,1304,,
-20,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/speecht5/modeling_speecht5.py#L2218,model declared in AI-BOM but file not on device,1304,,
-21,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/umt5/modeling_umt5.py#L1075,model declared in AI-BOM but file not on device,1304,,
-22,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/vision_text_dual_encoder/modeling_tf_vision_text_dual_encoder.py#L281,model declared in AI-BOM but file not on device,1304,,
-23,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/wav2vec2/modeling_flax_wav2vec2.py#L1069,model declared in AI-BOM but file not on device,1304,,
-24,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/yolos/modeling_yolos.py#L645,model declared in AI-BOM but file not on device,1304,,
-25,vllm,C03,REVIEW,opt/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/tcl9.0/encoding/cp874.enc,model-like file on device (unparsed) but not in AI-BOM,83,,
-26,vllm,C03,REVIEW,opt/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/tcl9.0/encoding/shiftjis.enc,model-like file on device (unparsed) but not in AI-BOM,83,,
-27,vllm,C05,CONFIRMED,cbom:RSA-PKCS1-1.5-SHA-1,CBOM lists deprecated RSA-PKCS1-1.5-SHA-1,2,,
-28,vllm,C07,REVIEW,usr/share/ca-certificates/mozilla/Security_Communication_Root_CA.crt,expired CA certificate 2023-09-30,5,,
-29,vllm,C12,REVIEW,pypi:torchaudio,"declared licence BSD-2-Clause, package metadata says BSD License",8,,
-30,vllm,C16,REVIEW,opt/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/python3.12/lib2to3/Grammar3.12.12.final.0.pickle,"pickle model content in an unnamed file, not in AI-BOM",2,,
+1,llamacpp,C05,CONFIRMED,cbom:SHA-1,CBOM lists deprecated SHA-1,2,TP,LOW-VALUE: from the certificate store
+2,llamacpp,C09,REVIEW,opt/models/SmolLM2-135M-Instruct-Q4_K_M.gguf,"AI-BOM runtime llama.cpp is not listed in the SBOM; it is often compiled into a binary, which a package list does not show",1,TP,
+3,ollama,C03,REVIEW,root/.ollama/models/blobs/sha256-f02dd72bb2423204352eabc5637b44d79d17f109fdb510a7c51455892aa2d216,model-like file on device (unparsed) but not in AI-BOM,7,FP,settings file and not a model
+4,ollama,C05,CONFIRMED,cbom:RSA-PKCS1-1.5-SHA-1,CBOM lists deprecated RSA-PKCS1-1.5-SHA-1,2,TP,LOW-VALUE: from the certificate store
+5,onnxruntime,C09,REVIEW,opt/models/model.onnx,no runtime for onnx found on device (may be statically linked),1,FP,runtime is present but was missed
+6,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/huggingface_hub/hub_mixin.py#L134,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+7,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/model_hosting_container_standards/common/custom_code_ref_resolver/function_loader.py#L31,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+8,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/networkx/readwrite/tests/test_graphml.py#L1000,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+9,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/pydantic/v1/schema.py#L428,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+10,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/torch/utils/bundled_inputs.py#L132,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+11,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/torchaudio/pipelines/_wav2vec2/utils.py#L27,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+12,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/activations_tf.py#L101,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+13,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/modelcard.py#L87,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+14,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/deepseek_v2/modeling_deepseek_v2.py#L591,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+15,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/deprecated/vit_hybrid/configuration_vit_hybrid.py#L31,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+16,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/longt5/modeling_flax_longt5.py#L1831,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+17,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/nemotron/modeling_nemotron.py#L898,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+18,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/omdet_turbo/configuration_omdet_turbo.py#L31,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+19,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/parakeet/modeling_parakeet.py#L483,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+20,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/speecht5/modeling_speecht5.py#L2218,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+21,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/umt5/modeling_umt5.py#L1075,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+22,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/vision_text_dual_encoder/modeling_tf_vision_text_dual_encoder.py#L281,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+23,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/wav2vec2/modeling_flax_wav2vec2.py#L1069,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+24,vllm,C01,CONFIRMED,opt/venv/lib/python3.12/site-packages/transformers/models/yolos/modeling_yolos.py#L645,model declared in AI-BOM but file not on device,1304,FP,source code line listed as a model
+25,vllm,C03,REVIEW,opt/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/tcl9.0/encoding/cp874.enc,model-like file on device (unparsed) but not in AI-BOM,83,FP,text encoding table and not a model
+26,vllm,C03,REVIEW,opt/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/tcl9.0/encoding/shiftjis.enc,model-like file on device (unparsed) but not in AI-BOM,83,FP,text encoding table and not a model
+27,vllm,C05,CONFIRMED,cbom:RSA-PKCS1-1.5-SHA-1,CBOM lists deprecated RSA-PKCS1-1.5-SHA-1,2,TP,LOW-VALUE: from the certificate store
+28,vllm,C07,REVIEW,usr/share/ca-certificates/mozilla/Security_Communication_Root_CA.crt,expired CA certificate 2023-09-30,5,TP,LOW-VALUE: old root certificate
+29,vllm,C12,REVIEW,pypi:torchaudio,"declared licence BSD-2-Clause, package metadata says BSD License",8,FP,licence is actually correct
+30,vllm,C16,REVIEW,opt/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/python3.12/lib2to3/Grammar3.12.12.final.0.pickle,"pickle model content in an unnamed file, not in AI-BOM",2,FP,part of Python and not a model
