@@ -1,0 +1,13 @@
+{
+ "synthetic_test": {
+  "devices": 60,
+  "assets found": 251,
+  "certificate keys": 123,
+  "config entries": 128,
+  "declared in CBOM": 117,
+  "undeclared": 98,
+  "RSA < 2048 (C06)": 3,
+  "devices_declaring_pqc": 6
+ },
+ "real_openwrt": {}
+}

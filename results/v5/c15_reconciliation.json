@@ -1,0 +1,25 @@
+{
+ "c15_findings": 365,
+ "c15_tp": 362,
+ "c15_fp": 3,
+ "c15_fn": 0,
+ "device_assets": 251,
+ "certificate_keys": 123,
+ "config_entries": 128,
+ "rsa_below_2048": 3,
+ "device_assets_reported_as_c15": 248,
+ "cbom_entries": 117,
+ "naive_sum": 368,
+ "difference": 3,
+ "rsa_below_2048_subjects": [
+  "test-4012:etc/ssl/device.pem",
+  "test-4044:etc/ssl/device.pem",
+  "test-4051:etc/ssl/device.pem"
+ ],
+ "checks": {
+  "device assets = certificate keys + configuration entries": true,
+  "RSA < 2048 assets = C06 certificate findings in the same run": true,
+  "C15 findings = (device assets - RSA < 2048) + CBOM entries": true
+ },
+ "reconciled": true
+}
