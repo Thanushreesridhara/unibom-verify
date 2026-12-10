@@ -181,3 +181,5 @@ Both were found on synthetic and probe data, before any real image was evaluated
 4. Drift pair: SBOM of ONNX Runtime server v0.5.1 against the filesystem of v1.0.0 (ground truth from package metadata, so it tests plumbing). Mutation tests on the real BOMs are semi-synthetic.
 
 About 30 findings, stratified over images and classes, are audited by one author (not blinded). No recall or real-world precision is claimed. Every finding is reported as found, including detection gaps; rules are not changed, and any later fix is labelled post-hoc.
+
+5. Added later on 2026-12-10, still before any real artifact was evaluated: two real scikit-learn model files (one `.pkl`, one `.joblib`) from Hugging Face, checked with `scripts/real_classic_ml.py`. Selection rule in that script. The frozen rules and `real_images.py` are unchanged.
