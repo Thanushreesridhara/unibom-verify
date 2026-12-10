@@ -1,7 +1,9 @@
 # UniBOM-Verify as a container.
 #   docker build -t unibom-verify .
-#   docker run --rm --network none -v "$PWD/examples/dev-0001:/bundle:ro" unibom-verify verify /bundle --format sarif
+#   docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD/examples/dev-0001:/bundle:ro" \
+#       unibom-verify verify /bundle --advisories /opt/unibom/advisories.json --format sarif
 # The bundle is only read; nothing in it is executed, and no network access is needed.
+# --user lets the container read files that only their owner may read, which unpacked firmware often contains.
 FROM python:3.12-slim
 
 WORKDIR /opt/unibom

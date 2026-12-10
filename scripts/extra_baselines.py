@@ -64,12 +64,13 @@ def main():
                                                            capture_output=True, text=True).stdout)["creation_info"]["version"]}}
     (OUT / "extra_baselines.json").write_text(json.dumps(res, indent=1))
     m, q = res["modelscan_C13"], res["sbomqs"]
+    overlap = q["min_faulty"] <= q["max_clean"] and q["min_clean"] <= q["max_faulty"]
     md = ["# Extra real baselines on the synthetic test split", "",
           f"Versions: {res['versions']['modelscan']}; sbomqs {res['versions']['sbomqs']}. Synthetic benchmark, not a detection rate.", "",
-          f"- **ModelScan, class C13** (8 ground-truth findings): TP {m['tp']}, FP {m['fp']}, FN {m['fn']}. It scans a copy renamed `.pkl`; on the `.pt`/`.bin` names the benchmark uses, its PyTorch scanner skips raw pickle streams and finds 0/8 (first run of this script, before the rename). It cannot emit other classes.",
+          f"- **ModelScan, class C13** ({m['tp'] + m['fn']} ground-truth findings, including chat templates and ONNX external data, which it does not target): "
+          f"TP {m['tp']}, FP {m['fp']}, FN {m['fn']}. It scans a copy renamed `.pkl`, because its PyTorch scanner skips raw pickle streams under `.pt` / `.bin` names. It cannot emit other classes.",
           f"- **sbomqs** scores SBOM quality and emits no taxonomy findings. Mean score on SBOMs with a verification fault (C01-C04, C12; n={q['n_faulty_sbom']}) {q['mean_score_faulty']:.3f}, without (n={q['n_clean_sbom']}) {q['mean_score_clean']:.3f}; "
-          f"ranges [{q['min_faulty']:.3f}, {q['max_faulty']:.3f}] vs [{q['min_clean']:.3f}, {q['max_clean']:.3f}] overlap completely: a quality score does not detect wrong content.", "",
-          "Not run: EMBA and FACT (firmware analysers). Both need a container stack and long analyses, are not BOM verifiers, and the install was not attempted within the time box."]
+          f"ranges [{q['min_faulty']:.3f}, {q['max_faulty']:.3f}] vs [{q['min_clean']:.3f}, {q['max_clean']:.3f}]" + (", which overlap: the quality score does not separate wrong content from right." if overlap else ".")]
     (OUT / "extra_baselines.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 

@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main(results: Path) -> int:
-    exposure = json.loads((results / "pqc_exposure.json").read_text())["synthetic_v2_test"]
+    data = json.loads((results / "pqc_exposure.json").read_text())
+    exposure = data.get("synthetic_test") or data["synthetic_v2_test"]
     run = json.loads((results / "test" / "unibom_test.json").read_text())
     c15 = run["informational_c15"]
     findings = c15["tp"] + c15["fp"]

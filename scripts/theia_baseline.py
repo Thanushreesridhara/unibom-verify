@@ -61,10 +61,12 @@ def adapt(cbom: dict, selfsigned: bool = True) -> set:
 
 def main():
     tp = fp = fn = 0
+    config_c05 = 0
     per = {c: [0, 0, 0] for c in CLASSES}
     per2 = {c: [0, 0, 0] for c in CLASSES}   # variant without the self-signed rule
     for b in sorted(DATA.glob("test-*")):
         truth = {(x["class"], x["subject"]) for x in json.loads((b / "truth.json").read_text())["truth"] if x["class"] in CLASSES}
+        config_c05 += sum(1 for c, s in truth if c == "C05" and s.startswith("etc/") and not s.endswith(":signature"))
         cb = run_theia(b / "rootfs")
         for P, acc in ((adapt(cb), per), (adapt(cb, False), per2)):
             for k in truth | P:
@@ -85,8 +87,9 @@ def main():
           "| Tool | TP | FP | FN |", "|---|---|---|---|",
           f"| UniBOM-Verify | {S(u)[0]} | {S(u)[1]} | {S(u)[2]} |", f"| B4 crypto stand-in | {S(b4)[0]} | {S(b4)[1]} | {S(b4)[2]} |",
           f"| CBOMkit-theia + adapter | {tp} | {fp} | {fn} |", f"| CBOMkit-theia + adapter, no self-signed rule | {tp2} | {fp2} | {fn2} |", "",
-          "Per class (theia): " + ", ".join(f"{c} {v[0]}/{v[1]}/{v[2]}" for c, v in per.items()) + " (TP/FP/FN). The 60 FPs of the first variant are the self-signed CA certificate present in every bundle: Theia's CBOM has no CA flag, so the self-signed rule cannot exclude CAs; the second variant drops that rule.",
-          "Config-based C05 (5 findings) is missed because Theia reads OpenSSL configuration files, not the benchmark's key-value TLS config."]
+          "Per class (theia): " + ", ".join(f"{c} {v[0]}/{v[1]}/{v[2]}" for c, v in per.items()) + " (TP/FP/FN). "
+          f"Dropping the self-signed rule changes the false positives from {fp} to {fp2}: Theia's CBOM has no CA flag, so that rule cannot exclude the self-signed CA certificate every bundle carries.",
+          f"Theia reads OpenSSL configuration files, not the benchmark's key-value TLS config ({config_c05} config-based C05 findings in the ground truth)."]
     (OUT / "cbomkit_theia.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
