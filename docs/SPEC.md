@@ -183,3 +183,14 @@ Both were found on synthetic and probe data, before any real image was evaluated
 About 30 findings, stratified over images and classes, are audited by one author (not blinded). No recall or real-world precision is claimed. Every finding is reported as found, including detection gaps; rules are not changed, and any later fix is labelled post-hoc.
 
 5. Added later on 2026-12-10, still before any real artifact was evaluated: two real scikit-learn model files (one `.pkl`, one `.joblib`) from Hugging Face, checked with `scripts/real_classic_ml.py`. Selection rule in that script. The frozen rules and `real_images.py` are unchanged.
+
+## Firmware-analyser comparison: EMBA (declared before EMBA was run)
+
+Added on 2026-12-10, after the v5 test split and the real images had been run. UniBOM-Verify is not changed.
+
+EMBA (release v2.0.5, container `embeddedanalyzer/emba:2.0.5a`) analyses firmware; it does not read a declared BOM. So the comparison gives it the same treatment as Syft in baseline B1: EMBA's CycloneDX SBOM of the root filesystem is diffed against the declared SBOM with the same code (`bench/baselines.py`), which can emit C01, C02 and C03. Its other findings are not mapped to our classes and are not scored.
+
+- Static analysis only: the package, binary and kernel modules of EMBA's SBOM profile. The two emulation modules in that profile (S115, S116) are removed, so nothing from a firmware image is executed. The container has no network and no privileges, and the firmware is mounted read-only.
+- Inputs: the 60 synthetic v5 test bundles, and the three OpenWrt root filesystems with the 23.05.0 to 23.05.5 drift pair (ground truth from the `opkg` status files).
+- Each input is run once. A run that fails or times out is reported as failed.
+- FACT is not part of this comparison unless it can be installed in an isolated environment.
