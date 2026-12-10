@@ -11,6 +11,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,6 +37,7 @@ ORT_MAX_OPSET = {"1.0": 11, "1.1": 11, "1.2": 11, "1.3": 12, "1.4": 12, "1.5": 1
                  "1.9": 15, "1.10": 15, "1.11": 16, "1.12": 17, "1.13": 17, "1.14": 18, "1.15": 19, "1.16": 19,
                  "1.17": 20, "1.18": 21, "1.19": 21, "1.20": 21}
 ORT_NAMES = {"onnxruntime", "onnxruntime-gpu"}
+ORT_MIN_OPSET = 7   # the same page: every ONNX Runtime release supports ai.onnx opset 7 and higher; below is not covered
 # Jinja constructs that a chat template has no need for. Searched as text inside {{ }} and {% %}; never rendered.
 JINJA_TAG = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
 JINJA_DANGER = [
@@ -90,6 +92,13 @@ def dangerous_template(text: str) -> list[str]:
     """Names of the dangerous constructs found in a chat template (static text scan)."""
     tags = JINJA_TAG.findall(text)
     return [label for label, rx in JINJA_DANGER if any(rx.search(t) for t in tags)]
+
+
+def invisible_chars(text: str) -> list[str]:
+    """Code points in a chat template that do not show on screen: format characters (zero width, bidirectional
+    controls, tag characters) and control characters other than tab and line breaks."""
+    found = {c for c in text if unicodedata.category(c) in ("Cf", "Cc") and c not in "\t\n\r"}
+    return [f"U+{ord(c):04X}" for c in sorted(found)]
 
 
 def _present(root: Path, rel: str | None) -> bool:
@@ -335,23 +344,41 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
 
     for m in ev.models:
         hits = sorted({h for text in m.templates.values() for h in dangerous_template(text)})
+        hidden = sorted({c for text in m.templates.values() for c in invisible_chars(text)})
+        unseen = f"invisible characters {', '.join(hidden[:4])}" if hidden else ""
         if hits:
             old = [d for d in declared_versions({nn("llama-cpp-python")})
                    if vkey("0.2.30") <= vkey(d.version) < vkey("0.2.72")]
             why = f"; SBOM lists llama-cpp-python {old[0].version}, affected by CVE-2024-34359" if old else ""
             F.append(Finding("C13", f"{m.path}:chat_template", CONFIRMED if old else REVIEW,
-                             f"chat template contains {', '.join(hits)}{why}", [m.path]))
+                             f"chat template contains {', '.join(hits + ([unseen] if unseen else []))}{why}", [m.path]))
+        elif hidden:
+            F.append(Finding("C13", f"{m.path}:chat_template", REVIEW, f"chat template contains {unseen}", [m.path]))
         outside = [x for x in m.external if _unsafe_location(x)]
-        if outside or m.escaping_links:
+        if outside or m.escaping_links or m.hardlinks:
             onnx_pkgs = declared_versions({"onnx"})
-            cves = []
+            affected = lambda cve, below: [f"onnx {d.version} is affected by {cve}" for d in onnx_pkgs
+                                           if vkey(d.version) < vkey(below)]
+            cves, notes_ = [], []          # cves confirm a path that leaves the directory; notes_ only add context
             if outside:
-                cves += [f"onnx {d.version} is affected by CVE-2024-27318" for d in onnx_pkgs if vkey(d.version) < vkey("1.16.0")]
+                cves += affected("CVE-2024-27318", "1.16.0")
             if m.escaping_links:
-                cves += [f"onnx {d.version} is affected by CVE-2026-34447" for d in onnx_pkgs if vkey(d.version) < vkey("1.21.0")]
-            what = [f"external data at {x}" for x in outside] + [f"symlink {x} leaves the model directory" for x in m.escaping_links]
+                cves += affected("CVE-2026-34447", "1.21.0")
+                # NVD and the GitHub advisory disagree on the range of this one; the narrower range is used
+                cves += affected("CVE-2026-27489", "1.20.0")
+            if m.hardlinks:
+                notes_ += affected("CVE-2026-34446", "1.21.0")
+            # attribute injection through external_data keys, a different bug; the keys themselves are not inspected
+            notes_ += affected("CVE-2026-34445", "1.21.0")
+            what = [f"external data at {x}" for x in outside] + \
+                [f"symlink {x} leaves the model directory" for x in m.escaping_links] + \
+                [f"external data file {x} has more than one hard link" for x in m.hardlinks]
             F.append(Finding("C13", f"{m.path}:external_data", CONFIRMED if cves else REVIEW,
-                             "; ".join(what[:3] + cves[:2]), [m.path]))
+                             "; ".join(what[:3] + cves[:3] + notes_[:2]), [m.path]))
+        if m.custom_domains:
+            F.append(Finding("C13", f"{m.path}:custom_ops", REVIEW,
+                             f"model uses operators from non-standard domain(s) {', '.join(m.custom_domains[:3])}: "
+                             "the runtime needs extra code to run them", [m.path]))
 
     # ------------------------------------------------------------- AI models (AI-BOM)
     if aibom:
@@ -418,7 +445,12 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
             elif m.unknown_imports:
                 F.append(Finding("C13", path, REVIEW, "pickle imports outside the plain-weights allowlist: " + ", ".join(m.unknown_imports[:3]), [path]))
             rt = d.props.get("unibom:runtime")
-            if cross and m.opset and rt and nn(rt) in {nn(x) for x in ORT_NAMES}:
+            ort = bool(rt) and nn(rt) in {nn(x) for x in ORT_NAMES}
+            if ort and m.opset is not None and m.opset < ORT_MIN_OPSET:
+                F.append(Finding("C09", f"{path}:opset", REVIEW,
+                                 f"model uses ONNX opset {m.opset}; ONNX Runtime support is only documented from "
+                                 f"opset {ORT_MIN_OPSET}", [path]))
+            if cross and m.opset and ort:
                 limits = [(x, ORT_MAX_OPSET.get(".".join(x.version.split(".")[:2]))) for x in declared_versions({nn(rt)})]
                 if limits and all(top is not None and m.opset > top for _, top in limits):
                     lib, top = limits[0]

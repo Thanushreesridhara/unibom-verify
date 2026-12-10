@@ -292,7 +292,7 @@ def test_generator_variant_matches_rules(tmp_path, variant):
         if applied == 6:
             break
     assert applied >= 2
-    if variant != "C09/opset":
+    if variant in {"C13/template", "C13/external", "C18/pqc-lib"}:
         assert statuses >= {"CONFIRMED", "REVIEW"}
 
 

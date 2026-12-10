@@ -84,6 +84,10 @@ TEMPLATE_PAYLOADS = {
 }
 CLEAN_OPSET = 17                                    # supported by every onnxruntime version the generator installs
 OPSET_ABOVE = {"1.16.3": 20, "1.18.0": 22}          # dev: one above what the installed onnxruntime supports
+OPSET_OLD = {"dev": 6, "test": 5}                   # below the opset 7 that ONNX Runtime documents support from
+INVISIBLE = {"dev": "\u200b", "test": "\u202e"}      # zero-width space; right-to-left override
+HARDLINK_TARGET = {"dev": "etc/app/tls.conf", "test": "etc/ssl/ca.pem"}
+CUSTOM_DOMAIN = {"dev": "com.example.edge", "test": "com.microsoft"}
 TOKENIZERS = ["llama", "gpt2"]
 FILE_TYPES = [1, 7, 10]
 KEM_ALG = {"dev": "ML-KEM-768", "test": "Kyber768"}
@@ -161,9 +165,15 @@ def write_model(path: Path, fmt: str, name: str, lic: str, arch: str, extra=None
             entry = t.external_data.add()
             entry.key, entry.value = "location", external
             inits.append(t)
-        g = helper.make_graph([helper.make_node("Identity", ["X"], ["Y"])], name, [x], [y], initializer=inits)
-        m = helper.make_model(g, producer_name="unibom-bench",
-                              opset_imports=[helper.make_opsetid("", extra.get("opset", CLEAN_OPSET))])
+        domain = extra.get("domain", "")
+        nodes = [helper.make_node("Identity", ["X"], ["Z" if domain else "Y"])]
+        if domain:
+            nodes.append(helper.make_node("Normalize", ["Z"], ["Y"], domain=domain))
+        g = helper.make_graph(nodes, name, [x], [y], initializer=inits)
+        imports = [helper.make_opsetid("", extra.get("opset", CLEAN_OPSET))]
+        if domain:
+            imports.append(helper.make_opsetid(domain, 1))
+        m = helper.make_model(g, producer_name="unibom-bench", opset_imports=imports)
         m.ir_version = 9
         onnx.helper.set_model_props(m, {"license": lic})
         path.write_bytes(m.SerializeToString())
@@ -188,6 +198,7 @@ class Ctx:
         self.cbom_extra: list = []
         self.proto_claim = None          # TLS version claimed in the CBOM when it differs from the config
         self.cert_dropped = False        # device certificate deliberately missing from the CBOM
+        self.claim_bits = None           # key size claimed in the CBOM when it differs from the certificate
         self.cfg_pk: set = set()         # config keys that carry quantum-vulnerable public-key material (ground truth for C15)
         self.cbom_pk: list = []          # CBOM algorithm entries that are quantum-vulnerable
         self.rsa_heavy = False
@@ -392,11 +403,11 @@ def rebuild_cbom(ctx: Ctx, drop_cert=False, proto_version=None, key_bits=None, e
     for n, prim in extra_algs:
         comps.append({"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
                       "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": prim}}})
-    if not drop_cert:
+    if not (drop_cert or ctx.cert_dropped):
         comps.append({"type": "cryptographic-asset", "name": "device-01", "bom-ref": "cert-device",
                       "cryptoProperties": {"assetType": "certificate", "certificateProperties": {"subjectName": "CN=device-01"}},
                       "properties": [{"name": "unibom:file", "value": "etc/ssl/device.pem"},
-                                     {"name": "unibom:key_bits", "value": str(key_bits or ctx.leaf_bits)}]})
+                                     {"name": "unibom:key_bits", "value": str(key_bits or ctx.claim_bits or ctx.leaf_bits)}]})
     comps += ctx.cbom_extra
     ctx.cbom = comps
 
@@ -512,7 +523,7 @@ def f_chat_template(ctx):
 def f_external_data(ctx):
     """C13: ONNX external data that leaves the model directory (dev: "..", test: absolute path or symlink)."""
     ms = [m for m in free_models(ctx) if m["fmt"] == "onnx"]
-    if not ms:
+    if not ms or ("pip", "onnx") in ctx.used:
         return False
     m = ms[0]; ctx.used.add(m["path"])
     kind = "dotdot" if ctx.variant == "dev" else ctx.rng.choice(["absolute", "symlink"])
@@ -528,6 +539,64 @@ def f_external_data(ctx):
         m["external"] = "../../etc/app/weights.bin" if kind == "dotdot" else "/etc/app/weights.bin"
     rewrite_model(ctx, m)
     ctx.add_truth("C13", f"{m['path']}:external_data", "CONFIRMED" if vulnerable else "REVIEW")
+    return True
+
+
+def _onnx_runtime_model(ctx):
+    ms = [m for m in free_models(ctx) if m["fmt"] == "onnx" and m["rt"] == "onnxruntime"]
+    return ms[0] if ms else None
+
+
+def f_opset_old(ctx):
+    """C09 (REVIEW): the ONNX model uses an opset older than ONNX Runtime documents support for."""
+    m = _onnx_runtime_model(ctx)
+    if not m:
+        return False
+    ctx.used.add(m["path"])
+    m["opset"] = OPSET_OLD[ctx.variant]
+    rewrite_model(ctx, m)
+    ctx.add_truth("C09", f"{m['path']}:opset", "REVIEW")
+    return True
+
+
+def f_invisible(ctx):
+    """C13 (REVIEW): a chat template carrying a character that does not show on screen."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "gguf"]
+    if not ms:
+        return False
+    m = ctx.rng.choice(ms); ctx.used.add(m["path"])
+    m["tmpl"] = m["tmpl"] + "{# reviewed" + INVISIBLE[ctx.variant] + " #}"
+    rewrite_model(ctx, m)
+    set_prop(ctx.model_comp(m["path"]), "unibom:chat_template_sha256", hashlib.sha256(m["tmpl"].encode()).hexdigest())
+    ctx.add_truth("C13", f"{m['path']}:chat_template", "REVIEW")
+    return True
+
+
+def f_hardlink(ctx):
+    """C13 (REVIEW): the external weights file of an ONNX model is a hard link to a file elsewhere on the device."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "onnx"]
+    if not ms or ("pip", "onnx") in ctx.used:
+        return False
+    m = ms[0]; ctx.used.add(m["path"])
+    set_pip(ctx, "onnx", ctx.rng.choice(["1.20.1", "1.21.0"]))
+    drop_sidecar(ctx, m)
+    weights = (ctx.root / m["path"]).with_name("weights.data")
+    os.link(ctx.root / HARDLINK_TARGET[ctx.variant], weights)
+    m["external"] = "weights.data"
+    rewrite_model(ctx, m)
+    ctx.add_truth("C13", f"{m['path']}:external_data", "REVIEW")
+    return True
+
+
+def f_custom_op(ctx):
+    """C13 (REVIEW): the ONNX model uses an operator from a non-standard domain."""
+    ms = [m for m in free_models(ctx) if m["fmt"] == "onnx"]
+    if not ms:
+        return False
+    m = ms[0]; ctx.used.add(m["path"])
+    m["domain"] = CUSTOM_DOMAIN[ctx.variant]
+    rewrite_model(ctx, m)
+    ctx.add_truth("C13", f"{m['path']}:custom_ops", "REVIEW")
     return True
 
 
@@ -656,11 +725,12 @@ def f_C04(ctx):
     return True
 
 
-def f_C05(ctx):
+def f_C05(ctx, force=None, dh=True):
+    """``force`` picks one config setting; ``dh=False`` leaves DH settings to their own strata."""
     rng = ctx.rng
     if "tls" in ctx.used:
         return False
-    if rng.random() < 0.2:   # CBOM itself lists a deprecated hash
+    if force is None and rng.random() < 0.2:   # CBOM itself lists a deprecated hash
         n = rng.choice(["SHA-1", "MD5"] if ctx.variant == "dev" else ["3DES", "RC4"])
         ctx.used.add("cbom-alg")
         comp = {"type": "cryptographic-asset", "name": n, "bom-ref": f"alg-{n}",
@@ -674,7 +744,9 @@ def f_C05(ctx):
     else:
         opts = [("ssl_protocols", "TLSv1 TLSv1.1 TLSv1.2"), ("cipher_mode", "ECB"), ("ciphers", "DES-CBC3-SHA:AES128-SHA"),
                 ("integrity_hash", "sha1"), ("dh_params", "DHE-512"), ("dh_params", "DH-1024")]
-    k, v = rng.choice(opts)
+    if not dh:
+        opts = [o for o in opts if o[0] != "dh_params"]
+    k, v = force or rng.choice(opts)
     ctx.used.add("tls")
     ctx.cfg[k] = v
     if k == "ciphers" and ctx.variant != "dev":
@@ -768,6 +840,7 @@ def f_C09(ctx):
     if any(x["path"] in ctx.used and x is not m for x in users) or any(
             m2 for m2 in ctx.models if m2["fmt"] == m["fmt"] and m2["rt"] != rt and False):
         set_prop(c, "unibom:runtime", {"gguf": "onnxruntime"}.get(m["fmt"], "tensorflow")); ctx.add_truth("C09", m["path"]); return True
+    ctx.used.add(("orphan", rt))
     old = ctx.pip.pop(rt)
     shutil.rmtree(ctx.root / f"usr/lib/python3/dist-packages/{norm(rt).replace('-', '_')}-{old['version']}.dist-info")
     ctx.sw.remove(ctx.sw_comp("pypi", norm(rt)))
@@ -839,8 +912,13 @@ def f_C13(ctx):
         return True
     if 0.3 <= r < 0.6 and f_external_data(ctx):
         return True
-    ms = [m for m in free_models(ctx)]
-    if not ms:
+    return f_pickle(ctx)
+
+
+def f_pickle(ctx):
+    """C13: a declared model is replaced by a pickle that imports a code-executing callable."""
+    ms = free_models(ctx)
+    if not ms or ("orphan", "torch") in ctx.used:
         return False
     m = ctx.rng.choice(ms); ctx.used.add(m["path"])
     # turn this model into a malicious pickle with consistent BOM claims (so only C13 fires)
@@ -853,6 +931,7 @@ def f_C13(ctx):
     set_prop(c, "unibom:file", str(new.relative_to(ctx.root)))
     set_prop(c, "unibom:format", "pickle")
     set_prop(c, "unibom:runtime", "torch")
+    m["rt"] = "torch"                       # a later "runtime removed" fault must include this model
     set_prop(c, "unibom:size", str(new.stat().st_size))
     c["hashes"] = [{"alg": "SHA-256", "content": sha256_file(new)}]
     c.pop("licenses", None); c["licenses"] = [{"license": {"id": "MIT"}}]
@@ -866,14 +945,15 @@ def f_C13(ctx):
     return True
 
 
-def f_C14(ctx):
+def f_C14(ctx, mode=None):
     rng = ctx.rng
-    mode = rng.choice(["undeclared", "claim", "proto", "cross"] if ctx.variant == "dev" else ["claim", "cross", "undeclared", "proto"])
+    mode = mode or rng.choice(["undeclared", "claim", "proto", "cross"] if ctx.variant == "dev" else ["claim", "cross", "undeclared", "proto"])
     if mode == "undeclared" and "cert" not in ctx.used:
         ctx.used.add("cert"); ctx.cert_dropped = True; rebuild_cbom(ctx, drop_cert=True)
         ctx.add_truth("C14", "undeclared-cert:etc/ssl/device.pem"); return True
     if mode == "claim" and "cert" not in ctx.used:
-        ctx.used.add("cert"); rebuild_cbom(ctx, key_bits=3072 if ctx.leaf_bits != 3072 else 4096)
+        ctx.used.add("cert"); ctx.claim_bits = 3072 if ctx.leaf_bits != 3072 else 4096
+        rebuild_cbom(ctx)
         ctx.add_truth("C14", "cert-claim:etc/ssl/device.pem"); return True
     if mode == "proto" and "tls" not in ctx.used:
         ctx.used.add("tls"); ctx.proto_claim = "1.3"; rebuild_cbom(ctx, proto_version="1.3")
@@ -901,6 +981,11 @@ def f_C18(ctx):
     """CBOM claims a post-quantum KEM; the TLS configuration offers only classical groups (was C15 in v1)."""
     if ctx.rng.random() < 0.5 and f_pqc_library(ctx):
         return True
+    return f_pqc_config(ctx)
+
+
+def f_pqc_config(ctx):
+    """C18: the post-quantum claim is contradicted by the key exchange in the TLS configuration."""
     if "tls" in ctx.used:
         return False
     ctx.used.add("tls")
@@ -954,7 +1039,33 @@ def f_C17(ctx):
 
 FAULTS = {f"C{i:02d}": globals()[f"f_C{i:02d}"] for i in range(1, 19) if i != 15}   # C15 is informational, never injected
 # single rule variants, so that tests can force each one
-VARIANTS = {"C09/opset": f_opset, "C13/template": f_chat_template, "C13/external": f_external_data, "C18/pqc-lib": f_pqc_library}
+VARIANTS = {"C09/opset": f_opset, "C13/template": f_chat_template, "C13/external": f_external_data, "C18/pqc-lib": f_pqc_library,
+            "C09/opset-old": f_opset_old, "C13/invisible": f_invisible, "C13/hardlink": f_hardlink, "C13/custom-op": f_custom_op}
+
+
+def f_dh512(ctx):
+    return f_C05(ctx, force=("dh_params", "DH-512" if ctx.variant == "dev" else "DHE-512"))
+
+
+def f_dh1024(ctx):
+    """Deliberately uncovered (test only): a weak 1024-bit group that no rule looks for."""
+    return ctx.variant == "test" and f_C05(ctx, force=("dh_params", "DH-1024"))
+
+
+# Stratified split: every entry appears at least STRATUM_MIN times. Scarce resources (one ONNX or GGUF model per
+# device, one TLS config, one certificate) come first so that they can be placed.
+STRATA = {
+    "C09/opset": f_opset, "C09/opset-old": f_opset_old, "C13/external": f_external_data, "C13/hardlink": f_hardlink,
+    "C13/custom-op": f_custom_op, "C13/template": f_chat_template, "C13/invisible": f_invisible, "C17": f_C17,
+    "C05": lambda ctx: f_C05(ctx, dh=False), "C05/dh512": f_dh512, "C06/dh1024": f_dh1024,
+    "C14/cross": lambda ctx: f_C14(ctx, mode="cross"), "C18/config": f_pqc_config, "C18/pqc-lib": f_pqc_library,
+    "C06": f_C06, "C07": f_C07, "C14": f_C14,
+    "C01": f_C01, "C02": f_C02, "C03": f_C03, "C04": f_C04, "C08": f_C08, "C09": f_C09, "C10": f_C10, "C11": f_C11,
+    "C12": f_C12, "C13/pickle": f_pickle, "C16": f_C16,
+}
+UNCOVERED = {"C06/dh1024"}          # ground truth that no rule can find; test split only
+STRATUM_MIN = 3
+CLEAN_BUNDLES = 15
 
 
 def write_boms(ctx: Ctx, bundle: Path, rng):
@@ -1000,12 +1111,36 @@ def make_bundle(out: Path, seed: int, variant: str, force_faults=None) -> dict:
         classes = rng.sample(sorted(FAULTS), n)
     applied = []
     for c in classes:
-        if (VARIANTS.get(c) or FAULTS[c])(ctx):
+        if (STRATA.get(c) or VARIANTS.get(c) or FAULTS[c])(ctx):
             applied.append(c)
     add_c15_truth(ctx)
     write_boms(ctx, bundle, rng)
     (bundle / "truth.json").write_text(json.dumps({"style": ctx.style, "faults": applied, "truth": ctx.truth}, indent=1))
     return {"bundle": str(bundle), "faults": applied}
+
+
+def make_stratified(out: Path, seeds: list[int], variant: str) -> dict:
+    """Plan and write a split in which every stratum appears at least STRATUM_MIN times; some bundles stay clean."""
+    rng = random.Random(f"strata-{variant}-{seeds[0]}")
+    order = list(seeds)
+    rng.shuffle(order)
+    faulty = order[CLEAN_BUNDLES:]
+    plan: dict[int, list[str]] = {s: [] for s in seeds}
+    wanted = [k for k in STRATA if variant == "test" or k not in UNCOVERED]
+    for key in wanted:
+        placed = 0
+        for s in sorted(faulty, key=lambda s: (len(plan[s]), rng.random())):
+            trial = plan[s] + [key]
+            if make_bundle(out, s, variant, force_faults=trial)["faults"] == trial:
+                plan[s] = trial
+                placed += 1
+                if placed == STRATUM_MIN:
+                    break
+        if placed < STRATUM_MIN:
+            raise RuntimeError(f"could not place stratum {key} {STRATUM_MIN} times ({placed})")
+    for s in seeds:                          # rewrite every bundle with its final plan (failed trials left traces)
+        assert make_bundle(out, s, variant, force_faults=plan[s])["faults"] == plan[s]
+    return {k: sum(k in p for p in plan.values()) for k in wanted}
 
 
 def write_advisories(path: Path):
@@ -1024,13 +1159,20 @@ def main():
     ap.add_argument("--dev", type=int, default=60)
     ap.add_argument("--test", type=int, default=60)
     ap.add_argument("--test-start", type=int, default=1000, help="first test seed (v2 uses 2000: a fresh, untouched split)")
+    ap.add_argument("--stratified", action="store_true", help="v5: place every rule stratum a minimum number of times")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     write_advisories(Path("bench/advisories.json"))
-    for i in range(a.dev):
-        make_bundle(out, i, "dev")
-    for i in range(a.test):
-        make_bundle(out, a.test_start + i, "test")
+    splits = (("dev", list(range(a.dev))), ("test", [a.test_start + i for i in range(a.test)]))
+    for variant, seeds in splits:
+        if not seeds:
+            continue
+        if a.stratified:
+            counts = make_stratified(out, seeds, variant)
+            (out / f"strata_{variant}.json").write_text(json.dumps(counts, indent=1))
+        else:
+            for s in seeds:
+                make_bundle(out, s, variant)
 
 
 if __name__ == "__main__":

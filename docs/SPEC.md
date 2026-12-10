@@ -145,3 +145,21 @@ absolute paths in a BOM are paths on the device; support files (`.json`, `.md`, 
 if their content is a model; an unnamed pickle (C16), an expired CA certificate (C07) and a licence mismatch against vague
 metadata such as "BSD" (C12) are REVIEW. Left as they are: certificates in test folders of installed packages, and
 deprecated algorithms that a CBOM lists, are reported.
+
+## Amendment v5 (written after the v4 test and evasion results had been seen; developed on the dev split only)
+
+No rule was derived from an evasion case, and none of the new rules covers one.
+
+| Class | New check | Status | `--no-cross` |
+|---|---|---|---|
+| C09 | AI-BOM runtime is onnxruntime and the model's `ai.onnx` opset is below 7, the lowest ONNX Runtime documents support for ([compatibility page](https://onnxruntime.ai/docs/reference/compatibility.html)) | REVIEW | unchanged |
+| C13 | GGUF chat template contains characters that do not show on screen (Unicode categories Cf and Cc, except tab and line breaks) | REVIEW (a dangerous construct in the same template keeps its stronger status) | unchanged |
+| C13 | ONNX external-data file inside the model directory has more than one hard link; cites CVE-2026-34446 if the SBOM's onnx is older than 1.21.0 | REVIEW | still REVIEW, no CVE cited |
+| C13 | ONNX nodes use an operator domain other than `ai.onnx` / `ai.onnx.ml` that the model does not define itself | REVIEW | unchanged |
+
+Version notes added to external-data findings:
+
+- CVE-2026-27489 (symlink traversal): NVD gives "before 1.21.0", the GitHub advisory GHSA-3r9x-f23j-gc73 gives "before 1.20.0"; the narrower range is used.
+- CVE-2026-34445 (attribute injection through `ExternalDataInfo`, onnx before 1.21.0) is not a path traversal. It is mentioned in the finding text, never changes a status, and the `external_data` keys themselves are not inspected.
+
+Test split: stratified (`bench.generate --stratified`). Every stratum in `STRATA` appears at least 3 times, 15 of 60 bundles are clean. One variant is deliberately uncovered: a 1024-bit DH group (`C06/dh1024`, test split only).

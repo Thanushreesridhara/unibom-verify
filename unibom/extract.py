@@ -69,6 +69,8 @@ class ModelEv:
     opset: int | None = None                             # ONNX default-domain opset
     external: list[str] = field(default_factory=list)    # ONNX external-data locations, as written in the file
     escaping_links: list[str] = field(default_factory=list)  # symlinks that leave the directory of an external-data model
+    hardlinks: list[str] = field(default_factory=list)       # external-data files with more than one hard link
+    custom_domains: list[str] = field(default_factory=list)  # operator domains outside ai.onnx / ai.onnx.ml
 
 
 @dataclass
@@ -230,6 +232,42 @@ def _onnx_tensors(graph):
                 yield from _onnx_tensors(g)
 
 
+def _onnx_nodes(graph):
+    """Every node of a graph, including those in subgraphs."""
+    for node in graph.node:
+        yield node
+        for a in node.attribute:
+            if a.HasField("g"):
+                yield from _onnx_nodes(a.g)
+            for g in a.graphs:
+                yield from _onnx_nodes(g)
+
+
+def _custom_domains(model) -> list[str]:
+    """Operator domains used by nodes that are neither standard ONNX nor functions defined inside the model."""
+    nodes = list(_onnx_nodes(model.graph)) + [n for f in model.functions for n in f.node]
+    local = {f.domain for f in model.functions}
+    return sorted({n.domain for n in nodes} - {"", "ai.onnx", "ai.onnx.ml"} - local)
+
+
+def _hardlinked(root: Path, model: Path, locations: list[str]) -> list[str]:
+    """External-data files inside rootfs that have more than one hard link. Symlinks are not followed."""
+    out = []
+    for loc in locations:
+        norm = posixpath.normpath(loc)
+        if norm.startswith(("/", "..")):
+            continue                      # outside the model directory: reported as an unsafe location
+        cur = model.parent
+        for part in norm.split("/"):
+            cur = cur / part
+            if cur.is_symlink():
+                break
+        else:
+            if cur.is_file() and cur.stat().st_nlink > 1:
+                out.append(cur.relative_to(root).as_posix())
+    return sorted(out)
+
+
 def _link_escapes(rel_dir: str, link: Path, link_rel_dir: str) -> bool:
     """True if a symlink points outside ``rel_dir``. Decided from the link text; the target is never opened."""
     target = os.readlink(link)
@@ -300,7 +338,8 @@ def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
             external = sorted({kv.value for t in _onnx_tensors(m.graph) if t.data_location == onnx.TensorProto.EXTERNAL
                                for kv in t.external_data if kv.key == "location"})
             return ModelEv(rel, "onnx", size, sha, meta, True, opset=opset, external=external,
-                           escaping_links=_escaping_links(root, p, external) if external else [])
+                           escaping_links=_escaping_links(root, p, external) if external else [],
+                           hardlinks=_hardlinked(root, p, external), custom_domains=_custom_domains(m))
         except Exception as e:
             return ModelEv(rel, "onnx", size, sha, {}, False, note=f"onnx parse failed: {e}")
     if suffix in PICKLE_EXT:
