@@ -18,6 +18,8 @@ from pathlib import Path
 
 MODEL_EXT = {".gguf", ".safetensors", ".onnx", ".pt", ".pth", ".pkl", ".ckpt", ".enc"}
 PICKLE_EXT = {".pt", ".pth", ".pkl", ".ckpt", ".bin"}
+# files that sit next to models; in a models/ folder they count only if their content is a model
+SUPPORT_EXT = {".json", ".txt", ".md", ".py", ".pyc", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".jinja"}
 DANGEROUS_MODULES = {
     "os", "posix", "nt", "subprocess", "builtins", "sys", "socket", "shutil", "pty", "importlib",
     "runpy", "webbrowser", "urllib", "requests", "ctypes", "commands", "pickle", "marshal",
@@ -32,6 +34,7 @@ CRYPTO_KEYS = re.compile(
     r"^(tls_min_version|min_tls_version|ssl_protocols|tls_ciphers|ciphers|cipher_suites|cipher_mode|"
     r"integrity_hash|digest|hash_algorithm|model_digest|signature_algorithm|key_exchange|tls_groups|dh_params)$", re.I)
 CFG_LINE = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*[=:]\s*(.+?)\s*$")
+EMPTY_VALUES = {"", "~", "null", "Null", "none", "None"}   # "no value"; the NULL cipher is written in capitals
 
 
 @dataclass
@@ -113,7 +116,9 @@ def _pip_license(msg) -> str | None:
 
 
 def extract_software(root: Path, ev: Evidence) -> None:
-    for meta in list(root.rglob("*.dist-info/METADATA")) + list(root.rglob("*.egg-info/PKG-INFO")):
+    # Debian's python3-* packages often ship the metadata as one file, name.egg-info, instead of a directory
+    single = [p for p in root.rglob("*.egg-info") if p.is_file() and not p.is_symlink()]
+    for meta in list(root.rglob("*.dist-info/METADATA")) + list(root.rglob("*.egg-info/PKG-INFO")) + single:
         try:
             msg = Parser().parsestr(meta.read_text(errors="replace"), headersonly=True)
         except Exception:
@@ -130,7 +135,8 @@ def extract_software(root: Path, ev: Evidence) -> None:
                 if line and not line[0].isspace() and ":" in line:
                     k, v = line.split(":", 1)
                     f[k.strip()] = v.strip()
-            if f.get("Package") and f.get("Version") and "installed" in f.get("Status", "install ok installed"):
+            state = f.get("Status", "install ok installed").split()[-1:]     # not "not-installed" or "half-installed"
+            if f.get("Package") and f.get("Version") and state == ["installed"]:
                 ev.packages.append(Pkg("deb", f["Package"], f["Version"], None, "var/lib/dpkg/status"))
     for rel_status in ("usr/lib/opkg/status", "var/lib/opkg/status"):
         ostat = root / rel_status
@@ -355,7 +361,7 @@ def extract_models(root: Path, ev: Evidence) -> None:
         parts = p.relative_to(root).parts
         if any(x in {"site-packages", "dist-packages"} for x in parts):
             continue
-        if p.suffix.lower() in MODEL_EXT or "models" in parts[:-1]:
+        if p.suffix.lower() in MODEL_EXT or ("models" in parts[:-1] and p.suffix.lower() not in SUPPORT_EXT):
             ev.models.append(_read_model(root, p))
         else:
             kind = _shadow_kind(p)
@@ -431,7 +437,9 @@ def extract_crypto(root: Path, ev: Evidence) -> None:
                     continue
                 m = CFG_LINE.match(line)
                 if m and CRYPTO_KEYS.match(m.group(1)):
-                    ev.cfgs.append(CfgEv(rel, m.group(1).lower(), m.group(2).strip().strip("'\"")))
+                    value = m.group(2).strip().strip("'\"")
+                    if value not in EMPTY_VALUES:
+                        ev.cfgs.append(CfgEv(rel, m.group(1).lower(), value))
 
 
 def scan(root: Path) -> Evidence:

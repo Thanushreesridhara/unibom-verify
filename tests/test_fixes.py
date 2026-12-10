@@ -288,7 +288,7 @@ _OTHER = [{"type": "machine-learning-model", "name": "other", "version": "1"}]
 
 def test_shadow_pickle_unlisted_import_is_c16_and_c13_review(tmp_path):
     f = found(tmp_path, files={"opt/app/cache.dat": b"\x80\x02cpip\nmain\n)R."}, aibom=_OTHER)
-    assert f[("C16", "opt/app/cache.dat")].status == "CONFIRMED"
+    assert f[("C16", "opt/app/cache.dat")].status == "REVIEW"      # pickle is also used for caches
     assert f[("C13", "opt/app/cache.dat")].status == "REVIEW"
 
 

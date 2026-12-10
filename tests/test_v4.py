@@ -309,7 +309,7 @@ def test_declared_model_that_exists_but_is_not_recognised_is_unverifiable(tmp_pa
     assert f[("C11", path)].status == "UNVERIFIABLE" and ("C01", path) not in f
 
 
-@pytest.mark.parametrize("path", ["opt/app/gone.tflite", "../bom/aibom.cdx.json", "/etc/hostname"])
+@pytest.mark.parametrize("path", ["opt/app/gone.tflite", "../bom/aibom.cdx.json"])
 def test_declared_model_not_inside_rootfs_is_still_missing(tmp_path, path):
     assert run(bundle(tmp_path, aibom=[model(path)]))[("C01", path)].status == "CONFIRMED"
 
@@ -337,3 +337,95 @@ def test_advisory_applies_to_any_installed_version(tmp_path):
     b = bundle(tmp_path, files=files, sbom=[lib("six", "2.0"), lib("six", "1.0")])
     adv = [{"id": "SYN-TEST", "ecosystem": "pypi", "name": "six", "introduced": "0", "fixed": "1.5"}]
     assert ("C04", "pypi:six") in {f.key() for f in verify(b, adv, REF_DATE).findings}
+
+
+def meta(name, version, licence=None):
+    return f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n" + (f"License: {licence}\n" if licence else "")
+
+
+def test_single_file_egg_info_is_an_installed_package(tmp_path):
+    files = {"usr/lib/python3/dist-packages/six-1.16.0.egg-info": meta("six", "1.16.0"),
+             "usr/lib/python3/dist-packages/foo-1.0.dist-info/METADATA": meta("foo", "1.0")}
+    assert not run(bundle(tmp_path, files=files, sbom=[lib("six", "1.16.0"), lib("foo", "1.0")]))
+
+
+@pytest.mark.parametrize("line", ["digest: null", "integrity_hash: ~", "digest = None", 'integrity_hash = ""'])
+def test_empty_config_value_is_not_crypto(tmp_path, line):
+    assert not run(bundle(tmp_path, files={"etc/app/x.yaml": line + "\n"}))
+
+
+def test_null_cipher_is_still_flagged(tmp_path):
+    assert ("C05", "etc/app/x.conf:ciphers") in run(bundle(tmp_path, files={"etc/app/x.conf": "ciphers = NULL-SHA256\n"}))
+
+
+@pytest.mark.parametrize("value,flagged", [("HIGH:-MD5:-RC4", False), ("-SSLv3 -TLSv1 TLSv1.2", False),
+                                           ("SHA-1", True), ("HIGH:RC4", True), ("DES-CBC3-SHA", True)])
+def test_minus_removes_a_cipher_only_at_the_start_of_an_item(tmp_path, value, flagged):
+    f = run(bundle(tmp_path, files={"etc/app/x.conf": f"ciphers = {value}\n"}))
+    assert (("C05", "etc/app/x.conf:ciphers") in f) is flagged
+
+
+@pytest.mark.parametrize("state,present", [("install ok installed", True), ("purge ok not-installed", False),
+                                           ("install reinstreq half-installed", False), ("deinstall ok config-files", False)])
+def test_dpkg_state(tmp_path, state, present):
+    f = run(bundle(tmp_path, files={"var/lib/dpkg/status": f"Package: x\nStatus: {state}\nVersion: 1\n"}, sbom=[]))
+    assert (("C03", "deb:x") in f) is present
+
+
+def test_absolute_model_path_means_the_path_on_the_device(tmp_path):
+    write_model(tmp_path / "rootfs/opt/models/a.onnx", "onnx", "a", "mit", "x")
+    f = run(bundle(tmp_path, aibom=[model("/opt/models/a.onnx")]))
+    assert not [k for k in f if k[0] in ("C01", "C03")]
+
+
+@pytest.mark.parametrize("path", ["/etc/hostname", "../../../etc/hostname"])
+def test_software_path_never_reaches_the_host_filesystem(tmp_path, path):
+    entry = {**lib("x", "1", "generic"), "properties": prop(**{"unibom:path": path})}
+    (finding,) = run(bundle(tmp_path, sbom=[entry])).values()
+    assert (finding.cls, finding.status) == ("C01", "CONFIRMED")
+
+
+def test_declared_certificate_in_an_unread_file_is_unverifiable(tmp_path):
+    entry = {"type": "cryptographic-asset", "name": "d", "cryptoProperties": {"assetType": "certificate"},
+             "evidence": {"occurrences": [{"location": "etc/app/bundle.txt"}]}}
+    f = run(bundle(tmp_path, files={"etc/app/bundle.txt": b"# header\n" + _device_cert()}, cbom=[entry]))
+    assert f[("C14", "unparsed-cert:etc/app/bundle.txt")].status == "UNVERIFIABLE"
+    assert ("C14", "declared-cert-missing:etc/app/bundle.txt") not in f
+
+
+@pytest.mark.parametrize("data,status", [("pickle", "REVIEW"), ("gguf", "CONFIRMED")])
+def test_unnamed_pickle_is_review_but_unnamed_gguf_is_confirmed(tmp_path, data, status):
+    target = tmp_path / "rootfs/usr/lib/thing/cache.dat"
+    if data == "gguf":
+        write_model(target, "gguf", "h", "mit", "llama")
+    else:
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b"\x80\x04}\x94\x8c\x01a\x94K\x01s.")        # a plain pickled dict
+    assert run(bundle(tmp_path, aibom=[]))[("C16", "usr/lib/thing/cache.dat")].status == status
+
+
+def test_support_files_in_a_models_folder_are_not_models(tmp_path):
+    files = {f"app/models/{n}": "{}" for n in ("config.json", "tokenizer.json", "README.md", "__init__.py")}
+    assert not run(bundle(tmp_path, files=files, aibom=[]))
+
+
+def test_model_content_under_a_support_file_name_is_still_found(tmp_path):
+    write_model(tmp_path / "rootfs/app/models/config.json", "gguf", "h", "mit", "llama")
+    assert ("C16", "app/models/config.json") in run(bundle(tmp_path, aibom=[]))
+
+
+@pytest.mark.parametrize("is_ca,status", [(True, "REVIEW"), (False, "CONFIRMED")])
+def test_expired_certificate_status(tmp_path, is_ca, status):
+    k = keys()
+    cert = pem(make_cert("x", "UniBOM Bench CA", k["ec"][0].public_key(), k["ca"],
+                         REF_DATE - timedelta(days=900), REF_DATE - timedelta(days=10), is_ca))
+    assert run(bundle(tmp_path, files={"etc/ssl/x.pem": cert}))[("C07", "etc/ssl/x.pem")].status == status
+
+
+@pytest.mark.parametrize("device,status", [("BSD", "REVIEW"), ("PSF", "REVIEW"), ("Dual License", "REVIEW"),
+                                           ("Apache Software License", "REVIEW"), ("MIT", "CONFIRMED"),
+                                           ("BSD-3-Clause", "CONFIRMED"), ("GPLv2", "CONFIRMED")])
+def test_licence_status_depends_on_how_specific_the_metadata_is(tmp_path, device, status):
+    declared = {**lib("foo", "1.0"), "licenses": [{"license": {"name": "EPL-2.0"}}]}
+    f = run(bundle(tmp_path, files={"a/foo-1.0.dist-info/METADATA": meta("foo", "1.0", device)}, sbom=[declared]))
+    assert f[("C12", "pypi:foo")].status == status

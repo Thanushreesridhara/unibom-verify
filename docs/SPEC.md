@@ -136,3 +136,12 @@ Limits: the template and external-data checks are static pattern checks, so obfu
 [4] https://nvd.nist.gov/vuln/detail/CVE-2026-34447
 [5] https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
 (all read 10 Dec 2026)
+
+Changes from the false-positive review before the freeze (found by code reading and synthetic probes, not on the real images):
+SBOM operating-system entries, declared model files that exist but are not recognised, and certificates declared in a file
+none can be read from are UNVERIFIABLE; a package installed twice matches either version; single-file `*.egg-info` is
+read; dpkg entries not in state `installed` are ignored; empty config values and `-NAME` cipher exclusions are not usage;
+absolute paths in a BOM are paths on the device; support files (`.json`, `.md`, `.py`, ...) in a `models/` folder count only
+if their content is a model; an unnamed pickle (C16), an expired CA certificate (C07) and a licence mismatch against vague
+metadata such as "BSD" (C12) are REVIEW. Left as they are: certificates in test folders of installed packages, and
+deprecated algorithms that a CBOM lists, are reported.

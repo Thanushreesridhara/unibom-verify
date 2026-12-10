@@ -171,8 +171,8 @@
   "C18"
  ],
  "runtime_s": {
-  "median": 0.0040187295003306645,
-  "p95": 0.004645866999453574
+  "median": 0.0046244169998317375,
+  "p95": 0.005326923999746214
  },
  "informational_c15": {
   "tp": 308,
@@ -191,11 +191,6 @@
    ],
    [
     "dev-0001",
-    "C07",
-    "etc/ssl/device.pem"
-   ],
-   [
-    "dev-0001",
     "C04",
     "deb:openssl"
    ],
@@ -205,14 +200,29 @@
     "cross:tls-openssl"
    ],
    [
-    "dev-0002",
-    "C02",
-    "pypi:pillow"
+    "dev-0001",
+    "C07",
+    "etc/ssl/device.pem"
    ],
    [
     "dev-0002",
     "C14",
     "undeclared-cert:etc/ssl/device.pem"
+   ],
+   [
+    "dev-0002",
+    "C02",
+    "pypi:pillow"
+   ],
+   [
+    "dev-0004",
+    "C01",
+    "pypi:paho-mqtt"
+   ],
+   [
+    "dev-0004",
+    "C18",
+    "cross:pqc-openssl"
    ],
    [
     "dev-0004",
@@ -225,24 +235,14 @@
     "generic:vendor-fw-blob"
    ],
    [
-    "dev-0004",
-    "C18",
-    "cross:pqc-openssl"
-   ],
-   [
-    "dev-0004",
+    "dev-0005",
     "C01",
-    "pypi:paho-mqtt"
+    "pypi:tokenizers"
    ],
    [
     "dev-0005",
     "C02",
     "pypi:scikit-learn"
-   ],
-   [
-    "dev-0005",
-    "C01",
-    "pypi:tokenizers"
    ],
    [
     "dev-0006",
@@ -276,18 +276,13 @@
    ],
    [
     "dev-0011",
-    "C02",
-    "pypi:scikit-learn"
+    "C04",
+    "pypi:tokenizers"
    ],
    [
     "dev-0011",
-    "C04",
-    "pypi:tokenizers"
-   ],
-   [
-    "dev-0012",
-    "C04",
-    "pypi:tokenizers"
+    "C02",
+    "pypi:scikit-learn"
    ],
    [
     "dev-0012",
@@ -296,13 +291,18 @@
    ],
    [
     "dev-0012",
-    "C18",
-    "etc/app/tls.conf:key_exchange"
+    "C04",
+    "pypi:tokenizers"
    ],
    [
     "dev-0012",
     "C02",
     "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0012",
+    "C18",
+    "etc/app/tls.conf:key_exchange"
    ],
    [
     "dev-0013",
@@ -346,13 +346,13 @@
    ],
    [
     "dev-0020",
-    "C05",
-    "etc/app/tls.conf:dh_params"
+    "C10",
+    "opt/models/speech-tiny.pt"
    ],
    [
     "dev-0020",
-    "C10",
-    "opt/models/speech-tiny.pt"
+    "C05",
+    "etc/app/tls.conf:dh_params"
    ],
    [
     "dev-0021",
@@ -361,18 +361,13 @@
    ],
    [
     "dev-0023",
-    "C17",
-    "opt/models/anomaly-net.gguf:tokenizer"
-   ],
-   [
-    "dev-0023",
     "C03",
     "opt/models/gesture-net.pt"
    ],
    [
-    "dev-0026",
-    "C01",
-    "opt/models/person-detector-v2.safetensors"
+    "dev-0023",
+    "C17",
+    "opt/models/anomaly-net.gguf:tokenizer"
    ],
    [
     "dev-0026",
@@ -380,14 +375,19 @@
     "protocol:tls"
    ],
    [
-    "dev-0027",
-    "C02",
-    "generic:vendor-fw-blob"
+    "dev-0026",
+    "C01",
+    "opt/models/person-detector-v2.safetensors"
    ],
    [
     "dev-0027",
     "C16",
     "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0027",
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0028",
@@ -426,13 +426,13 @@
    ],
    [
     "dev-0033",
-    "C03",
-    "pypi:scikit-learn"
+    "C04",
+    "pypi:numpy"
    ],
    [
     "dev-0033",
-    "C04",
-    "pypi:numpy"
+    "C03",
+    "pypi:scikit-learn"
    ],
    [
     "dev-0033",
@@ -491,13 +491,13 @@
    ],
    [
     "dev-0040",
-    "C13",
-    "opt/models/gesture-net.pt"
+    "C14",
+    "protocol:tls"
    ],
    [
     "dev-0040",
-    "C14",
-    "protocol:tls"
+    "C13",
+    "opt/models/gesture-net.pt"
    ],
    [
     "dev-0041",
@@ -516,13 +516,28 @@
    ],
    [
     "dev-0043",
+    "C09",
+    "opt/models/wakeword-small.gguf"
+   ],
+   [
+    "dev-0043",
     "C13",
     "opt/models/anomaly-net.onnx:external_data"
    ],
    [
-    "dev-0043",
-    "C09",
-    "opt/models/wakeword-small.gguf"
+    "dev-0044",
+    "C18",
+    "cross:pqc-openssl"
+   ],
+   [
+    "dev-0044",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0044",
+    "C07",
+    "etc/ssl/device.pem"
    ],
    [
     "dev-0044",
@@ -530,19 +545,9 @@
     "opt/models/person-detector-v2.gguf"
    ],
    [
-    "dev-0044",
+    "dev-0045",
     "C07",
     "etc/ssl/device.pem"
-   ],
-   [
-    "dev-0044",
-    "C18",
-    "cross:pqc-openssl"
-   ],
-   [
-    "dev-0044",
-    "C02",
-    "generic:vendor-fw-blob"
    ],
    [
     "dev-0045",
@@ -550,14 +555,14 @@
     "pypi:scikit-learn"
    ],
    [
-    "dev-0045",
-    "C07",
-    "etc/ssl/device.pem"
-   ],
-   [
     "dev-0046",
     "C18",
     "cross:pqc-openssl"
+   ],
+   [
+    "dev-0046",
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0046",
@@ -565,19 +570,14 @@
     "etc/app/tls.conf:key_exchange"
    ],
    [
-    "dev-0046",
-    "C02",
-    "generic:vendor-fw-blob"
-   ],
-   [
-    "dev-0047",
-    "C02",
-    "generic:vendor-fw-blob"
-   ],
-   [
     "dev-0047",
     "C16",
     "opt/app/assets/data.bin"
+   ],
+   [
+    "dev-0047",
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0048",
@@ -601,13 +601,13 @@
    ],
    [
     "dev-0050",
-    "C07",
-    "etc/ssl/device.pem"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0050",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C07",
+    "etc/ssl/device.pem"
    ],
    [
     "dev-0051",
@@ -621,13 +621,13 @@
    ],
    [
     "dev-0053",
-    "C01",
-    "pypi:flask"
+    "C08",
+    "opt/models/speech-tiny.onnx"
    ],
    [
     "dev-0053",
-    "C08",
-    "opt/models/speech-tiny.onnx"
+    "C01",
+    "pypi:flask"
    ],
    [
     "dev-0054",
@@ -661,13 +661,13 @@
    ],
    [
     "dev-0059",
-    "C14",
-    "undeclared-cert:etc/ssl/device.pem"
+    "C08",
+    "opt/models/person-detector.onnx"
    ],
    [
     "dev-0059",
-    "C08",
-    "opt/models/person-detector.onnx"
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem"
    ],
    [
     "dev-0059",
@@ -678,26 +678,20 @@
   "fp": [
    [
     "dev-0000",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0000",
-    "C03",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0000",
-    "C09",
-    "opt/models/anomaly-net.gguf",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
     "dev-0000",
     "C12",
-    "pypi:flask",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0000",
+    "C03",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
@@ -714,20 +708,8 @@
    ],
    [
     "dev-0000",
-    "C12",
-    "opt/models/gesture-net.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0000",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0000",
-    "C12",
-    "pypi:requests",
+    "C09",
+    "opt/models/anomaly-net.gguf",
     "CONFIRMED"
    ],
    [
@@ -739,79 +721,31 @@
    [
     "dev-0000",
     "C12",
-    "pypi:paho-mqtt",
+    "opt/models/gesture-net.safetensors",
     "CONFIRMED"
    ],
    [
-    "dev-0001",
-    "C02",
-    "deb:libc6",
+    "dev-0000",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0000",
+    "C03",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0000",
+    "C12",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
     "dev-0001",
     "C12",
     "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C03",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C01",
-    "pypi:scikit_learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0001",
-    "C03",
-    "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
@@ -828,14 +762,86 @@
    ],
    [
     "dev-0001",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C02",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
     "C01",
-    "pypi:paho_mqtt",
+    "pypi:scikit_learn",
     "CONFIRMED"
    ],
    [
     "dev-0001",
     "C12",
     "opt/models/anomaly-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C03",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C01",
+    "pypi:paho_mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C03",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0001",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0002",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -847,25 +853,7 @@
    [
     "dev-0002",
     "C12",
-    "pypi:transformers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0002",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0002",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0002",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
@@ -877,13 +865,7 @@
    [
     "dev-0002",
     "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0002",
-    "C12",
-    "pypi:numpy",
+    "opt/models/speech-tiny.safetensors",
     "CONFIRMED"
    ],
    [
@@ -901,13 +883,25 @@
    [
     "dev-0002",
     "C12",
-    "pypi:llama-cpp-python",
+    "pypi:transformers",
     "CONFIRMED"
    ],
    [
-    "dev-0003",
+    "dev-0002",
     "C12",
-    "pypi:onnxruntime",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0002",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0002",
+    "C12",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
@@ -919,7 +913,25 @@
    [
     "dev-0003",
     "C12",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0003",
+    "C12",
     "opt/models/wakeword-small.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0003",
+    "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0003",
+    "C02",
+    "deb:openssl",
     "CONFIRMED"
    ],
    [
@@ -930,20 +942,20 @@
    ],
    [
     "dev-0003",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0003",
-    "C12",
-    "pypi:scikit-learn",
+    "C02",
+    "deb:curl",
     "CONFIRMED"
    ],
    [
     "dev-0003",
     "C12",
     "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0003",
+    "C12",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -961,25 +973,13 @@
    [
     "dev-0003",
     "C12",
-    "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0003",
-    "C02",
-    "deb:openssl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0003",
-    "C02",
-    "deb:curl",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
     "dev-0003",
     "C12",
-    "pypi:paho-mqtt",
+    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -990,20 +990,20 @@
    ],
    [
     "dev-0004",
-    "C12",
-    "pypi:pillow",
+    "C02",
+    "deb:dnsmasq",
     "CONFIRMED"
    ],
    [
     "dev-0004",
     "C12",
-    "opt/models/person-detector.gguf",
+    "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
     "dev-0004",
-    "C12",
-    "pypi:numpy",
+    "C01",
+    "pypi:llama_cpp_python",
     "CONFIRMED"
    ],
    [
@@ -1015,37 +1015,13 @@
    [
     "dev-0004",
     "C12",
-    "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0004",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0004",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0004",
-    "C09",
     "opt/models/person-detector.gguf",
     "CONFIRMED"
    ],
    [
     "dev-0004",
-    "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0004",
-    "C02",
-    "deb:zlib1g",
+    "C12",
+    "pypi:pillow",
     "CONFIRMED"
    ],
    [
@@ -1063,13 +1039,37 @@
    [
     "dev-0004",
     "C02",
-    "deb:dnsmasq",
+    "deb:zlib1g",
     "CONFIRMED"
    ],
    [
     "dev-0004",
-    "C01",
-    "pypi:llama_cpp_python",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0004",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0004",
+    "C03",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0004",
+    "C12",
+    "opt/models/wakeword-small.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0004",
+    "C09",
+    "opt/models/person-detector.gguf",
     "CONFIRMED"
    ],
    [
@@ -1087,7 +1087,19 @@
    [
     "dev-0004",
     "C12",
-    "opt/models/wakeword-small.safetensors",
+    "pypi:safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0005",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0005",
+    "C12",
+    "opt/models/anomaly-net.onnx",
     "CONFIRMED"
    ],
    [
@@ -1099,85 +1111,7 @@
    [
     "dev-0005",
     "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0005",
-    "C12",
     "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0005",
-    "C12",
-    "opt/models/anomaly-net.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C12",
-    "opt/models/person-detector.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0006",
-    "C12",
-    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
@@ -1194,8 +1128,50 @@
    ],
    [
     "dev-0006",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
     "C12",
-    "pypi:requests",
+    "opt/models/person-detector.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C02",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C03",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
@@ -1206,8 +1182,38 @@
    ],
    [
     "dev-0006",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0006",
     "C12",
     "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0007",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -1219,31 +1225,13 @@
    [
     "dev-0007",
     "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0007",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0007",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0007",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0007",
-    "C12",
     "opt/models/wakeword-small.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0007",
+    "C12",
+    "opt/models/gesture-net.gguf",
     "CONFIRMED"
    ],
    [
@@ -1255,7 +1243,25 @@
    [
     "dev-0007",
     "C12",
-    "opt/models/gesture-net.gguf",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0007",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0007",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0008",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -1266,14 +1272,14 @@
    ],
    [
     "dev-0008",
-    "C03",
-    "pypi:PyYAML",
+    "C12",
+    "opt/models/speech-tiny.gguf",
     "CONFIRMED"
    ],
    [
     "dev-0008",
-    "C12",
-    "pypi:tokenizers",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -1285,31 +1291,19 @@
    [
     "dev-0008",
     "C12",
+    "opt/models/wakeword-small.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0008",
+    "C12",
     "pypi:pillow",
     "CONFIRMED"
    ],
    [
     "dev-0008",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0008",
-    "C12",
-    "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0008",
-    "C12",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0008",
-    "C12",
-    "opt/models/wakeword-small.safetensors",
+    "C03",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -1320,8 +1314,14 @@
    ],
    [
     "dev-0008",
-    "C01",
-    "pypi:pyyaml",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0008",
+    "C12",
+    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -1339,25 +1339,13 @@
    [
     "dev-0009",
     "C12",
-    "opt/models/intent-classifier.gguf",
+    "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
     "dev-0009",
     "C12",
     "opt/models/person-detector.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0009",
-    "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0009",
-    "C12",
-    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -1375,19 +1363,85 @@
    [
     "dev-0009",
     "C12",
-    "pypi:paho-mqtt",
+    "opt/models/intent-classifier.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0009",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0009",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C12",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
     "dev-0010",
     "C02",
-    "deb:libc6",
+    "deb:dnsmasq",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C12",
+    "pypi:requests",
     "CONFIRMED"
    ],
    [
     "dev-0010",
     "C12",
     "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C12",
+    "opt/models/speech-tiny.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C03",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C01",
+    "pypi:paho_mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0010",
+    "C02",
+    "deb:libc6",
     "CONFIRMED"
    ],
    [
@@ -1397,57 +1451,15 @@
     "CONFIRMED"
    ],
    [
-    "dev-0010",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
+    "dev-0011",
     "C12",
-    "pypi:llama-cpp-python",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
-    "dev-0010",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
-    "C03",
-    "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
-    "C02",
-    "deb:dnsmasq",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
-    "C01",
-    "pypi:paho_mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
+    "dev-0011",
     "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
-    "C12",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0010",
-    "C02",
-    "deb:busybox",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
@@ -1458,14 +1470,14 @@
    ],
    [
     "dev-0011",
-    "C09",
+    "C12",
     "opt/models/anomaly-net.gguf",
     "CONFIRMED"
    ],
    [
     "dev-0011",
-    "C12",
-    "pypi:scikit-learn",
+    "C01",
+    "pypi:llama_cpp_python",
     "CONFIRMED"
    ],
    [
@@ -1482,13 +1494,7 @@
    ],
    [
     "dev-0011",
-    "C01",
-    "pypi:llama_cpp_python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0011",
-    "C12",
+    "C09",
     "opt/models/anomaly-net.gguf",
     "CONFIRMED"
    ],
@@ -1501,37 +1507,13 @@
    [
     "dev-0011",
     "C12",
-    "pypi:numpy",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
     "dev-0011",
     "C12",
     "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0011",
-    "C12",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0012",
-    "C03",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0012",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0012",
-    "C12",
-    "pypi:safetensors",
     "CONFIRMED"
    ],
    [
@@ -1543,13 +1525,37 @@
    [
     "dev-0012",
     "C12",
-    "opt/models/person-detector.onnx",
+    "pypi:pillow",
     "CONFIRMED"
    ],
    [
     "dev-0012",
     "C12",
     "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0012",
+    "C03",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0012",
+    "C12",
+    "opt/models/person-detector.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0012",
+    "C12",
+    "opt/models/wakeword-small.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0012",
+    "C01",
+    "pypi:opencv_python_headless",
     "CONFIRMED"
    ],
    [
@@ -1567,13 +1573,31 @@
    [
     "dev-0012",
     "C12",
-    "opt/models/wakeword-small.safetensors",
+    "pypi:safetensors",
     "CONFIRMED"
    ],
    [
-    "dev-0012",
+    "dev-0013",
+    "C12",
+    "opt/models/speech-tiny.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0013",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0013",
     "C01",
     "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0013",
+    "C12",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -1589,63 +1613,9 @@
     "CONFIRMED"
    ],
    [
-    "dev-0013",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0013",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0013",
-    "C12",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0013",
-    "C01",
-    "pypi:opencv_python_headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0014",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
     "dev-0014",
     "C12",
     "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0014",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0014",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0014",
-    "C12",
-    "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0014",
-    "C12",
-    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -1656,14 +1626,8 @@
    ],
    [
     "dev-0014",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0014",
-    "C02",
-    "deb:busybox",
+    "C12",
+    "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
@@ -1675,25 +1639,49 @@
    [
     "dev-0014",
     "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0014",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0014",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0014",
+    "C12",
     "opt/models/intent-classifier.safetensors",
     "CONFIRMED"
    ],
    [
     "dev-0014",
     "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0014",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0014",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0014",
+    "C02",
     "deb:dropbear",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0015",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0015",
-    "C09",
-    "opt/models/person-detector.gguf",
     "CONFIRMED"
    ],
    [
@@ -1705,19 +1693,7 @@
    [
     "dev-0015",
     "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0015",
-    "C02",
-    "deb:mosquitto",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0015",
-    "C12",
-    "pypi:flask",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
@@ -1728,14 +1704,8 @@
    ],
    [
     "dev-0015",
-    "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0015",
-    "C12",
-    "opt/models/person-detector.gguf",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -1747,7 +1717,7 @@
    [
     "dev-0015",
     "C12",
-    "opt/models/gesture-net.onnx",
+    "opt/models/person-detector.gguf",
     "CONFIRMED"
    ],
    [
@@ -1758,30 +1728,36 @@
    ],
    [
     "dev-0015",
-    "C01",
-    "pypi:pyyaml",
+    "C02",
+    "deb:mosquitto",
     "CONFIRMED"
    ],
    [
-    "dev-0016",
+    "dev-0015",
     "C12",
-    "pypi:onnxruntime",
+    "opt/models/gesture-net.onnx",
     "CONFIRMED"
    ],
    [
-    "dev-0016",
+    "dev-0015",
+    "C09",
+    "opt/models/person-detector.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0015",
     "C03",
-    "pypi:opencv-python-headless",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
-    "dev-0016",
+    "dev-0015",
     "C12",
-    "pypi:transformers",
+    "pypi:requests",
     "CONFIRMED"
    ],
    [
-    "dev-0016",
+    "dev-0015",
     "C12",
     "pypi:flask",
     "CONFIRMED"
@@ -1789,13 +1765,7 @@
    [
     "dev-0016",
     "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0016",
-    "C12",
-    "pypi:scikit-learn",
+    "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
@@ -1807,7 +1777,7 @@
    [
     "dev-0016",
     "C12",
-    "pypi:torch",
+    "pypi:transformers",
     "CONFIRMED"
    ],
    [
@@ -1820,6 +1790,48 @@
     "dev-0016",
     "C01",
     "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0016",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0016",
+    "C03",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0016",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0016",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0016",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0017",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0017",
+    "C12",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
@@ -1842,12 +1854,6 @@
    ],
    [
     "dev-0017",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0017",
     "C01",
     "pypi:paho_mqtt",
     "CONFIRMED"
@@ -1855,25 +1861,7 @@
    [
     "dev-0017",
     "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0017",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0017",
-    "C12",
-    "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0017",
-    "C12",
-    "pypi:requests",
+    "opt/models/speech-tiny.safetensors",
     "CONFIRMED"
    ],
    [
@@ -1885,13 +1873,55 @@
    [
     "dev-0017",
     "C12",
-    "pypi:opencv-python-headless",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0017",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0017",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0018",
+    "C12",
+    "opt/models/speech-tiny.safetensors",
     "CONFIRMED"
    ],
    [
     "dev-0018",
     "C12",
     "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0018",
+    "C12",
+    "opt/models/intent-classifier.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0018",
+    "C12",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0018",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0018",
+    "C12",
+    "opt/models/person-detector.onnx",
     "CONFIRMED"
    ],
    [
@@ -1908,38 +1938,8 @@
    ],
    [
     "dev-0018",
-    "C02",
-    "deb:dropbear",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0018",
     "C12",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0018",
-    "C12",
-    "opt/models/intent-classifier.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0018",
-    "C12",
-    "opt/models/person-detector.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0018",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0018",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
+    "pypi:transformers",
     "CONFIRMED"
    ],
    [
@@ -1950,44 +1950,14 @@
    ],
    [
     "dev-0018",
-    "C12",
-    "pypi:cryptography",
+    "C02",
+    "deb:dropbear",
     "CONFIRMED"
    ],
    [
     "dev-0018",
     "C12",
-    "pypi:transformers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
-    "C12",
-    "opt/models/intent-classifier.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
-    "C03",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
-    "C01",
-    "pypi:pyyaml",
+    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -2000,6 +1970,30 @@
     "dev-0019",
     "C12",
     "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0019",
+    "C02",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0019",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0019",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0019",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -2016,18 +2010,6 @@
    ],
    [
     "dev-0019",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
-    "C02",
-    "deb:lighttpd",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0019",
     "C12",
     "opt/models/anomaly-net.gguf",
     "CONFIRMED"
@@ -2035,7 +2017,19 @@
    [
     "dev-0019",
     "C12",
-    "pypi:cryptography",
+    "opt/models/intent-classifier.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0019",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0019",
+    "C03",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -2045,15 +2039,21 @@
     "CONFIRMED"
    ],
    [
-    "dev-0020",
-    "C02",
-    "deb:libc6",
+    "dev-0019",
+    "C12",
+    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
     "dev-0020",
     "C12",
-    "opt/models/intent-classifier.onnx",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C01",
+    "pypi:llama_cpp_python",
     "CONFIRMED"
    ],
    [
@@ -2064,14 +2064,68 @@
    ],
    [
     "dev-0020",
+    "C02",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
     "C12",
-    "pypi:torch",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
     "dev-0020",
     "C12",
     "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C03",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C12",
+    "opt/models/intent-classifier.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C03",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0020",
+    "C01",
+    "pypi:paho_mqtt",
     "CONFIRMED"
    ],
    [
@@ -2088,20 +2142,14 @@
    ],
    [
     "dev-0020",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C03",
-    "pypi:llama-cpp-python",
+    "C02",
+    "deb:busybox",
     "CONFIRMED"
    ],
    [
     "dev-0020",
     "C12",
-    "pypi:onnxruntime",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -2112,92 +2160,8 @@
    ],
    [
     "dev-0020",
-    "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C03",
-    "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C02",
-    "deb:lighttpd",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C01",
-    "pypi:llama_cpp_python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C01",
-    "pypi:paho_mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
     "C12",
     "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0020",
-    "C02",
-    "deb:busybox",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0021",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0021",
-    "C03",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0021",
-    "C02",
-    "deb:lighttpd",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0021",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0021",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0021",
-    "C12",
-    "pypi:pillow",
     "CONFIRMED"
    ],
    [
@@ -2215,13 +2179,25 @@
    [
     "dev-0021",
     "C12",
-    "pypi:cryptography",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0021",
+    "C02",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0021",
+    "C02",
+    "deb:libc6",
     "CONFIRMED"
    ],
    [
     "dev-0021",
     "C12",
-    "opt/models/anomaly-net.safetensors",
+    "pypi:pillow",
     "CONFIRMED"
    ],
    [
@@ -2233,7 +2209,55 @@
    [
     "dev-0021",
     "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0021",
+    "C03",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0021",
+    "C12",
+    "opt/models/anomaly-net.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0021",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0021",
+    "C12",
     "pypi:safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C01",
+    "pypi:llama_cpp_python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C12",
+    "opt/models/person-detector.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C02",
+    "deb:mosquitto",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C03",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -2244,32 +2268,14 @@
    ],
    [
     "dev-0022",
+    "C09",
+    "opt/models/wakeword-small.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
     "C12",
     "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C12",
-    "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C03",
-    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
@@ -2281,43 +2287,13 @@
    [
     "dev-0022",
     "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C12",
-    "opt/models/person-detector.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C12",
-    "opt/models/wakeword-small.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C02",
-    "deb:mosquitto",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
     "dev-0022",
     "C01",
-    "pypi:llama_cpp_python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C12",
-    "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0022",
-    "C01",
-    "pypi:opencv_python_headless",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -2328,8 +2304,38 @@
    ],
    [
     "dev-0022",
-    "C09",
+    "C01",
+    "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C12",
     "opt/models/wakeword-small.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0022",
+    "C12",
+    "pypi:safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0023",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -2342,12 +2348,6 @@
     "dev-0023",
     "C01",
     "pypi:scikit_learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0023",
-    "C12",
-    "pypi:pillow",
     "CONFIRMED"
    ],
    [
@@ -2359,13 +2359,19 @@
    [
     "dev-0023",
     "C12",
-    "pypi:torch",
+    "opt/models/intent-classifier.safetensors",
     "CONFIRMED"
    ],
    [
     "dev-0023",
     "C12",
-    "pypi:numpy",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0023",
+    "C12",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -2377,19 +2383,19 @@
    [
     "dev-0023",
     "C12",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0023",
-    "C12",
-    "opt/models/intent-classifier.safetensors",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
     "dev-0023",
     "C12",
     "pypi:safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0024",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -2406,8 +2412,14 @@
    ],
    [
     "dev-0024",
-    "C03",
-    "pypi:opencv-python-headless",
+    "C12",
+    "opt/models/wakeword-small.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0024",
+    "C12",
+    "opt/models/gesture-net.gguf",
     "CONFIRMED"
    ],
    [
@@ -2418,14 +2430,14 @@
    ],
    [
     "dev-0024",
-    "C12",
-    "opt/models/wakeword-small.onnx",
+    "C01",
+    "pypi:opencv_python_headless",
     "CONFIRMED"
    ],
    [
     "dev-0024",
-    "C12",
-    "pypi:flask",
+    "C03",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -2437,31 +2449,19 @@
    [
     "dev-0024",
     "C12",
-    "pypi:numpy",
+    "pypi:safetensors",
     "CONFIRMED"
    ],
    [
     "dev-0024",
     "C03",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0024",
-    "C01",
-    "pypi:opencv_python_headless",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
     "dev-0024",
     "C12",
-    "opt/models/gesture-net.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0024",
-    "C12",
-    "pypi:safetensors",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
@@ -2472,26 +2472,8 @@
    ],
    [
     "dev-0025",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0025",
     "C01",
     "pypi:llama_cpp_python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0025",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0025",
-    "C09",
-    "opt/models/gesture-net.gguf",
     "CONFIRMED"
    ],
    [
@@ -2503,73 +2485,37 @@
    [
     "dev-0025",
     "C12",
-    "pypi:opencv-python-headless",
+    "opt/models/gesture-net.gguf",
     "CONFIRMED"
    ],
    [
     "dev-0025",
     "C12",
-    "opt/models/gesture-net.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C12",
     "pypi:torch",
     "CONFIRMED"
    ],
    [
-    "dev-0026",
-    "C02",
-    "deb:curl",
+    "dev-0025",
+    "C12",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0025",
+    "C09",
+    "opt/models/gesture-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0025",
+    "C12",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
     "dev-0026",
     "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C02",
-    "deb:dropbear",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0026",
-    "C12",
-    "opt/models/person-detector.safetensors",
+    "pypi:llama_cpp_python",
     "CONFIRMED"
    ],
    [
@@ -2581,13 +2527,25 @@
    [
     "dev-0026",
     "C12",
-    "opt/models/wakeword-small.gguf",
+    "opt/models/person-detector.safetensors",
     "CONFIRMED"
    ],
    [
     "dev-0026",
-    "C01",
-    "pypi:llama_cpp_python",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C03",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -2597,27 +2555,51 @@
     "CONFIRMED"
    ],
    [
-    "dev-0027",
-    "C12",
-    "opt/models/wakeword-small.onnx",
+    "dev-0026",
+    "C03",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
-    "dev-0027",
-    "C03",
-    "pypi:scikit-learn",
+    "dev-0026",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C12",
+    "opt/models/wakeword-small.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0026",
+    "C02",
+    "deb:dropbear",
     "CONFIRMED"
    ],
    [
     "dev-0027",
     "C12",
     "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0027",
-    "C01",
-    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -2629,19 +2611,13 @@
    [
     "dev-0027",
     "C12",
+    "opt/models/wakeword-small.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0027",
+    "C12",
     "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0027",
-    "C01",
-    "pypi:scikit_learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0027",
-    "C03",
-    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -2653,13 +2629,31 @@
    [
     "dev-0027",
     "C12",
-    "pypi:tokenizers",
+    "opt/models/gesture-net.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0027",
+    "C03",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
     "dev-0027",
     "C12",
-    "opt/models/gesture-net.safetensors",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0027",
+    "C01",
+    "pypi:scikit_learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0027",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -2669,39 +2663,15 @@
     "CONFIRMED"
    ],
    [
+    "dev-0027",
+    "C03",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
     "dev-0028",
     "C12",
     "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C12",
-    "opt/models/person-detector.safetensors",
     "CONFIRMED"
    ],
    [
@@ -2713,7 +2683,55 @@
    [
     "dev-0028",
     "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C12",
+    "opt/models/person-detector.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C12",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C12",
     "opt/models/anomaly-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0028",
+    "C12",
+    "opt/models/gesture-net.onnx",
     "CONFIRMED"
    ],
    [
@@ -2729,63 +2747,9 @@
     "CONFIRMED"
    ],
    [
-    "dev-0028",
-    "C12",
-    "opt/models/gesture-net.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C02",
-    "deb:busybox",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0028",
-    "C12",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0029",
-    "C03",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0029",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0029",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0029",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0029",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
     "dev-0029",
     "C12",
     "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0029",
-    "C12",
-    "opt/models/intent-classifier.safetensors",
     "CONFIRMED"
    ],
    [
@@ -2797,7 +2761,31 @@
    [
     "dev-0029",
     "C02",
-    "deb:ca-certificates",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0029",
+    "C12",
+    "opt/models/intent-classifier.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0029",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0029",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0029",
+    "C03",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
@@ -2808,14 +2796,20 @@
    ],
    [
     "dev-0029",
-    "C02",
-    "deb:lighttpd",
+    "C12",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
     "dev-0029",
-    "C12",
-    "pypi:tokenizers",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0029",
+    "C02",
+    "deb:busybox",
     "CONFIRMED"
    ],
    [
@@ -2826,14 +2820,20 @@
    ],
    [
     "dev-0029",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0029",
     "C02",
-    "deb:busybox",
+    "deb:libc6",
     "CONFIRMED"
    ],
    [
     "dev-0030",
-    "C03",
-    "pypi:PyYAML",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -2850,20 +2850,8 @@
    ],
    [
     "dev-0030",
-    "C12",
-    "opt/models/intent-classifier.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0030",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0030",
-    "C12",
-    "pypi:pillow",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -2875,49 +2863,31 @@
    [
     "dev-0030",
     "C12",
-    "pypi:numpy",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0030",
+    "C12",
+    "opt/models/intent-classifier.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0030",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0030",
+    "C12",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
     "dev-0030",
     "C12",
     "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0030",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -2929,25 +2899,7 @@
    [
     "dev-0031",
     "C12",
-    "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "opt/models/wakeword-small.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0031",
-    "C12",
-    "pypi:tokenizers",
+    "pypi:pillow",
     "CONFIRMED"
    ],
    [
@@ -2959,7 +2911,31 @@
    [
     "dev-0031",
     "C12",
-    "pypi:cryptography",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C02",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -2969,15 +2945,39 @@
     "CONFIRMED"
    ],
    [
-    "dev-0032",
+    "dev-0031",
     "C12",
-    "pypi:flask",
+    "opt/models/wakeword-small.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0031",
+    "C12",
+    "pypi:safetensors",
     "CONFIRMED"
    ],
    [
     "dev-0032",
-    "C02",
-    "deb:libc6",
+    "C01",
+    "pypi:llama_cpp_python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C12",
+    "pypi:requests",
     "CONFIRMED"
    ],
    [
@@ -2988,8 +2988,32 @@
    ],
    [
     "dev-0032",
+    "C02",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
     "C12",
-    "pypi:torch",
+    "opt/models/gesture-net.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C02",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C12",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
@@ -3001,13 +3025,43 @@
    [
     "dev-0032",
     "C02",
-    "deb:curl",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C03",
+    "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
     "dev-0032",
     "C01",
     "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C09",
+    "opt/models/person-detector.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0032",
+    "C02",
+    "deb:libc6",
     "CONFIRMED"
    ],
    [
@@ -3023,63 +3077,27 @@
     "CONFIRMED"
    ],
    [
-    "dev-0032",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
-    "C09",
-    "opt/models/person-detector.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
+    "dev-0033",
     "C02",
-    "deb:ca-certificates",
+    "deb:mosquitto",
     "CONFIRMED"
    ],
    [
-    "dev-0032",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
-    "C02",
-    "deb:lighttpd",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
-    "C01",
-    "pypi:llama_cpp_python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
+    "dev-0033",
     "C12",
     "opt/models/gesture-net.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0032",
-    "C12",
-    "pypi:requests",
     "CONFIRMED"
    ],
    [
     "dev-0033",
     "C03",
     "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0033",
+    "C12",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
@@ -3096,26 +3114,8 @@
    ],
    [
     "dev-0033",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0033",
-    "C02",
-    "deb:openssl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0033",
     "C03",
     "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0033",
-    "C02",
-    "deb:mosquitto",
     "CONFIRMED"
    ],
    [
@@ -3126,20 +3126,26 @@
    ],
    [
     "dev-0033",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0033",
-    "C12",
-    "opt/models/gesture-net.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0033",
     "C01",
     "pypi:paho_mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0033",
+    "C02",
+    "deb:openssl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0033",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0033",
+    "C02",
+    "deb:busybox",
     "CONFIRMED"
    ],
    [
@@ -3155,39 +3161,15 @@
     "CONFIRMED"
    ],
    [
-    "dev-0033",
-    "C02",
-    "deb:busybox",
+    "dev-0034",
+    "C12",
+    "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
     "dev-0034",
     "C03",
     "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0034",
-    "C12",
-    "opt/models/wakeword-small.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0034",
-    "C09",
-    "opt/models/anomaly-net.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0034",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0034",
-    "C12",
-    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -3205,13 +3187,31 @@
    [
     "dev-0034",
     "C12",
-    "pypi:torch",
+    "opt/models/wakeword-small.onnx",
     "CONFIRMED"
    ],
    [
     "dev-0034",
     "C12",
     "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0034",
+    "C09",
+    "opt/models/anomaly-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0034",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0034",
+    "C12",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -3223,7 +3223,19 @@
    [
     "dev-0034",
     "C12",
-    "pypi:paho-mqtt",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0035",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0035",
+    "C12",
+    "opt/models/intent-classifier.onnx",
     "CONFIRMED"
    ],
    [
@@ -3235,31 +3247,13 @@
    [
     "dev-0035",
     "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0035",
-    "C12",
-    "opt/models/person-detector.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0035",
-    "C03",
     "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
     "dev-0035",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0035",
-    "C12",
-    "opt/models/intent-classifier.onnx",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -3271,7 +3265,7 @@
    [
     "dev-0035",
     "C12",
-    "pypi:numpy",
+    "opt/models/person-detector.safetensors",
     "CONFIRMED"
    ],
    [
@@ -3282,8 +3276,20 @@
    ],
    [
     "dev-0035",
-    "C01",
-    "pypi:pyyaml",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0035",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0036",
+    "C12",
+    "pypi:numpy",
     "CONFIRMED"
    ],
    [
@@ -3294,8 +3300,8 @@
    ],
    [
     "dev-0036",
-    "C03",
-    "pypi:PyYAML",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -3307,7 +3313,7 @@
    [
     "dev-0036",
     "C12",
-    "opt/models/wakeword-small.gguf",
+    "pypi:transformers",
     "CONFIRMED"
    ],
    [
@@ -3319,19 +3325,7 @@
    [
     "dev-0036",
     "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0036",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0036",
-    "C12",
-    "pypi:cryptography",
+    "opt/models/wakeword-small.gguf",
     "CONFIRMED"
    ],
    [
@@ -3343,13 +3337,49 @@
    [
     "dev-0036",
     "C12",
-    "pypi:transformers",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
     "dev-0036",
-    "C01",
-    "pypi:pyyaml",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0036",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0037",
+    "C12",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0037",
+    "C12",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0037",
+    "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0037",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0037",
+    "C12",
+    "pypi:pillow",
     "CONFIRMED"
    ],
    [
@@ -3361,55 +3391,13 @@
    [
     "dev-0037",
     "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C12",
     "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
     "dev-0037",
     "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C12",
-    "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C12",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0037",
-    "C12",
-    "pypi:opencv-python-headless",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
@@ -3421,7 +3409,7 @@
    [
     "dev-0037",
     "C12",
-    "pypi:tokenizers",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
@@ -3439,61 +3427,19 @@
    [
     "dev-0037",
     "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0037",
+    "C02",
     "deb:busybox",
     "CONFIRMED"
    ],
    [
-    "dev-0038",
-    "C03",
+    "dev-0037",
+    "C12",
     "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C12",
-    "opt/models/intent-classifier.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0038",
-    "C12",
-    "opt/models/anomaly-net.gguf",
     "CONFIRMED"
    ],
    [
@@ -3504,56 +3450,62 @@
    ],
    [
     "dev-0038",
-    "C01",
-    "pypi:opencv_python_headless",
+    "C12",
+    "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
-    "dev-0039",
-    "C09",
-    "opt/models/anomaly-net.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0039",
+    "dev-0038",
     "C12",
     "pypi:pillow",
     "CONFIRMED"
    ],
    [
-    "dev-0039",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0039",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0039",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0039",
+    "dev-0038",
     "C03",
     "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
-    "dev-0039",
-    "C02",
-    "deb:zlib1g",
+    "dev-0038",
+    "C03",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
-    "dev-0039",
+    "dev-0038",
     "C12",
-    "pypi:tokenizers",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0038",
+    "C12",
+    "opt/models/intent-classifier.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0038",
+    "C12",
+    "opt/models/anomaly-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0038",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0038",
+    "C01",
+    "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0038",
+    "C12",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -3565,6 +3517,12 @@
    [
     "dev-0039",
     "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C09",
     "opt/models/anomaly-net.gguf",
     "CONFIRMED"
    ],
@@ -3576,14 +3534,80 @@
    ],
    [
     "dev-0039",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C02",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C03",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C12",
+    "opt/models/anomaly-net.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0039",
     "C12",
     "pypi:cryptography",
     "CONFIRMED"
    ],
    [
     "dev-0040",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0040",
     "C01",
     "pypi:scikit_learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0040",
+    "C12",
+    "opt/models/speech-tiny.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0040",
+    "C01",
+    "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0040",
+    "C03",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -3599,57 +3623,21 @@
     "CONFIRMED"
    ],
    [
-    "dev-0040",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0040",
+    "dev-0041",
     "C12",
     "pypi:numpy",
     "CONFIRMED"
    ],
    [
-    "dev-0040",
-    "C03",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0040",
-    "C01",
-    "pypi:opencv_python_headless",
+    "dev-0041",
+    "C12",
+    "opt/models/speech-tiny.gguf",
     "CONFIRMED"
    ],
    [
     "dev-0041",
     "C03",
     "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0041",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0041",
-    "C09",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0041",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0041",
-    "C12",
-    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -3661,7 +3649,25 @@
    [
     "dev-0041",
     "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0041",
+    "C12",
+    "opt/models/anomaly-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0041",
+    "C12",
     "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0041",
+    "C09",
+    "opt/models/speech-tiny.gguf",
     "CONFIRMED"
    ],
    [
@@ -3673,31 +3679,25 @@
    [
     "dev-0041",
     "C12",
-    "pypi:numpy",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
     "dev-0041",
-    "C12",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0041",
-    "C12",
-    "opt/models/anomaly-net.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0042",
     "C12",
     "pypi:flask",
     "CONFIRMED"
    ],
    [
     "dev-0042",
-    "C02",
-    "deb:libc6",
+    "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
+    "C12",
+    "opt/models/speech-tiny.safetensors",
     "CONFIRMED"
    ],
    [
@@ -3708,8 +3708,38 @@
    ],
    [
     "dev-0042",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
     "C12",
     "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -3726,8 +3756,14 @@
    ],
    [
     "dev-0042",
-    "C01",
-    "pypi:pyyaml",
+    "C12",
+    "opt/models/gesture-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0042",
+    "C02",
+    "deb:libc6",
     "CONFIRMED"
    ],
    [
@@ -3743,57 +3779,9 @@
     "CONFIRMED"
    ],
    [
-    "dev-0042",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0042",
-    "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0042",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0042",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0042",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0042",
-    "C12",
-    "opt/models/gesture-net.onnx",
-    "CONFIRMED"
-   ],
-   [
     "dev-0043",
     "C02",
-    "deb:libc6",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0043",
-    "C02",
-    "deb:openssl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0043",
-    "C03",
-    "pypi:scikit-learn",
+    "deb:dnsmasq",
     "CONFIRMED"
    ],
    [
@@ -3804,38 +3792,14 @@
    ],
    [
     "dev-0043",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0043",
     "C12",
     "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
     "dev-0043",
-    "C01",
-    "pypi:scikit_learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0043",
     "C03",
     "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0043",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0043",
-    "C12",
-    "opt/models/wakeword-small.gguf",
     "CONFIRMED"
    ],
    [
@@ -3847,7 +3811,55 @@
    [
     "dev-0043",
     "C02",
-    "deb:dnsmasq",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0043",
+    "C01",
+    "pypi:scikit_learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0043",
+    "C01",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0043",
+    "C02",
+    "deb:openssl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0043",
+    "C12",
+    "opt/models/wakeword-small.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0043",
+    "C03",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0043",
+    "C02",
+    "deb:libc6",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0044",
+    "C12",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0044",
+    "C12",
+    "opt/models/person-detector.gguf",
     "CONFIRMED"
    ],
    [
@@ -3860,24 +3872,6 @@
     "dev-0044",
     "C12",
     "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0044",
-    "C12",
-    "opt/models/person-detector.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0044",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0044",
-    "C12",
-    "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
@@ -3899,9 +3893,33 @@
     "CONFIRMED"
    ],
    [
+    "dev-0044",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
     "dev-0045",
     "C12",
     "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0045",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0045",
+    "C12",
+    "opt/models/intent-classifier.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0045",
+    "C12",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -3919,13 +3937,7 @@
    [
     "dev-0045",
     "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0045",
-    "C12",
-    "pypi:torch",
+    "pypi:safetensors",
     "CONFIRMED"
    ],
    [
@@ -3935,15 +3947,15 @@
     "CONFIRMED"
    ],
    [
-    "dev-0045",
-    "C12",
-    "opt/models/intent-classifier.safetensors",
+    "dev-0046",
+    "C02",
+    "deb:dnsmasq",
     "CONFIRMED"
    ],
    [
-    "dev-0045",
+    "dev-0046",
     "C12",
-    "pypi:safetensors",
+    "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
@@ -3960,8 +3972,20 @@
    ],
    [
     "dev-0046",
+    "C02",
+    "deb:zlib1g",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0046",
     "C12",
-    "pypi:torch",
+    "opt/models/speech-tiny.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0046",
+    "C12",
+    "opt/models/person-detector.onnx",
     "CONFIRMED"
    ],
    [
@@ -3978,32 +4002,8 @@
    ],
    [
     "dev-0046",
-    "C02",
-    "deb:dropbear",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0046",
     "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0046",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0046",
-    "C12",
-    "opt/models/person-detector.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0046",
-    "C02",
-    "deb:dnsmasq",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -4014,32 +4014,14 @@
    ],
    [
     "dev-0046",
-    "C12",
-    "pypi:cryptography",
+    "C02",
+    "deb:dropbear",
     "CONFIRMED"
    ],
    [
     "dev-0046",
     "C12",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0047",
-    "C09",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0047",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0047",
-    "C12",
-    "pypi:numpy",
+    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -4051,25 +4033,19 @@
    [
     "dev-0047",
     "C12",
-    "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0047",
-    "C03",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0047",
-    "C12",
     "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
     "dev-0047",
     "C01",
-    "pypi:pyyaml",
+    "pypi:llama_cpp_python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0047",
+    "C09",
+    "opt/models/speech-tiny.gguf",
     "CONFIRMED"
    ],
    [
@@ -4086,8 +4062,38 @@
    ],
    [
     "dev-0047",
+    "C12",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0047",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0047",
+    "C12",
+    "opt/models/speech-tiny.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0047",
+    "C03",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0047",
     "C01",
-    "pypi:llama_cpp_python",
+    "pypi:pyyaml",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0047",
+    "C12",
+    "opt/models/gesture-net.onnx",
     "CONFIRMED"
    ],
    [
@@ -4099,13 +4105,7 @@
    [
     "dev-0047",
     "C12",
-    "opt/models/speech-tiny.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0047",
-    "C12",
-    "opt/models/gesture-net.onnx",
+    "pypi:safetensors",
     "CONFIRMED"
    ],
    [
@@ -4116,14 +4116,8 @@
    ],
    [
     "dev-0048",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0048",
-    "C03",
-    "pypi:opencv-python-headless",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -4140,8 +4134,8 @@
    ],
    [
     "dev-0048",
-    "C12",
-    "pypi:requests",
+    "C01",
+    "pypi:opencv_python_headless",
     "CONFIRMED"
    ],
    [
@@ -4152,20 +4146,26 @@
    ],
    [
     "dev-0048",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0048",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0048",
+    "C03",
+    "pypi:opencv-python-headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0048",
     "C12",
     "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0048",
-    "C01",
-    "pypi:opencv_python_headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0048",
-    "C01",
-    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -4176,20 +4176,56 @@
    ],
    [
     "dev-0049",
+    "C12",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
+    "C01",
+    "pypi:llama_cpp_python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
+    "C12",
+    "opt/models/speech-tiny.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
     "C03",
     "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
     "dev-0049",
-    "C12",
-    "opt/models/intent-classifier.onnx",
+    "C09",
+    "opt/models/wakeword-small.gguf",
     "CONFIRMED"
    ],
    [
     "dev-0049",
     "C12",
     "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
+    "C03",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
+    "C12",
+    "opt/models/intent-classifier.onnx",
     "CONFIRMED"
    ],
    [
@@ -4206,8 +4242,20 @@
    ],
    [
     "dev-0049",
+    "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
+    "C01",
+    "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0049",
     "C12",
-    "pypi:paho-mqtt",
+    "opt/models/wakeword-small.gguf",
     "CONFIRMED"
    ],
    [
@@ -4223,51 +4271,33 @@
     "CONFIRMED"
    ],
    [
-    "dev-0049",
-    "C03",
+    "dev-0050",
+    "C12",
     "pypi:llama-cpp-python",
     "CONFIRMED"
    ],
    [
-    "dev-0049",
-    "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0049",
+    "dev-0050",
     "C12",
-    "opt/models/wakeword-small.gguf",
+    "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
-    "dev-0049",
+    "dev-0050",
     "C12",
-    "opt/models/speech-tiny.safetensors",
+    "pypi:pillow",
     "CONFIRMED"
    ],
    [
-    "dev-0049",
-    "C01",
-    "pypi:llama_cpp_python",
+    "dev-0050",
+    "C12",
+    "opt/models/intent-classifier.gguf",
     "CONFIRMED"
    ],
    [
-    "dev-0049",
-    "C01",
-    "pypi:opencv_python_headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0049",
-    "C02",
-    "deb:busybox",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0049",
-    "C09",
-    "opt/models/wakeword-small.gguf",
+    "dev-0050",
+    "C03",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -4284,62 +4314,8 @@
    ],
    [
     "dev-0050",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "opt/models/anomaly-net.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
     "C01",
     "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "opt/models/intent-classifier.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0050",
-    "C12",
-    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -4352,6 +4328,78 @@
     "dev-0050",
     "C01",
     "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0050",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0050",
+    "C12",
+    "opt/models/anomaly-net.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0050",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0050",
+    "C12",
+    "pypi:safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C02",
+    "deb:dnsmasq",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C12",
+    "opt/models/anomaly-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C02",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C12",
+    "opt/models/speech-tiny.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C12",
+    "opt/models/intent-classifier.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0051",
+    "C12",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
@@ -4369,19 +4417,7 @@
    [
     "dev-0051",
     "C02",
-    "deb:openssl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C12",
-    "opt/models/anomaly-net.onnx",
+    "deb:ca-certificates",
     "CONFIRMED"
    ],
    [
@@ -4392,56 +4428,14 @@
    ],
    [
     "dev-0051",
-    "C12",
-    "pypi:onnxruntime",
+    "C02",
+    "deb:openssl",
     "CONFIRMED"
    ],
    [
     "dev-0051",
     "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C02",
-    "deb:lighttpd",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C12",
-    "opt/models/intent-classifier.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C02",
-    "deb:dnsmasq",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0051",
-    "C12",
-    "pypi:cryptography",
+    "deb:curl",
     "CONFIRMED"
    ],
    [
@@ -4457,43 +4451,7 @@
     "CONFIRMED"
    ],
    [
-    "dev-0052",
-    "C12",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
-    "C12",
-    "opt/models/intent-classifier.gguf",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
-    "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
-    "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
-    "C12",
-    "pypi:requests",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
+    "dev-0051",
     "C12",
     "pypi:cryptography",
     "CONFIRMED"
@@ -4507,13 +4465,7 @@
    [
     "dev-0052",
     "C12",
-    "opt/models/wakeword-small.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0052",
-    "C12",
-    "pypi:transformers",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
@@ -4529,9 +4481,93 @@
     "CONFIRMED"
    ],
    [
+    "dev-0052",
+    "C12",
+    "opt/models/wakeword-small.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C12",
+    "pypi:transformers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C12",
+    "opt/models/intent-classifier.gguf",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C03",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C12",
+    "pypi:requests",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C12",
+    "pypi:tokenizers",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0052",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0053",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0053",
+    "C02",
+    "deb:dnsmasq",
+    "CONFIRMED"
+   ],
+   [
     "dev-0053",
     "C12",
     "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0053",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0053",
+    "C12",
+    "opt/models/intent-classifier.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0053",
+    "C12",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0053",
+    "C12",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -4543,55 +4579,19 @@
    [
     "dev-0053",
     "C12",
-    "pypi:tokenizers",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0053",
-    "C02",
-    "deb:dnsmasq",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0053",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0053",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0053",
-    "C12",
-    "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0053",
-    "C02",
-    "deb:curl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0053",
-    "C12",
     "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
     "dev-0053",
     "C12",
-    "pypi:PyYAML",
+    "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
     "dev-0053",
     "C12",
-    "opt/models/intent-classifier.safetensors",
+    "pypi:cryptography",
     "CONFIRMED"
    ],
    [
@@ -4602,32 +4602,8 @@
    ],
    [
     "dev-0054",
-    "C02",
-    "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0054",
-    "C02",
-    "deb:mosquitto",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0054",
     "C12",
     "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0054",
-    "C12",
-    "opt/models/speech-tiny.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0054",
-    "C12",
-    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -4639,7 +4615,43 @@
    [
     "dev-0054",
     "C12",
+    "opt/models/speech-tiny.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0054",
+    "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0054",
+    "C02",
+    "deb:mosquitto",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0054",
+    "C12",
+    "opt/models/gesture-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0054",
+    "C12",
     "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0054",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0054",
+    "C02",
+    "deb:zlib1g",
     "CONFIRMED"
    ],
    [
@@ -4651,61 +4663,7 @@
    [
     "dev-0054",
     "C12",
-    "opt/models/gesture-net.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0054",
-    "C02",
-    "deb:busybox",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0054",
-    "C12",
     "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C03",
-    "pypi:opencv-python-headless",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C12",
-    "pypi:flask",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C12",
-    "pypi:scikit-learn",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C12",
-    "pypi:numpy",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C02",
-    "deb:openssl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C02",
-    "deb:curl",
     "CONFIRMED"
    ],
    [
@@ -4716,26 +4674,26 @@
    ],
    [
     "dev-0055",
-    "C12",
-    "pypi:safetensors",
+    "C02",
+    "deb:lighttpd",
     "CONFIRMED"
    ],
    [
     "dev-0055",
-    "C02",
-    "deb:ca-certificates",
+    "C12",
+    "pypi:scikit-learn",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C03",
+    "pypi:opencv-python-headless",
     "CONFIRMED"
    ],
    [
     "dev-0055",
     "C02",
     "deb:zlib1g",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0055",
-    "C02",
-    "deb:lighttpd",
     "CONFIRMED"
    ],
    [
@@ -4747,7 +4705,19 @@
    [
     "dev-0055",
     "C12",
-    "pypi:cryptography",
+    "pypi:flask",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C12",
+    "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C02",
+    "deb:ca-certificates",
     "CONFIRMED"
    ],
    [
@@ -4758,8 +4728,80 @@
    ],
    [
     "dev-0055",
+    "C02",
+    "deb:openssl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C02",
+    "deb:curl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
     "C01",
     "pypi:opencv_python_headless",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C12",
+    "pypi:torch",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C12",
+    "pypi:cryptography",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0055",
+    "C12",
+    "pypi:safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C02",
+    "deb:dnsmasq",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C12",
+    "pypi:onnxruntime",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C12",
+    "opt/models/anomaly-net.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C02",
+    "deb:lighttpd",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C12",
+    "opt/models/person-detector.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C12",
+    "pypi:pillow",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C03",
+    "pypi:PyYAML",
     "CONFIRMED"
    ],
    [
@@ -4771,19 +4813,19 @@
    [
     "dev-0056",
     "C12",
-    "pypi:pillow",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C12",
-    "pypi:torch",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C12",
     "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C02",
+    "deb:ca-certificates",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0056",
+    "C01",
+    "pypi:pyyaml",
     "CONFIRMED"
    ],
    [
@@ -4800,50 +4842,8 @@
    ],
    [
     "dev-0056",
-    "C12",
-    "opt/models/anomaly-net.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C01",
-    "pypi:pyyaml",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C12",
-    "pypi:onnxruntime",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
     "C02",
-    "deb:ca-certificates",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C03",
-    "pypi:PyYAML",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C12",
-    "opt/models/person-detector.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C02",
-    "deb:lighttpd",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0056",
-    "C02",
-    "deb:dnsmasq",
+    "deb:busybox",
     "CONFIRMED"
    ],
    [
@@ -4854,8 +4854,8 @@
    ],
    [
     "dev-0056",
-    "C02",
-    "deb:busybox",
+    "C12",
+    "pypi:torch",
     "CONFIRMED"
    ],
    [
@@ -4866,20 +4866,38 @@
    ],
    [
     "dev-0057",
+    "C02",
+    "deb:dnsmasq",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0057",
     "C12",
     "pypi:onnxruntime",
     "CONFIRMED"
    ],
    [
     "dev-0057",
-    "C02",
-    "deb:zlib1g",
+    "C03",
+    "pypi:paho-mqtt",
     "CONFIRMED"
    ],
    [
     "dev-0057",
-    "C03",
-    "pypi:paho-mqtt",
+    "C12",
+    "opt/models/person-detector.onnx",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0057",
+    "C02",
+    "deb:openssl",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0057",
+    "C01",
+    "pypi:paho_mqtt",
     "CONFIRMED"
    ],
    [
@@ -4897,43 +4915,19 @@
    [
     "dev-0057",
     "C12",
-    "opt/models/person-detector.onnx",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0057",
-    "C12",
     "pypi:tokenizers",
     "CONFIRMED"
    ],
    [
     "dev-0057",
     "C02",
-    "deb:dnsmasq",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0057",
-    "C01",
-    "pypi:paho_mqtt",
+    "deb:zlib1g",
     "CONFIRMED"
    ],
    [
     "dev-0057",
     "C12",
     "pypi:cryptography",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0057",
-    "C02",
-    "deb:openssl",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0058",
-    "C12",
-    "pypi:flask",
     "CONFIRMED"
    ],
    [
@@ -4950,14 +4944,14 @@
    ],
    [
     "dev-0058",
-    "C03",
-    "pypi:scikit-learn",
+    "C02",
+    "deb:mosquitto",
     "CONFIRMED"
    ],
    [
     "dev-0058",
     "C12",
-    "pypi:PyYAML",
+    "pypi:flask",
     "CONFIRMED"
    ],
    [
@@ -4974,12 +4968,6 @@
    ],
    [
     "dev-0058",
-    "C02",
-    "deb:mosquitto",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0058",
     "C12",
     "opt/models/anomaly-net.gguf",
     "CONFIRMED"
@@ -4992,14 +4980,26 @@
    ],
    [
     "dev-0058",
+    "C02",
+    "deb:busybox",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0058",
     "C12",
     "pypi:transformers",
     "CONFIRMED"
    ],
    [
     "dev-0058",
-    "C02",
-    "deb:busybox",
+    "C12",
+    "pypi:PyYAML",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0058",
+    "C03",
+    "pypi:scikit-learn",
     "CONFIRMED"
    ],
    [
@@ -5010,14 +5010,44 @@
    ],
    [
     "dev-0059",
+    "C12",
+    "pypi:llama-cpp-python",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0059",
+    "C12",
+    "pypi:paho-mqtt",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0059",
+    "C12",
+    "opt/models/intent-classifier.safetensors",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0059",
     "C02",
-    "deb:libc6",
+    "deb:mosquitto",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0059",
+    "C02",
+    "deb:zlib1g",
     "CONFIRMED"
    ],
    [
     "dev-0059",
     "C12",
     "pypi:numpy",
+    "CONFIRMED"
+   ],
+   [
+    "dev-0059",
+    "C12",
+    "opt/models/person-detector.onnx",
     "CONFIRMED"
    ],
    [
@@ -5034,32 +5064,8 @@
    ],
    [
     "dev-0059",
-    "C12",
-    "pypi:paho-mqtt",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0059",
-    "C12",
-    "pypi:safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0059",
-    "C12",
-    "pypi:llama-cpp-python",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0059",
-    "C12",
-    "opt/models/intent-classifier.safetensors",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0059",
     "C02",
-    "deb:zlib1g",
+    "deb:busybox",
     "CONFIRMED"
    ],
    [
@@ -5071,13 +5077,7 @@
    [
     "dev-0059",
     "C02",
-    "deb:mosquitto",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0059",
-    "C12",
-    "opt/models/person-detector.onnx",
+    "deb:libc6",
     "CONFIRMED"
    ],
    [
@@ -5088,8 +5088,8 @@
    ],
    [
     "dev-0059",
-    "C02",
-    "deb:busybox",
+    "C12",
+    "pypi:safetensors",
     "CONFIRMED"
    ]
   ],
@@ -5109,6 +5109,6 @@
   ]
  },
  "meta": {
-  "commit": "aecfc8f32489c9f493c57b27baf606c4d502588b"
+  "commit": "7cc6b9f609511eb1b83217fb9458a67d760f3e9a"
  }
 }

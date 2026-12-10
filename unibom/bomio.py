@@ -22,8 +22,14 @@ def parse_purl(purl: str | None):
     return m.group(1), unquote(m.group(2)), unquote(m.group(3) or "")
 
 
+PATH_PROPS = {"unibom:file", "unibom:path"}
+
+
 def _props(comp: dict) -> dict:
-    return {p.get("name"): p.get("value") for p in comp.get("properties", []) if isinstance(p, dict)}
+    out = {p.get("name"): p.get("value") for p in comp.get("properties", []) if isinstance(p, dict)}
+    for k in PATH_PROPS & out.keys():       # "/opt/x" means /opt/x on the device, never on the machine running the check
+        out[k] = (out[k] or "").lstrip("/")
+    return out
 
 
 def _licenses(comp: dict) -> list[str]:

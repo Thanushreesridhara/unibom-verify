@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 from datetime import datetime, timezone
@@ -43,7 +44,8 @@ JINJA_DANGER = [
     ("import statement", re.compile(r"^\{%-?\s*(?:import|from)\s|(?<![A-Za-z_])import\s+(?:os|sys|subprocess)\b")),
     ("process or code execution call", re.compile(r"(?<![A-Za-z_])(?:popen|system|subprocess|eval|exec)\s*\(")),
 ]
-EXCLUSION = re.compile(r"!\+?[A-Za-z0-9_@=.\-]+")  # OpenSSL cipher-string exclusions, e.g. "!MD5:!aNULL"
+# OpenSSL cipher-string exclusions, e.g. "!MD5:!aNULL" or "-RC4"; a "-" counts only at the start of an item (not in SHA-1)
+EXCLUSION = re.compile(r"(?:!|(?<![^:,\s])-)\+?[A-Za-z0-9_@=.\-]+")
 KEM = re.compile(r"(?i)ml-?kem|kyber")
 # OpenSSL 3.5.0 added ML-KEM, ML-DSA and SLH-DSA (release notes, 8 April 2025):
 # https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
@@ -56,6 +58,7 @@ PQC_NAME = re.compile(r"(?i)ml-?kem|kyber|ml-?dsa|dilithium|slh-?dsa|sphincs|fal
 SIZE_IN_NAME = re.compile(r"(?i)(?:rsa|dh|ec|p)[-_ ]?(\d{3,4})")
 UNQUANTUM = "informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
 TLS_KEYS = {"tls_min_version", "min_tls_version"}
+UNVERSIONED_LICENCES = {"mit", "isc", "zlib", "unlicense", "hpnd", "wtfpl"}   # specific although they carry no number
 OPENSSL_NAMES = {"openssl", "libssl", "libssl1-1", "libssl3", "libssl3t64", "libopenssl3"}
 
 
@@ -67,6 +70,11 @@ def _lic_set(values, nl) -> set[str]:
             if part.strip():
                 out.add(nl(part))
     return out
+
+
+def _names_a_licence(text: str) -> bool:
+    """False for vague metadata such as "BSD", "PSF" or "Dual License", which names no particular licence."""
+    return any(x in UNVERSIONED_LICENCES or re.search(r"\d", x) for x in _lic_set([text], norm_license))
 
 
 def _tls_version(value: str):
@@ -143,7 +151,8 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     have_versions = ", ".join(sorted({x.version for x in installs}))
                     F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {have_versions}", [p.source]))
                 if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)):
-                    F.append(Finding("C12", subj, CONFIRMED, f"declared licence {', '.join(d.licenses)}, package metadata says {p.license}", [p.source]))
+                    F.append(Finding("C12", subj, CONFIRMED if _names_a_licence(p.license) else REVIEW,
+                                     f"declared licence {', '.join(d.licenses)}, package metadata says {p.license}", [p.source]))
             elif d.ctype == "operating-system" and not d.props.get("unibom:path"):
                 F.append(Finding("C01", subj, UNVERIFIABLE, "operating-system entry, not a package: cannot be checked"))
             elif d.eco not in SOFTWARE_ECOS and not d.props.get("unibom:path"):
@@ -152,7 +161,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 path = d.props.get("unibom:path", "")
                 if not path:
                     F.append(Finding("C01", subj, UNVERIFIABLE, "generic component without a file-location claim: cannot be checked"))
-                elif not (root / path).exists():
+                elif ".." in path.split("/") or not os.path.lexists(root / path):
                     F.append(Finding("C01", subj, CONFIRMED, f"declared file {path} not on device"))
                 else:
                     hits = [b for b in ev.binstrs if b.path == path and nn(b.name) == nn(d.name)]
@@ -186,8 +195,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
 
     # ------------------------------------------------------------- crypto evidence
     for c in ev.certs:
-        if c.not_after < ref:
-            F.append(Finding("C07", c.path, CONFIRMED, f"expired {c.not_after:%Y-%m-%d}", [c.path]))
+        if c.not_after < ref:      # trust stores routinely keep expired roots, so a CA certificate needs a human look
+            F.append(Finding("C07", c.path, REVIEW if c.is_ca else CONFIRMED,
+                             f"expired {'CA certificate ' if c.is_ca else ''}{c.not_after:%Y-%m-%d}", [c.path]))
         if c.self_signed and not c.is_ca:
             F.append(Finding("C07", c.path, CONFIRMED, "self-signed end-entity certificate", [c.path]))
         if (c.key_type == "RSA" and c.key_bits < 2048) or (c.key_type == "EC" and c.key_bits < 224):
@@ -236,7 +246,12 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                                      f"CBOM claims a post-quantum KEM, config {cfg.key} = {cfg.value} is classical only", [cfg.path]))
         on_device = {c.path for c in ev.certs} | set(ev.unparsed_certs)
         for fpath, a in declared_files.items():
-            if fpath not in on_device:
+            if fpath in on_device:
+                continue
+            if _present(root, fpath):
+                F.append(Finding("C14", f"unparsed-cert:{fpath}", UNVERIFIABLE,
+                                 "the CBOM places a certificate in this file, but no certificate can be read from it", [fpath]))
+            else:
                 F.append(Finding("C14", f"declared-cert-missing:{fpath}", CONFIRMED, "certificate declared in CBOM not found on device"))
         proto = next((a for a in dc if a.asset_type == "protocol"), None)
         if proto:
@@ -346,7 +361,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
         sbom_names = {nn(d.name) for d in ds}
         for path, m in evmodels.items():
             if path not in dmodels and m.shadow:
-                F.append(Finding("C16", path, CONFIRMED, f"{m.fmt} model content in an unnamed file, not in AI-BOM", [path]))
+                # pickle is also used for ordinary caches, so the format alone does not show that this is a model
+                F.append(Finding("C16", path, REVIEW if m.fmt == "pickle" else CONFIRMED,
+                                 f"{m.fmt} model content in an unnamed file, not in AI-BOM", [path]))
             elif path not in dmodels:
                 F.append(Finding("C03", path, CONFIRMED if m.readable else REVIEW,
                                  "model file on device but not in AI-BOM" if m.readable
