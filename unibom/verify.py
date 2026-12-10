@@ -395,7 +395,7 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
     if aibom:
         dmodels = {m.props.get("unibom:file"): m for m in dm}
         evmodels = {m.path: m for m in ev.models}
-        installed = {nn(p.name) for p in ev.packages} | {nn(b.name) for b in ev.binstrs}
+        installed = {nn(p.name) for p in ev.packages} | {nn(b.name) for b in ev.binstrs} | {nn(x) for x in ev.runtime_libs}
         sbom_names = {nn(d.name) for d in ds}
         for path, m in evmodels.items():
             if path not in dmodels and m.shadow:

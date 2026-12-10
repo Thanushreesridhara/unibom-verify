@@ -24,3 +24,12 @@ def test_unnamed_pickle_counts_only_if_it_imports_something(tmp_path):
                                     "var/data/blob.cache": pickle.dumps(print, protocol=4)}, aibom=[]))
     assert ("C16", "usr/lib/grammar.cache") not in f
     assert ("C16", "var/data/blob.cache") in f
+
+
+def test_onnxruntime_library_counts_as_runtime(tmp_path):
+    key = ("C09", "opt/models/a.onnx")
+    from bench.generate import write_model
+    write_model(tmp_path / "rootfs/opt/models/a.onnx", "onnx", "a", "mit", "x")
+    assert key in run(bundle(tmp_path, aibom=[model("opt/models/a.onnx")]))
+    assert key not in run(bundle(tmp_path, files={"lib/libonnxruntime.so.1.0.0": b"\x7fELF\x00"},
+                                 aibom=[model("opt/models/a.onnx")]))

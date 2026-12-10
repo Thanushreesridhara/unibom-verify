@@ -102,6 +102,7 @@ class Evidence:
     certs: list[CertEv] = field(default_factory=list)
     cfgs: list[CfgEv] = field(default_factory=list)
     unparsed_certs: list[str] = field(default_factory=list)   # certificate files the library cannot read
+    runtime_libs: set[str] = field(default_factory=set)       # runtimes seen only as a shared library
     has_dpkg: bool = False
     has_pip: bool = False
     has_opkg: bool = False
@@ -153,6 +154,11 @@ def extract_software(root: Path, ev: Evidence) -> None:
                         f[k.strip()] = v.strip()
                 if f.get("Package") and f.get("Version"):
                     ev.packages.append(Pkg("opkg", f["Package"], f["Version"], None, rel_status))
+    for p in root.rglob("libonnxruntime.so*"):       # installed without any package metadata
+        if p.is_file() and not p.is_symlink():
+            with p.open("rb") as fh:
+                if fh.read(4) == b"\x7fELF":
+                    ev.runtime_libs.add("onnxruntime")
     for p in root.rglob("*"):
         if not p.is_file() or p.is_symlink() or p.stat().st_size > 16_000_000:
             continue
