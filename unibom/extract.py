@@ -434,6 +434,8 @@ def extract_models(root: Path, ev: Evidence) -> None:
             kind = _shadow_kind(p)
             if kind:
                 m = _read_model(root, p, force=kind)
+                if kind == "pickle" and not m.imports:      # plain data such as a parser's grammar cache
+                    continue
                 m.shadow = True
                 ev.models.append(m)
     # a weights file referenced by an ONNX model is part of that model, not a model of its own

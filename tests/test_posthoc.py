@@ -17,3 +17,10 @@ def test_text_files_are_not_models_but_opaque_ones_are(tmp_path):
                                     "opt/models/params": '{"stop": ["x"]}\n',
                                     "opt/models/secret.enc": bytes(range(256))}, aibom=[]))
     assert {k for k in f if k[0] == "C03"} == {("C03", "opt/models/secret.enc")}
+
+
+def test_unnamed_pickle_counts_only_if_it_imports_something(tmp_path):
+    f = run(bundle(tmp_path, files={"usr/lib/grammar.cache": pickle.dumps({"states": [1, 2]}, protocol=4),
+                                    "var/data/blob.cache": pickle.dumps(print, protocol=4)}, aibom=[]))
+    assert ("C16", "usr/lib/grammar.cache") not in f
+    assert ("C16", "var/data/blob.cache") in f

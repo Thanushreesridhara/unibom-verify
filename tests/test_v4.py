@@ -2,7 +2,9 @@
 
 Model files are only written and parsed. Chat templates are scanned as text and never rendered.
 """
+import collections
 import json
+import pickle
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -400,7 +402,8 @@ def test_unnamed_pickle_is_review_but_unnamed_gguf_is_confirmed(tmp_path, data, 
         write_model(target, "gguf", "h", "mit", "llama")
     else:
         target.parent.mkdir(parents=True)
-        target.write_bytes(b"\x80\x04}\x94\x8c\x01a\x94K\x01s.")        # a plain pickled dict
+        # imports a name; a pickle of plain data is no longer reported (post-hoc fix, docs/SPEC.md)
+        target.write_bytes(pickle.dumps(collections.OrderedDict(a=1), protocol=4))
     assert run(bundle(tmp_path, aibom=[]))[("C16", "usr/lib/thing/cache.dat")].status == status
 
 
