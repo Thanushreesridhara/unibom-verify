@@ -211,3 +211,19 @@ results. The v5 results stay as reported; results with the fixes go to `results/
 Check: the synthetic dev and v5 test splits are run again as a regression check, and the four images are run again with a
 new audit sample. Because the fixes were derived from these images, the new audit shows whether they work there, not how
 they generalise.
+
+## Second round of post-hoc fixes, then one unseen image
+
+Written on 10 December 2026, after the audit sample of the re-run showed two more kinds of false positive.
+
+| Observed false positive | Change | What the change can now miss |
+|---|---|---|
+| C01 for loose program files (`.exe`) that Syft lists without a package URL, although the file is at the listed location | an entry without package URL whose listed file is on the device is UNVERIFIABLE, not missing | a wrong version of such a file (it could not be checked before either) |
+| C12 for "Apache Software License" against a declared Apache-2.0 | an unnumbered "Apache Software License" agrees with Apache-n.n | a wrong Apache version when the device does not say which |
+| C12 for a copyright line in the licence field | a licence field that starts with "Copyright" is not a licence name; the classifier is used | a licence stated only in that text |
+
+**Unseen image (chosen before it was downloaded or run):** the `rhasspy/wyoming-piper` container image (Piper
+text-to-speech, used in smart-home voice assistants) with the `en_US-lessac-medium` voice from
+`rhasspy/piper-voices`. BOMs are generated the same way as for the other images. The rules are tagged
+`rules-frozen-v7` first, the image is run once, and it is reported as it comes out. A sample of its findings is
+audited with the same rubric. It is one image, so it is a case study, not a rate.
