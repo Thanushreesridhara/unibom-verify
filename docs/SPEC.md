@@ -194,3 +194,20 @@ EMBA (release v2.0.5, container `embeddedanalyzer/emba:2.0.5a`) analyses firmwar
 - Inputs: the 60 synthetic v5 test bundles, and the three OpenWrt root filesystems with the 23.05.0 to 23.05.5 drift pair (ground truth from the `opkg` status files).
 - Each input is run once. A run that fails or times out is reported as failed.
 - FACT is not part of this comparison unless it can be installed in an isolated environment.
+
+## Post-hoc fixes for false positives found in the real-image audit
+
+Written on 10 December 2026, after the v5 real-image run and its audit. These changes were made **because of** those
+results. The v5 results stay as reported; results with the fixes go to `results/v6-posthoc/` and are not held out.
+
+| Observed false positive | Change | What the change can now miss |
+|---|---|---|
+| C01 for AI-BOM entries that only point to a line of source code (`file#Lnn`) | not treated as claims about a model file; counted in a report note | a real missing model declared that way |
+| C03 for text files (Tcl `.enc` tables; JSON, template and licence blobs in Ollama's store) | a file with unrecognised format whose content is plain text is not a model | a model stored as text, for example base64 |
+| C16 for Python's grammar cache | a pickle in an unnamed file counts only if it imports something | an unnamed pickle of plain lists and numbers |
+| C09 "no runtime found" although `libonnxruntime.so` is present | that library counts as the ONNX runtime | a runtime library that is present but broken or unused |
+| C12 for "BSD License" against a declared BSD-2-Clause | an unnumbered "BSD" on the device agrees with any BSD-n-Clause declaration | a wrong BSD variant when the device does not say which |
+
+Check: the synthetic dev and v5 test splits are run again as a regression check, and the four images are run again with a
+new audit sample. Because the fixes were derived from these images, the new audit shows whether they work there, not how
+they generalise.
