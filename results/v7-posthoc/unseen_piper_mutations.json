@@ -1,0 +1,32 @@
+[
+ {
+  "image": "piper",
+  "id": "M1",
+  "change": "removed onnxruntime from the SBOM",
+  "expected": [
+   "C03",
+   "pypi:onnxruntime"
+  ],
+  "outcome": "detected"
+ },
+ {
+  "image": "piper",
+  "id": "M2",
+  "change": "changed one character of the model's SHA-256 in the AI-BOM",
+  "expected": [
+   "C10",
+   "opt/models/en_US-lessac-medium.onnx"
+  ],
+  "outcome": "detected"
+ },
+ {
+  "image": "piper",
+  "id": "M3",
+  "change": "added a config file that allows TLS 1.0",
+  "expected": [
+   "C05",
+   "etc/zz-unibom-mutation/tls.conf:tls_min_version"
+  ],
+  "outcome": "detected"
+ }
+]

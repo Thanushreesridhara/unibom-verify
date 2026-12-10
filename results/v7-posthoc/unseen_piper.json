@@ -1,0 +1,2407 @@
+{
+ "rules_frozen_commit": "b6bd9b880a296c1de2733946c5f6147495f65261",
+ "provenance": {
+  "image": "rhasspy/wyoming-piper@sha256:b718e55fcec9b1e0754f1581a855a2ef6711b8c34b174942da469fc23ce498e1",
+  "unpack": {
+   "files": 19022,
+   "bytes": 558215448,
+   "links_and_special_entries_skipped": 512
+  },
+  "model": {
+   "path": "opt/models/en_US-lessac-medium.onnx",
+   "added_by": "us, not part of the image",
+   "files": [
+    {
+     "path": "opt/models/en_US-lessac-medium.onnx",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+     "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"
+    },
+    {
+     "path": "opt/models/en_US-lessac-medium.onnx.json",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+     "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
+    }
+   ]
+  },
+  "bom_tools": {
+   "sbom": "syft 1.57.2",
+   "cbom": "cbomkit-theia sha256:97ccaa5c0dea08a324b873b9a1bbbe3e639e3fa47e8c163e9292b70faed54314",
+   "aibom": {
+    "tool": "cdxgen 13.9.0 (aibom)",
+    "failed_first": {}
+   }
+  },
+  "components": {
+   "sbom": 4227,
+   "cbom": 4221,
+   "aibom": 3
+  }
+ },
+ "verify_s": 2.5,
+ "summary": {
+  "CONFIRMED": 3,
+  "REVIEW": 322,
+  "UNVERIFIABLE": 10
+ },
+ "notes": [
+  "2 AI-BOM entries only point to a line of source code; they were not checked as model files"
+ ],
+ "by_class": {
+  "C01 UNVERIFIABLE": 10,
+  "C05 CONFIRMED": 2,
+  "C07 REVIEW": 4,
+  "C08 CONFIRMED": 1,
+  "C15 REVIEW": 318
+ },
+ "added_files": {
+  "opt/models/en_US-lessac-medium.onnx": "onnx",
+  "opt/models/en_US-lessac-medium.onnx.json": null
+ },
+ "findings": [
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:cli",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/cli.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:cli-32",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/cli-32.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:cli-64",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/cli-64.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:cli-arm64",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/cli-arm64.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:debian",
+   "message": "operating-system entry, not a package: cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:gui",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/gui.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:gui-32",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/gui-32.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:gui-64",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/gui-64.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:gui-arm64",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/setuptools/gui-arm64.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C01",
+   "status": "UNVERIFIABLE",
+   "subject": "any:simple launcher",
+   "message": "file usr/src/.venv/lib/python3.13/site-packages/pip/_vendor/distlib/t32.exe is on the device; its version cannot be checked"
+  },
+  {
+   "image": "piper",
+   "class": "C05",
+   "status": "CONFIRMED",
+   "subject": "cbom:RSA-PKCS1-1.5-SHA-1",
+   "message": "CBOM lists deprecated RSA-PKCS1-1.5-SHA-1"
+  },
+  {
+   "image": "piper",
+   "class": "C05",
+   "status": "CONFIRMED",
+   "subject": "cbom:SHA-1",
+   "message": "CBOM lists deprecated SHA-1"
+  },
+  {
+   "image": "piper",
+   "class": "C07",
+   "status": "REVIEW",
+   "subject": "etc/ssl/certs/ca-certificates.crt",
+   "message": "expired CA certificate 2025-05-12"
+  },
+  {
+   "image": "piper",
+   "class": "C07",
+   "status": "REVIEW",
+   "subject": "usr/lib/python3/dist-packages/pip/_vendor/certifi/cacert.pem",
+   "message": "expired CA certificate 2025-05-12"
+  },
+  {
+   "image": "piper",
+   "class": "C07",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Baltimore_CyberTrust_Root.crt",
+   "message": "expired CA certificate 2025-05-12"
+  },
+  {
+   "image": "piper",
+   "class": "C07",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority.crt",
+   "message": "expired CA certificate 2026-11-27"
+  },
+  {
+   "image": "piper",
+   "class": "C08",
+   "status": "CONFIRMED",
+   "subject": "opt/models/en_US-lessac-medium.onnx",
+   "message": "AI-BOM entry lacks: version, license, source"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:etc/ssl/certs/ca-certificates.crt",
+   "message": "CBOM certificate entry for etc/ssl/certs/ca-certificates.crt (EC-256, EC-384, RSA-2048, RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/lib/python3/dist-packages/pip/_vendor/certifi/cacert.pem",
+   "message": "CBOM certificate entry for usr/lib/python3/dist-packages/pip/_vendor/certifi/cacert.pem (EC-256, EC-384, RSA-2048, RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/ANF_Secure_Server_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/ANF_Secure_Server_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Actalis_Authentication_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Actalis_Authentication_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/AffirmTrust_Commercial.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/AffirmTrust_Commercial.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/AffirmTrust_Networking.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/AffirmTrust_Networking.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/AffirmTrust_Premium.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/AffirmTrust_Premium.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/AffirmTrust_Premium_ECC.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/AffirmTrust_Premium_ECC.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Amazon_Root_CA_1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Amazon_Root_CA_1.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Amazon_Root_CA_2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Amazon_Root_CA_2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Amazon_Root_CA_3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Amazon_Root_CA_3.crt (EC-256): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Amazon_Root_CA_4.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Amazon_Root_CA_4.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Atos_TrustedRoot_2011.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Atos_TrustedRoot_2011.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA2.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Baltimore_CyberTrust_Root.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Baltimore_CyberTrust_Root.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Buypass_Class_2_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Buypass_Class_2_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Buypass_Class_3_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Buypass_Class_3_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/CA_Disig_Root_R2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/CA_Disig_Root_R2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/CFCA_EV_ROOT.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/CFCA_EV_ROOT.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/COMODO_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/COMODO_Certification_Authority.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/COMODO_ECC_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/COMODO_ECC_Certification_Authority.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/COMODO_RSA_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/COMODO_RSA_Certification_Authority.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certainly_Root_E1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certainly_Root_E1.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certainly_Root_R1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certainly_Root_R1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certigna.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certigna.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certigna_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certigna_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certum_EC-384_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certum_EC-384_CA.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA_2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA_2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Certum_Trusted_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Certum_Trusted_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-01.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-01.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-02.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-02.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-01.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-01.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-02.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-02.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_1_2020.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_1_2020.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_2_2023.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_2_2023.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_1_2020.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_1_2020.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_2_2023.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_2_2023.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_2009.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_2009.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_EV_2009.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_EV_2009.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G3.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Global_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Global_Root_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G3.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_High_Assurance_EV_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_High_Assurance_EV_Root_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_TLS_ECC_P384_Root_G5.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_TLS_ECC_P384_Root_G5.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_TLS_RSA4096_Root_G5.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_TLS_RSA4096_Root_G5.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/DigiCert_Trusted_Root_G4.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/DigiCert_Trusted_Root_G4.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Entrust.net_Premium_2048_Secure_Server_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Entrust.net_Premium_2048_Secure_Server_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_EC1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_EC1.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_G2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/FIRMAPROFESIONAL_CA_ROOT-A_WEB.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/FIRMAPROFESIONAL_CA_ROOT-A_WEB.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GDCA_TrustAUTH_R5_ROOT.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GDCA_TrustAUTH_R5_ROOT.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GLOBALTRUST_2020.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GLOBALTRUST_2020.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GTS_Root_R1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GTS_Root_R1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GTS_Root_R2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GTS_Root_R2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GTS_Root_R3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GTS_Root_R3.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GTS_Root_R4.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GTS_Root_R4.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R4.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R4.crt (EC-256): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R5.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R5.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_Root_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R3.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R6.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R6.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_Root_E46.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_Root_E46.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/GlobalSign_Root_R46.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/GlobalSign_Root_R46.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Go_Daddy_Class_2_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Go_Daddy_Class_2_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Go_Daddy_Root_Certificate_Authority_-_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Go_Daddy_Root_Certificate_Authority_-_G2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/HARICA_TLS_ECC_Root_CA_2021.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/HARICA_TLS_ECC_Root_CA_2021.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/HARICA_TLS_RSA_Root_CA_2021.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/HARICA_TLS_RSA_Root_CA_2021.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_RootCA_2015.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_RootCA_2015.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/HiPKI_Root_CA_-_G1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/HiPKI_Root_CA_-_G1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Hongkong_Post_Root_CA_3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Hongkong_Post_Root_CA_3.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/ISRG_Root_X2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/ISRG_Root_X2.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/IdenTrust_Commercial_Root_CA_1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/IdenTrust_Commercial_Root_CA_1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/IdenTrust_Public_Sector_Root_CA_1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/IdenTrust_Public_Sector_Root_CA_1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Izenpe.com.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Izenpe.com.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Microsec_e-Szigno_Root_CA_2009.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Microsec_e-Szigno_Root_CA_2009.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Microsoft_ECC_Root_Certificate_Authority_2017.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Microsoft_ECC_Root_Certificate_Authority_2017.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Microsoft_RSA_Root_Certificate_Authority_2017.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Microsoft_RSA_Root_Certificate_Authority_2017.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/NAVER_Global_Root_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/NAVER_Global_Root_Certification_Authority.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/NetLock_Arany_=Class_Gold=_F\u0151tan\u00fas\u00edtv\u00e1ny.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/NetLock_Arany_=Class_Gold=_F\u0151tan\u00fas\u00edtv\u00e1ny.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GB_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GB_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GC_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GC_CA.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_1_G3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_1_G3.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2_G3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2_G3.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3_G3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3_G3.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_ECC.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_ECC.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_RSA_R2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_RSA_R2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_ECC.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_ECC.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_RSA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_RSA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SSL.com_TLS_ECC_Root_CA_2022.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SSL.com_TLS_ECC_Root_CA_2022.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SSL.com_TLS_RSA_Root_CA_2022.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SSL.com_TLS_RSA_Root_CA_2022.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SZAFIR_ROOT_CA2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SZAFIR_ROOT_CA2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_E46.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_E46.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_R46.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_R46.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SecureSign_Root_CA12.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SecureSign_Root_CA12.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SecureSign_Root_CA14.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SecureSign_Root_CA14.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SecureSign_Root_CA15.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SecureSign_Root_CA15.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SecureTrust_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SecureTrust_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Secure_Global_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Secure_Global_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Security_Communication_ECC_RootCA1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Security_Communication_ECC_RootCA1.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Security_Communication_RootCA2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Security_Communication_RootCA2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Starfield_Class_2_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Starfield_Class_2_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Starfield_Root_Certificate_Authority_-_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Starfield_Root_Certificate_Authority_-_G2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Starfield_Services_Root_Certificate_Authority_-_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Starfield_Services_Root_Certificate_Authority_-_G2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/SwissSign_Gold_CA_-_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/SwissSign_Gold_CA_-_G2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_2.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_3.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TWCA_CYBER_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TWCA_CYBER_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TWCA_Global_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TWCA_Global_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TWCA_Root_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TWCA_Root_Certification_Authority.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Telekom_Security_TLS_ECC_Root_2020.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Telekom_Security_TLS_ECC_Root_2020.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Telekom_Security_TLS_RSA_Root_2023.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Telekom_Security_TLS_RSA_Root_2023.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TeliaSonera_Root_CA_v1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TeliaSonera_Root_CA_v1.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Telia_Root_CA_v2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Telia_Root_CA_v2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G3.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G4.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G4.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Trustwave_Global_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Trustwave_Global_Certification_Authority.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P256_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P256_Certification_Authority.crt (EC-256): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P384_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P384_Certification_Authority.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/TunTrust_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/TunTrust_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/UCA_Extended_Validation_Root.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/UCA_Extended_Validation_Root.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/UCA_Global_G2_Root.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/UCA_Global_G2_Root.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/USERTrust_ECC_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/USERTrust_ECC_Certification_Authority.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/USERTrust_RSA_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/USERTrust_RSA_Certification_Authority.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/XRamp_Global_CA_Root.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/XRamp_Global_CA_Root.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/certSIGN_ROOT_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/certSIGN_ROOT_CA.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/certSIGN_Root_CA_G2.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/certSIGN_Root_CA_G2.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/e-Szigno_Root_CA_2017.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/e-Szigno_Root_CA_2017.crt (EC-256): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/ePKI_Root_Certification_Authority.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/ePKI_Root_Certification_Authority.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_C3.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_C3.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/emSign_Root_CA_-_C1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/emSign_Root_CA_-_C1.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/emSign_Root_CA_-_G1.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/emSign_Root_CA_-_G1.crt (RSA-2048): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/vTrus_ECC_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/vTrus_ECC_Root_CA.crt (EC-384): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt",
+   "message": "CBOM certificate entry for usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt (RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/src/.venv/lib/python3.13/site-packages/certifi/cacert.pem",
+   "message": "CBOM certificate entry for usr/src/.venv/lib/python3.13/site-packages/certifi/cacert.pem (EC-256, EC-384, EC-521, RSA-2048, RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom-cert:usr/src/.venv/lib/python3.13/site-packages/pip/_vendor/certifi/cacert.pem",
+   "message": "CBOM certificate entry for usr/src/.venv/lib/python3.13/site-packages/pip/_vendor/certifi/cacert.pem (EC-256, EC-384, EC-521, RSA-2048, RSA-4096): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA",
+   "message": "CBOM declares ECDSA: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA-SHA-256",
+   "message": "CBOM declares ECDSA-SHA-256: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA-SHA-384",
+   "message": "CBOM declares ECDSA-SHA-384: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA-SHA-512",
+   "message": "CBOM declares ECDSA-SHA-512: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA-secp256r1",
+   "message": "CBOM declares ECDSA-secp256r1: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA-secp384r1",
+   "message": "CBOM declares ECDSA-secp384r1: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:ECDSA-secp521r1",
+   "message": "CBOM declares ECDSA-secp521r1: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA",
+   "message": "CBOM declares RSA: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA-2048",
+   "message": "CBOM declares RSA-2048: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA-4096",
+   "message": "CBOM declares RSA-4096: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA-PKCS1-1.5-SHA-1",
+   "message": "CBOM declares RSA-PKCS1-1.5-SHA-1: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA-PKCS1-1.5-SHA-256",
+   "message": "CBOM declares RSA-PKCS1-1.5-SHA-256: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA-PKCS1-1.5-SHA-384",
+   "message": "CBOM declares RSA-PKCS1-1.5-SHA-384: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "cbom:RSA-PKCS1-1.5-SHA-512",
+   "message": "CBOM declares RSA-PKCS1-1.5-SHA-512: informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "etc/ssl/certs/ca-certificates.crt",
+   "message": "certificate key(s) EC-256, EC-384, RSA-2048, RSA-4096 at etc/ssl/certs/ca-certificates.crt (148): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/lib/python3/dist-packages/pip/_vendor/certifi/cacert.pem",
+   "message": "certificate key(s) EC-256, EC-384, RSA-2048, RSA-4096 at usr/lib/python3/dist-packages/pip/_vendor/certifi/cacert.pem (150): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/ANF_Secure_Server_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/ANF_Secure_Server_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Actalis_Authentication_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Actalis_Authentication_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/AffirmTrust_Commercial.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/AffirmTrust_Commercial.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/AffirmTrust_Networking.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/AffirmTrust_Networking.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/AffirmTrust_Premium.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/AffirmTrust_Premium.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/AffirmTrust_Premium_ECC.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/AffirmTrust_Premium_ECC.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Amazon_Root_CA_1.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Amazon_Root_CA_1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Amazon_Root_CA_2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Amazon_Root_CA_2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Amazon_Root_CA_3.crt",
+   "message": "certificate key(s) EC-256 at usr/share/ca-certificates/mozilla/Amazon_Root_CA_3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Amazon_Root_CA_4.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Amazon_Root_CA_4.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Atos_TrustedRoot_2011.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Atos_TrustedRoot_2011.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA2.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Baltimore_CyberTrust_Root.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Baltimore_CyberTrust_Root.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Buypass_Class_2_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Buypass_Class_2_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Buypass_Class_3_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Buypass_Class_3_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/CA_Disig_Root_R2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/CA_Disig_Root_R2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/CFCA_EV_ROOT.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/CFCA_EV_ROOT.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/COMODO_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/COMODO_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/COMODO_ECC_Certification_Authority.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/COMODO_ECC_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/COMODO_RSA_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/COMODO_RSA_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certainly_Root_E1.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Certainly_Root_E1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certainly_Root_R1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Certainly_Root_R1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certigna.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Certigna.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certigna_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Certigna_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certum_EC-384_CA.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Certum_EC-384_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA_2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA_2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Certum_Trusted_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Certum_Trusted_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-01.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-01.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-02.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/CommScope_Public_Trust_ECC_Root-02.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-01.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-01.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-02.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/CommScope_Public_Trust_RSA_Root-02.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_1_2020.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_1_2020.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_2_2023.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_2_2023.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_1_2020.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_1_2020.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_2_2023.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_2_2023.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_2009.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_2009.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_EV_2009.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_EV_2009.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G3.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Global_Root_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/DigiCert_Global_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G3.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_High_Assurance_EV_Root_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/DigiCert_High_Assurance_EV_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_TLS_ECC_P384_Root_G5.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/DigiCert_TLS_ECC_P384_Root_G5.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_TLS_RSA4096_Root_G5.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/DigiCert_TLS_RSA4096_Root_G5.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/DigiCert_Trusted_Root_G4.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/DigiCert_Trusted_Root_G4.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Entrust.net_Premium_2048_Secure_Server_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Entrust.net_Premium_2048_Secure_Server_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_EC1.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_EC1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_G2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Entrust_Root_Certification_Authority_-_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/FIRMAPROFESIONAL_CA_ROOT-A_WEB.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/FIRMAPROFESIONAL_CA_ROOT-A_WEB.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GDCA_TrustAUTH_R5_ROOT.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/GDCA_TrustAUTH_R5_ROOT.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GLOBALTRUST_2020.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/GLOBALTRUST_2020.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GTS_Root_R1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/GTS_Root_R1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GTS_Root_R2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/GTS_Root_R2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GTS_Root_R3.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/GTS_Root_R3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GTS_Root_R4.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/GTS_Root_R4.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R4.crt",
+   "message": "certificate key(s) EC-256 at usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R4.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R5.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R5.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_Root_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/GlobalSign_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R3.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R6.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R6.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_Root_E46.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/GlobalSign_Root_E46.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/GlobalSign_Root_R46.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/GlobalSign_Root_R46.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Go_Daddy_Class_2_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Go_Daddy_Class_2_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Go_Daddy_Root_Certificate_Authority_-_G2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Go_Daddy_Root_Certificate_Authority_-_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/HARICA_TLS_ECC_Root_CA_2021.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/HARICA_TLS_ECC_Root_CA_2021.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/HARICA_TLS_RSA_Root_CA_2021.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/HARICA_TLS_RSA_Root_CA_2021.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_RootCA_2015.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_RootCA_2015.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/HiPKI_Root_CA_-_G1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/HiPKI_Root_CA_-_G1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Hongkong_Post_Root_CA_3.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Hongkong_Post_Root_CA_3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/ISRG_Root_X2.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/ISRG_Root_X2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/IdenTrust_Commercial_Root_CA_1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/IdenTrust_Commercial_Root_CA_1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/IdenTrust_Public_Sector_Root_CA_1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/IdenTrust_Public_Sector_Root_CA_1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Izenpe.com.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Izenpe.com.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Microsec_e-Szigno_Root_CA_2009.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Microsec_e-Szigno_Root_CA_2009.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Microsoft_ECC_Root_Certificate_Authority_2017.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Microsoft_ECC_Root_Certificate_Authority_2017.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Microsoft_RSA_Root_Certificate_Authority_2017.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Microsoft_RSA_Root_Certificate_Authority_2017.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/NAVER_Global_Root_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/NAVER_Global_Root_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/NetLock_Arany_=Class_Gold=_F\u0151tan\u00fas\u00edtv\u00e1ny.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/NetLock_Arany_=Class_Gold=_F\u0151tan\u00fas\u00edtv\u00e1ny.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GB_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GB_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GC_CA.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GC_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_1_G3.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_1_G3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2_G3.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2_G3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3_G3.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3_G3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_ECC.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_ECC.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_RSA_R2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_RSA_R2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_ECC.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_ECC.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_RSA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_RSA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SSL.com_TLS_ECC_Root_CA_2022.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/SSL.com_TLS_ECC_Root_CA_2022.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SSL.com_TLS_RSA_Root_CA_2022.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/SSL.com_TLS_RSA_Root_CA_2022.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SZAFIR_ROOT_CA2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/SZAFIR_ROOT_CA2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_E46.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_E46.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_R46.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_R46.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SecureSign_Root_CA12.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/SecureSign_Root_CA12.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SecureSign_Root_CA14.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/SecureSign_Root_CA14.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SecureSign_Root_CA15.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/SecureSign_Root_CA15.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SecureTrust_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/SecureTrust_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Secure_Global_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Secure_Global_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Security_Communication_ECC_RootCA1.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Security_Communication_ECC_RootCA1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Security_Communication_RootCA2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Security_Communication_RootCA2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Starfield_Class_2_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Starfield_Class_2_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Starfield_Root_Certificate_Authority_-_G2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Starfield_Root_Certificate_Authority_-_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Starfield_Services_Root_Certificate_Authority_-_G2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/Starfield_Services_Root_Certificate_Authority_-_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/SwissSign_Gold_CA_-_G2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/SwissSign_Gold_CA_-_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_2.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_3.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TWCA_CYBER_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/TWCA_CYBER_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TWCA_Global_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/TWCA_Global_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TWCA_Root_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/TWCA_Root_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Telekom_Security_TLS_ECC_Root_2020.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Telekom_Security_TLS_ECC_Root_2020.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Telekom_Security_TLS_RSA_Root_2023.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Telekom_Security_TLS_RSA_Root_2023.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TeliaSonera_Root_CA_v1.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/TeliaSonera_Root_CA_v1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Telia_Root_CA_v2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Telia_Root_CA_v2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G3.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G4.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G4.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Trustwave_Global_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/Trustwave_Global_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P256_Certification_Authority.crt",
+   "message": "certificate key(s) EC-256 at usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P256_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P384_Certification_Authority.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/Trustwave_Global_ECC_P384_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/TunTrust_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/TunTrust_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/UCA_Extended_Validation_Root.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/UCA_Extended_Validation_Root.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/UCA_Global_G2_Root.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/UCA_Global_G2_Root.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/USERTrust_ECC_Certification_Authority.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/USERTrust_ECC_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/USERTrust_RSA_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/USERTrust_RSA_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/XRamp_Global_CA_Root.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/XRamp_Global_CA_Root.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/certSIGN_ROOT_CA.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/certSIGN_ROOT_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/certSIGN_Root_CA_G2.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/certSIGN_Root_CA_G2.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/e-Szigno_Root_CA_2017.crt",
+   "message": "certificate key(s) EC-256 at usr/share/ca-certificates/mozilla/e-Szigno_Root_CA_2017.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/ePKI_Root_Certification_Authority.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/ePKI_Root_Certification_Authority.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_C3.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_C3.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/emSign_Root_CA_-_C1.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/emSign_Root_CA_-_C1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/emSign_Root_CA_-_G1.crt",
+   "message": "certificate key(s) RSA-2048 at usr/share/ca-certificates/mozilla/emSign_Root_CA_-_G1.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/vTrus_ECC_Root_CA.crt",
+   "message": "certificate key(s) EC-384 at usr/share/ca-certificates/mozilla/vTrus_ECC_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt",
+   "message": "certificate key(s) RSA-4096 at usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt (1): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/src/.venv/lib/python3.13/site-packages/certifi/cacert.pem",
+   "message": "certificate key(s) EC-256, EC-384, EC-521, RSA-2048, RSA-4096 at usr/src/.venv/lib/python3.13/site-packages/certifi/cacert.pem (113): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  },
+  {
+   "image": "piper",
+   "class": "C15",
+   "status": "REVIEW",
+   "subject": "usr/src/.venv/lib/python3.13/site-packages/pip/_vendor/certifi/cacert.pem",
+   "message": "certificate key(s) EC-256, EC-384, EC-521, RSA-2048, RSA-4096 at usr/src/.venv/lib/python3.13/site-packages/pip/_vendor/certifi/cacert.pem (118): informational; quantum-vulnerable public-key algorithm, relevant to migration planning"
+  }
+ ]
+}
