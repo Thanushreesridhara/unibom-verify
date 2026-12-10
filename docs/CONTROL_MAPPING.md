@@ -12,6 +12,7 @@ on a mapping.
 | Cryptography inventory and weak algorithms (CycloneDX CBOM) | C05, C06, C07, C14 | Checks declared cryptographic assets against certificates and configuration. |
 | Post-quantum migration planning (NIST FIPS 203/204/205; NIST IR 8547, transition to post-quantum cryptography, final version October 2026, which replaced the 2024 draft) | C15, C18 | Lists public-key assets in use or declared (informational, REVIEW) and flags a declared post-quantum KEM that the configuration does not offer. |
 | AI model transparency and supply chain (CycloneDX ML-BOM) | C08-C11, C13, C16, C17 | Checks model metadata, digests, formats and runtime dependencies against model files; flags unsafe serialisation and undeclared models. |
+| AI SBOM minimum elements (G7 Cybersecurity Working Group, "Software Bill of Materials for AI: Minimum Elements", 2026; G7 agencies recommend them, they are not mandatory) | C01-C03, C09, C10, C12, C16, C17 | Supports evidence for 6 of the 50 elements, mostly in part; 33 are documentation claims and 11 are not checked. Element-by-element: [G7_AI_SBOM_MAPPING.md](G7_AI_SBOM_MAPPING.md). |
 
 Limits: all benchmark advisories are synthetic (`SYN-` IDs); the VEX output states presence only and makes no
 exploitability claim; C15 is migration-planning information and does not say that RSA or elliptic-curve
