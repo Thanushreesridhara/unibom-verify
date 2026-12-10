@@ -15,6 +15,7 @@ comes from `results/` (synthetic test split: 60 bundles, 94 ground-truth finding
 - Tools check one BOM at a time
 - Contradictions between BOMs stay invisible
 - Example: CBOM says TLS 1.3, SBOM lists OpenSSL 1.0.2
+- G7 agencies recommend what an AI SBOM should include; we check whether values are true (6 of 50 elements, mostly in part)
 
 **Script.** Today the three BOMs are checked in isolation, if at all. A schema validator checks only structure. So when a CBOM says TLS 1.3 and the SBOM lists OpenSSL 1.0.2, each file looks fine alone, and the contradiction slips through.
 
