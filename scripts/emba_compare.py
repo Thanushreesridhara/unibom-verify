@@ -128,8 +128,17 @@ def once(rootfs: Path, name: str) -> dict:
     return result
 
 
+def repair_purls(sbom: dict) -> dict:
+    """EMBA can write ``name@1.0&distro=x``, with no ``?`` before the qualifiers; the version would swallow them."""
+    for c in sbom.get("components", []):
+        pu = c.get("purl") or ""
+        if "&" in pu and "?" not in pu:
+            c["purl"] = pu.replace("&", "?", 1)
+    return sbom
+
+
 def load_sbom(result: dict) -> dict | None:
-    return json.loads(Path(result["sbom"]).read_text()) if result["sbom"] else None
+    return repair_purls(json.loads(Path(result["sbom"]).read_text())) if result["sbom"] else None
 
 
 def run() -> None:
@@ -180,7 +189,9 @@ def summary(res: dict) -> str:
     sy = res["synthetic"]
     lines = ["# EMBA compared with UniBOM-Verify", "",
              f"EMBA commit `{res['emba_commit'][:12]}`, image `{res['image']}`, static SBOM modules only. EMBA does not read",
-             "a declared BOM: its SBOM is diffed against the declared one with the code of baseline B1 (docs/SPEC.md).", "",
+             "a declared BOM: its SBOM is diffed against the declared one with the code of baseline B1 (docs/SPEC.md).",
+             "EMBA writes some package URLs without the `?` before their qualifiers; this is repaired before scoring. The",
+             "first scoring did not do that and wrongly counted every OpenWrt version as different. EMBA was not re-run.", "",
              f"## Synthetic test split ({sy['devices']} devices, {len(sy['failed'])} failed runs): found / false / missed", "",
              "| Class | EMBA + diff | Syft + diff (B1) | UniBOM-Verify |", "|---|---|---|---|"]
     for c in SCORED:
