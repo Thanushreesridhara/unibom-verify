@@ -294,3 +294,46 @@ def test_generator_variant_matches_rules(tmp_path, variant):
     assert applied >= 2
     if variant != "C09/opset":
         assert statuses >= {"CONFIRMED", "REVIEW"}
+
+
+# ---------------------------------------------------------------- false positives found in the pre-freeze review
+def test_operating_system_entry_is_unverifiable(tmp_path):
+    os_entry = {"type": "operating-system", "name": "debian", "version": "12"}
+    (finding,) = run(bundle(tmp_path, sbom=[os_entry])).values()
+    assert (finding.cls, finding.status) == ("C01", "UNVERIFIABLE")
+
+
+@pytest.mark.parametrize("path", ["opt/app/net.tflite", "opt/app/pytorch_model.bin"])
+def test_declared_model_that_exists_but_is_not_recognised_is_unverifiable(tmp_path, path):
+    f = run(bundle(tmp_path, files={path: b"PK\x03\x04" + bytes(64)}, aibom=[model(path)]))
+    assert f[("C11", path)].status == "UNVERIFIABLE" and ("C01", path) not in f
+
+
+@pytest.mark.parametrize("path", ["opt/app/gone.tflite", "../bom/aibom.cdx.json", "/etc/hostname"])
+def test_declared_model_not_inside_rootfs_is_still_missing(tmp_path, path):
+    assert run(bundle(tmp_path, aibom=[model(path)]))[("C01", path)].status == "CONFIRMED"
+
+
+def _two_installs(tmp_path, *declared):
+    meta = lambda v: f"Metadata-Version: 2.1\nName: six\nVersion: {v}\n"
+    files = {"usr/lib/python3/dist-packages/six-1.16.0.dist-info/METADATA": meta("1.16.0"),
+             "opt/venv/lib/python3.12/site-packages/six-1.17.0.dist-info/METADATA": meta("1.17.0")}
+    return run(bundle(tmp_path, files=files, sbom=[lib("six", v) for v in declared]))
+
+
+@pytest.mark.parametrize("declared", [("1.16.0", "1.17.0"), ("1.16.0",), ("1.17.0",)])
+def test_any_installed_version_satisfies_the_declaration(tmp_path, declared):
+    assert not _two_installs(tmp_path, *declared)
+
+
+def test_version_matching_no_install_is_still_wrong(tmp_path):
+    finding = _two_installs(tmp_path, "9.9.9")[("C02", "pypi:six")]
+    assert "1.16.0, 1.17.0" in finding.message
+
+
+def test_advisory_applies_to_any_installed_version(tmp_path):
+    meta = lambda v: f"Metadata-Version: 2.1\nName: six\nVersion: {v}\n"
+    files = {"a/six-2.0.dist-info/METADATA": meta("2.0"), "b/six-1.0.dist-info/METADATA": meta("1.0")}
+    b = bundle(tmp_path, files=files, sbom=[lib("six", "2.0"), lib("six", "1.0")])
+    adv = [{"id": "SYN-TEST", "ecosystem": "pypi", "name": "six", "introduced": "0", "fixed": "1.5"}]
+    assert ("C04", "pypi:six") in {f.key() for f in verify(b, adv, REF_DATE).findings}

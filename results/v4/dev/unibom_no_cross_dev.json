@@ -171,8 +171,8 @@
   "C18"
  ],
  "runtime_s": {
-  "median": 0.004207913999835,
-  "p95": 0.0047462170000471815
+  "median": 0.004091680500550865,
+  "p95": 0.0046585989994127885
  },
  "informational_c15": {
   "tp": 308,
@@ -191,18 +191,13 @@
    ],
    [
     "dev-0001",
-    "C04",
-    "deb:openssl"
-   ],
-   [
-    "dev-0001",
     "C07",
     "etc/ssl/device.pem"
    ],
    [
-    "dev-0002",
-    "C14",
-    "undeclared-cert:etc/ssl/device.pem"
+    "dev-0001",
+    "C04",
+    "deb:openssl"
    ],
    [
     "dev-0002",
@@ -210,9 +205,9 @@
     "pypi:pillow"
    ],
    [
-    "dev-0004",
-    "C01",
-    "pypi:paho-mqtt"
+    "dev-0002",
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem"
    ],
    [
     "dev-0004",
@@ -220,14 +215,19 @@
     "generic:vendor-fw-blob"
    ],
    [
-    "dev-0005",
-    "C02",
-    "pypi:scikit-learn"
+    "dev-0004",
+    "C01",
+    "pypi:paho-mqtt"
    ],
    [
     "dev-0005",
     "C01",
     "pypi:tokenizers"
+   ],
+   [
+    "dev-0005",
+    "C02",
+    "pypi:scikit-learn"
    ],
    [
     "dev-0006",
@@ -251,13 +251,13 @@
    ],
    [
     "dev-0010",
-    "C14",
-    "undeclared-cert:etc/ssl/device.pem"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0010",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C14",
+    "undeclared-cert:etc/ssl/device.pem"
    ],
    [
     "dev-0011",
@@ -326,13 +326,13 @@
    ],
    [
     "dev-0020",
-    "C10",
-    "opt/models/speech-tiny.pt"
+    "C05",
+    "etc/app/tls.conf:dh_params"
    ],
    [
     "dev-0020",
-    "C05",
-    "etc/app/tls.conf:dh_params"
+    "C10",
+    "opt/models/speech-tiny.pt"
    ],
    [
     "dev-0021",
@@ -351,23 +351,23 @@
    ],
    [
     "dev-0026",
-    "C01",
-    "opt/models/person-detector-v2.safetensors"
-   ],
-   [
-    "dev-0026",
     "C14",
     "protocol:tls"
    ],
    [
-    "dev-0027",
-    "C16",
-    "opt/app/assets/data.bin"
+    "dev-0026",
+    "C01",
+    "opt/models/person-detector-v2.safetensors"
    ],
    [
     "dev-0027",
     "C02",
     "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0027",
+    "C16",
+    "opt/app/assets/data.bin"
    ],
    [
     "dev-0028",
@@ -406,13 +406,13 @@
    ],
    [
     "dev-0033",
-    "C04",
-    "pypi:numpy"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0033",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C04",
+    "pypi:numpy"
    ],
    [
     "dev-0034",
@@ -491,23 +491,23 @@
    ],
    [
     "dev-0043",
-    "C09",
-    "opt/models/wakeword-small.gguf"
-   ],
-   [
-    "dev-0043",
     "C13",
     "opt/models/anomaly-net.onnx:external_data"
    ],
    [
-    "dev-0044",
-    "C01",
-    "opt/models/person-detector-v2.gguf"
+    "dev-0043",
+    "C09",
+    "opt/models/wakeword-small.gguf"
    ],
    [
     "dev-0044",
     "C07",
     "etc/ssl/device.pem"
+   ],
+   [
+    "dev-0044",
+    "C01",
+    "opt/models/person-detector-v2.gguf"
    ],
    [
     "dev-0044",
@@ -536,13 +536,13 @@
    ],
    [
     "dev-0047",
-    "C16",
-    "opt/app/assets/data.bin"
+    "C02",
+    "generic:vendor-fw-blob"
    ],
    [
     "dev-0047",
-    "C02",
-    "generic:vendor-fw-blob"
+    "C16",
+    "opt/app/assets/data.bin"
    ],
    [
     "dev-0048",
@@ -551,13 +551,13 @@
    ],
    [
     "dev-0049",
-    "C16",
-    "opt/app/assets/data.bin"
+    "C05",
+    "etc/app/tls.conf:dh_params"
    ],
    [
     "dev-0049",
-    "C05",
-    "etc/app/tls.conf:dh_params"
+    "C16",
+    "opt/app/assets/data.bin"
    ],
    [
     "dev-0050",
@@ -576,23 +576,23 @@
    ],
    [
     "dev-0052",
-    "C01",
-    "pypi:paho-mqtt"
-   ],
-   [
-    "dev-0052",
     "C04",
     "pypi:pyyaml"
    ],
    [
-    "dev-0053",
+    "dev-0052",
     "C01",
-    "pypi:flask"
+    "pypi:paho-mqtt"
    ],
    [
     "dev-0053",
     "C08",
     "opt/models/speech-tiny.onnx"
+   ],
+   [
+    "dev-0053",
+    "C01",
+    "pypi:flask"
    ],
    [
     "dev-0054",
@@ -626,6 +626,11 @@
    ],
    [
     "dev-0059",
+    "C02",
+    "generic:vendor-fw-blob"
+   ],
+   [
+    "dev-0059",
     "C14",
     "undeclared-cert:etc/ssl/device.pem"
    ],
@@ -633,11 +638,6 @@
     "dev-0059",
     "C08",
     "opt/models/person-detector.onnx"
-   ],
-   [
-    "dev-0059",
-    "C02",
-    "generic:vendor-fw-blob"
    ]
   ],
   "fp": [],
@@ -650,15 +650,15 @@
    ],
    [
     "dev-0004",
-    "C09",
-    "opt/models/anomaly-net.onnx:opset",
-    "CONFIRMED"
-   ],
-   [
-    "dev-0004",
     "C18",
     "cross:pqc-openssl",
     "REVIEW"
+   ],
+   [
+    "dev-0004",
+    "C09",
+    "opt/models/anomaly-net.onnx:opset",
+    "CONFIRMED"
    ],
    [
     "dev-0012",
@@ -699,6 +699,6 @@
   ]
  },
  "meta": {
-  "commit": "a1c5dfe425e2b81577cb90053b5e3c748636feb7"
+  "commit": "aecfc8f32489c9f493c57b27baf606c4d502588b"
  }
 }

@@ -44,6 +44,7 @@ class DSoft:
     eco: str | None
     licenses: list[str]
     props: dict
+    ctype: str = "library"
 
 
 @dataclass
@@ -83,7 +84,7 @@ def declared_software(bom: dict) -> list[DSoft]:
         eco = pu[0] if pu else None
         name = pu[1] if pu else c.get("name", "")
         version = (pu[2] if pu and pu[2] else c.get("version", "")) or ""
-        out.append(DSoft(name, version, eco, _licenses(c), _props(c)))
+        out.append(DSoft(name, version, eco, _licenses(c), _props(c), c.get("type")))
     return out
 
 

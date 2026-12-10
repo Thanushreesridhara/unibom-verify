@@ -84,6 +84,14 @@ def dangerous_template(text: str) -> list[str]:
     return [label for label, rx in JINJA_DANGER if any(rx.search(t) for t in tags)]
 
 
+def _present(root: Path, rel: str | None) -> bool:
+    """True if the BOM's relative path names a file (or symlink) inside rootfs. Paths that leave rootfs never count."""
+    if not rel or rel.startswith("/") or ".." in rel.split("/"):
+        return False
+    p = root / rel
+    return p.is_symlink() or p.is_file()
+
+
 def _unsafe_location(loc: str) -> bool:
     loc = loc.replace("\\", "/")
     return loc.startswith("/") or bool(re.match(r"[A-Za-z]:", loc)) or ".." in loc.split("/")
@@ -116,23 +124,28 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
     dc = declared_crypto(cbom) if cbom else []
 
     # ------------------------------------------------------------- software (SBOM)
-    ev_idx = {}
+    ev_idx: dict[tuple, list] = {}      # a package can be installed more than once (system and virtualenv)
     for p in ev.packages:
-        ev_idx.setdefault((p.eco, nn(p.name)), p)
+        ev_idx.setdefault((p.eco, nn(p.name)), []).append(p)
     declared_keys = set()
     if sbom:
         for d in ds:
             ecos = [d.eco] if d.eco in ("pypi", "deb", "opkg") else (["pypi", "deb", "opkg"] if d.eco is None else [])
-            p = next((ev_idx[(e, nn(d.name))] for e in ecos if (e, nn(d.name)) in ev_idx), None)
+            installs = next((ev_idx[(e, nn(d.name))] for e in ecos if (e, nn(d.name)) in ev_idx), [])
+            # compare with the install that has the declared version, if there is one
+            p = next((x for x in installs if veq(d.version, x.version, x.eco)), installs[0] if installs else None)
             subj = f"{d.eco or 'any'}:{nn(d.name)}"
             for e in ecos:
                 declared_keys.add((e, nn(d.name)))
             if p:
                 subj = f"{p.eco}:{nn(p.name)}"
                 if not veq(d.version, p.version, p.eco):
-                    F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {p.version}", [p.source]))
+                    have_versions = ", ".join(sorted({x.version for x in installs}))
+                    F.append(Finding("C02", subj, CONFIRMED, f"declared {d.version}, device has {have_versions}", [p.source]))
                 if p.license and d.licenses and not (_lic_set(d.licenses, nl) & _lic_set([p.license], nl)):
-                    F.append(Finding("C12", subj, CONFIRMED, f"declared licence {", ".join(d.licenses)}, package metadata says {p.license}", [p.source]))
+                    F.append(Finding("C12", subj, CONFIRMED, f"declared licence {', '.join(d.licenses)}, package metadata says {p.license}", [p.source]))
+            elif d.ctype == "operating-system" and not d.props.get("unibom:path"):
+                F.append(Finding("C01", subj, UNVERIFIABLE, "operating-system entry, not a package: cannot be checked"))
             elif d.eco not in SOFTWARE_ECOS and not d.props.get("unibom:path"):
                 F.append(Finding("C01", subj, UNVERIFIABLE, f"no reader for the {d.eco} ecosystem: cannot be checked"))
             elif d.eco == "generic" or d.props.get("unibom:path"):
@@ -154,17 +167,19 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                     d.eco, ev.has_dpkg or ev.has_pip or ev.has_opkg)
                 F.append(Finding("C01", subj, CONFIRMED if have else UNVERIFIABLE,
                                  "declared component not found on device" if have else "no package inventory on device to check against"))
-        for (eco, name), p in ev_idx.items():
+        for (eco, name), installs in ev_idx.items():
             if (eco, name) not in declared_keys:
+                p = installs[0]
                 F.append(Finding("C03", f"{eco}:{name}", CONFIRMED, f"{p.name} {p.version} on device but not in SBOM", [p.source]))
 
     # ------------------------------------------------------------- vulnerabilities
     for adv in advisories or []:
         eco, name = adv["ecosystem"], nn(adv["name"])
-        p = ev_idx.get((eco, name))
-        if p and _in_range(p.version, adv.get("introduced", "0"), adv["fixed"], eco):
+        installs = ev_idx.get((eco, name), [])
+        p = next((x for x in installs if _in_range(x.version, adv.get("introduced", "0"), adv["fixed"], eco)), None)
+        if p:
             F.append(Finding("C04", f"{eco}:{name}", CONFIRMED, f"{p.version} affected by {adv['id']} (fixed in {adv['fixed']})", [p.source]))
-        elif not p:
+        elif not installs:
             for d in ds:
                 if d.eco == eco and nn(d.name) == name and d.version and _in_range(d.version, adv.get("introduced", "0"), adv["fixed"], eco):
                     F.append(Finding("C04", f"{eco}:{name}", REVIEW, f"declared {d.version} affected by {adv['id']}; not found on device"))
@@ -342,6 +357,10 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 F.append(Finding("C13", path, REVIEW, "undeclared pickle imports outside the plain-weights allowlist: " + ", ".join(m.unknown_imports[:3]), [path]))
         for path, d in dmodels.items():
             m = evmodels.get(path)
+            if m is None and _present(root, path):
+                F.append(Finding("C11", str(path), UNVERIFIABLE,
+                                 "model file is on the device but its format is not recognised: claims cannot be checked", [str(path)]))
+                continue
             if m is None:
                 F.append(Finding("C01", str(path), CONFIRMED, "model declared in AI-BOM but file not on device"))
                 continue
