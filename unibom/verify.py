@@ -37,6 +37,7 @@ ORT_MAX_OPSET = {"1.0": 11, "1.1": 11, "1.2": 11, "1.3": 12, "1.4": 12, "1.5": 1
                  "1.9": 15, "1.10": 15, "1.11": 16, "1.12": 17, "1.13": 17, "1.14": 18, "1.15": 19, "1.16": 19,
                  "1.17": 20, "1.18": 21, "1.19": 21, "1.20": 21}
 ORT_NAMES = {"onnxruntime", "onnxruntime-gpu"}
+NOT_PACKAGES = ("llama.cpp", "ollama")   # runtimes usually compiled into a binary, so a package list may omit them
 ORT_MIN_OPSET = 7   # the same page: every ONNX Runtime release supports ai.onnx opset 7 and higher; below is not covered
 # Jinja constructs that a chat template has no need for. Searched as text inside {{ }} and {% %}; never rendered.
 JINJA_TAG = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
@@ -364,7 +365,9 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                 cves += affected("CVE-2024-27318", "1.16.0")
             if m.escaping_links:
                 cves += affected("CVE-2026-34447", "1.21.0")
-                # NVD and the GitHub advisory disagree on the range of this one; the narrower range is used
+                # CVE-2026-27489, advisory title "Path Traversal via Symlink" (GHSA-3r9x-f23j-gc73). Affected versions:
+                # NVD says < 1.21.0, the GitHub advisory says < 1.20.0 (both read 2026-12-10). The narrower range is
+                # used, so that the CVE is only named for versions on which both sources agree.
                 cves += affected("CVE-2026-27489", "1.20.0")
             if m.hardlinks:
                 notes_ += affected("CVE-2026-34446", "1.21.0")
@@ -464,7 +467,10 @@ def verify(bundle: Path | str, advisories: list[dict] | None = None, ref_date: d
                                      f"AI-BOM runtime {rt} cannot load a {m.fmt} model" if known
                                      else f"AI-BOM runtime {rt} is not in the runtime table for {m.fmt}; check manually", [path]))
                 elif cross and sbom and nn(rt) not in sbom_names:
-                    F.append(Finding("C09", path, CONFIRMED, f"AI-BOM runtime {rt} is not listed in the SBOM"))
+                    compiled = nn(rt) in {nn(x) for x in NOT_PACKAGES}
+                    F.append(Finding("C09", path, REVIEW if compiled else CONFIRMED,
+                                     f"AI-BOM runtime {rt} is not listed in the SBOM" +
+                                     ("; it is often compiled into a binary, which a package list does not show" if compiled else "")))
             if needed and not (set(needed) & installed) and not (cross and set(needed) & sbom_names):
                 F.append(Finding("C09", path, REVIEW, f"no runtime for {m.fmt} found on device (may be statically linked)", [path]))
 

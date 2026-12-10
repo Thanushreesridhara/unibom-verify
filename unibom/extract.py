@@ -71,6 +71,7 @@ class ModelEv:
     escaping_links: list[str] = field(default_factory=list)  # symlinks that leave the directory of an external-data model
     hardlinks: list[str] = field(default_factory=list)       # external-data files with more than one hard link
     custom_domains: list[str] = field(default_factory=list)  # operator domains outside ai.onnx / ai.onnx.ml
+    imports: bool = False                                    # pickle: the stream contains an opcode that imports code
 
 
 @dataclass
@@ -200,6 +201,19 @@ def pickle_globals(data: bytes) -> list[str]:
     except Exception:
         pass
     return out
+
+
+def pickle_imports_anything(data: bytes) -> bool:
+    """True if the stream has any opcode that imports or calls a named object, allowlisted or not."""
+    import pickletools
+
+    try:
+        for op, _, _ in pickletools.genops(data):
+            if op.name in {"GLOBAL", "STACK_GLOBAL", "INST", "OBJ", "EXT1", "EXT2", "EXT4"}:
+                return True
+    except Exception:
+        pass
+    return False
 
 
 def _gguf_field(reader, key: str):
@@ -353,7 +367,8 @@ def _read_model(root: Path, p: Path, force: str | None = None) -> ModelEv:
             bad = sorted({g for g in globs if g.split(".")[0] in DANGEROUS_MODULES})
             unknown = sorted({g for g in globs if g.split(".")[0] not in DANGEROUS_MODULES
                               and g.split(".")[0] not in SAFE_PICKLE_MODULES})
-            return ModelEv(rel, "pickle", size, sha, {}, True, unsafe=bad, unknown_imports=unknown)
+            return ModelEv(rel, "pickle", size, sha, {}, True, unsafe=bad, unknown_imports=unknown,
+                           imports=pickle_imports_anything(data))
         except Exception as e:
             return ModelEv(rel, "pickle", size, sha, {}, False, note=f"pickle scan failed: {e}")
     return ModelEv(rel, "unknown", size, sha, {}, False, note="unrecognised or encrypted content")
@@ -411,7 +426,10 @@ def extract_models(root: Path, ev: Evidence) -> None:
     # a weights file referenced by an ONNX model is part of that model, not a model of its own
     sidecars = {posixpath.normpath(posixpath.join(posixpath.dirname(m.path), loc))
                 for m in ev.models for loc in m.external if not loc.startswith("/")}
-    ev.models = [m for m in ev.models if not (m.path in sidecars and m.fmt == "unknown")]
+    # ".bin" is also a pickle extension, so raw weights in such a file parse as an empty "pickle"; a referenced .bin
+    # that imports anything stays a model of its own and is reported
+    ev.models = [m for m in ev.models if not (m.path in sidecars and (
+        m.fmt == "unknown" or (m.fmt == "pickle" and m.path.lower().endswith(".bin") and not m.imports)))]
 
 
 # -------------------------------------------------------------------- crypto

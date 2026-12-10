@@ -7,9 +7,9 @@ A finding is a TP if its (class, subject) pair is in the ground truth.
 
 | Tool | TP | FP | FN | Precision | Recall | F1 | FNR | FPR (bundle-class) | Status acc. | Median ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| unibom | 108 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 | 4.8 | 5.8 |
-| unibom_no_normalize | 107 | 731 | 1 | 0.128 | 0.991 | 0.226 | 0.009 | 0.195 | 1.000 | 4.6 | 5.4 |
-| unibom_no_cross | 91 | 0 | 17 | 1.000 | 0.843 | 0.915 | 0.157 | 0.000 | 0.956 | 4.9 | 5.8 |
+| unibom | 108 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 | 5.0 | 7.2 |
+| unibom_no_normalize | 107 | 731 | 1 | 0.128 | 0.991 | 0.226 | 0.009 | 0.195 | 1.000 | 4.7 | 5.3 |
+| unibom_no_cross | 91 | 0 | 17 | 1.000 | 0.843 | 0.915 | 0.157 | 0.000 | 0.956 | 5.0 | 6.7 |
 
 ## Informational C15 (quantum-vulnerable public-key assets, REVIEW; excluded from the numbers above)
 

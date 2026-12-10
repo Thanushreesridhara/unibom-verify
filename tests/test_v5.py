@@ -1,6 +1,8 @@
 """Tests for the v5 rules (synthetic, hand-built bundles). Model files are only written and parsed."""
+import collections
 import json
 import os
+import pickle
 import sys
 from pathlib import Path
 
@@ -150,3 +152,63 @@ def test_stratified_dev_split_has_every_stratum_and_matches_the_rules(tmp_path):
         found = {f.key(): f.status for f in verify(b, adv, REF_DATE).findings}
         assert found == truth, f"{b.name} {t['faults']}"
     assert clean == 15
+
+
+# ---------------------------------------------------------------- pre-freeze fix 1: weights stored as *.bin
+def _bin_sidecar(tmp_path, content: bytes):
+    d = tmp_path / "rootfs/opt/models"
+    d.mkdir(parents=True)
+    (d / "weights.bin").write_bytes(content)
+    return onnx_bundle(tmp_path, external="weights.bin")
+
+
+def _about(findings, name="weights.bin"):
+    return {(k[0], v.status) for k, v in findings.items() if name in k[1]}
+
+
+@pytest.mark.parametrize("content", [bytes(64), b"\x00\x00\x80\x3f" * 16, pickle.dumps({"w": [1.0, 2.0]})])
+def test_referenced_bin_without_imports_is_part_of_the_onnx_model(tmp_path, content):
+    assert _about(_bin_sidecar(tmp_path, content)) == set()
+
+
+class _Evil:
+    def __reduce__(self):
+        return (os.system, ("echo never-executed",))
+
+
+@pytest.mark.parametrize("protocol", [0, 2, 4])
+def test_referenced_bin_that_is_a_malicious_pickle_is_still_confirmed(tmp_path, protocol):
+    found = _about(_bin_sidecar(tmp_path, pickle.dumps(_Evil(), protocol=protocol)))
+    assert ("C03", "CONFIRMED") in found and ("C13", "CONFIRMED") in found
+
+
+def test_referenced_bin_with_only_allowlisted_imports_is_still_reported(tmp_path):
+    content = pickle.dumps(collections.OrderedDict(w=[0.0]))
+    assert ("C03", "CONFIRMED") in _about(_bin_sidecar(tmp_path, content))
+
+
+def test_unreferenced_bin_in_models_dir_is_still_reported(tmp_path):
+    (tmp_path / "rootfs/opt/models").mkdir(parents=True)
+    (tmp_path / "rootfs/opt/models/weights.bin").write_bytes(bytes(64))
+    assert ("C03", "CONFIRMED") in _about(onnx_bundle(tmp_path))
+
+
+# ---------------------------------------------------------------- pre-freeze fix 2: runtimes that are not packages
+def _runtime(tmp_path, runtime, fmt, name, cross=True):
+    write_model(tmp_path / f"rootfs/opt/models/{name}", fmt, "m", "mit", "llama",
+                extra={"tmpl": "{{ x }}", "tok": "llama", "ftype": 1})
+    f = run(bundle(tmp_path, sbom=[lib("requests", "2.31.0")],
+                   aibom=[model(f"opt/models/{name}", **{"unibom:runtime": runtime})]), cross)
+    return [v for k, v in f.items() if k == ("C09", f"opt/models/{name}")]
+
+
+@pytest.mark.parametrize("runtime", ["llama.cpp", "ollama"])
+def test_compiled_runtime_missing_from_sbom_is_review(tmp_path, runtime):
+    [f] = _runtime(tmp_path, runtime, "gguf", "c.gguf")
+    assert f.status == "REVIEW"
+
+
+@pytest.mark.parametrize("runtime,fmt,name", [("llama-cpp-python", "gguf", "c.gguf"), ("onnxruntime", "onnx", "a.onnx")])
+def test_package_runtime_missing_from_sbom_stays_confirmed(tmp_path, runtime, fmt, name):
+    [f] = _runtime(tmp_path, runtime, fmt, name)
+    assert f.status == "CONFIRMED"

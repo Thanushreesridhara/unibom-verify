@@ -16,3 +16,19 @@ on a mapping.
 Limits: all benchmark advisories are synthetic (`SYN-` IDs); the VEX output states presence only and makes no
 exploitability claim; C15 is migration-planning information and does not say that RSA or elliptic-curve
 cryptography is broken today.
+
+
+## Notes on cited advisories
+
+### CVE-2026-27489 (ONNX, "Path Traversal via Symlink")
+
+Cited in the text of a C13 external-data finding when a symlink leaves the model directory.
+
+- Vulnerability class, from the title of GitHub advisory GHSA-3r9x-f23j-gc73: path traversal via symlink.
+- Affected versions: the two sources disagree. NVD says before 1.21.0; the GitHub advisory says before 1.20.0 (and
+  names 1.21.0 as the patched version). Both read on 2026-12-10.
+- Range used: **before 1.20.0**, the narrower one, so that the CVE is only named for versions on which both sources
+  agree. onnx 1.20.x with such a symlink is still reported CONFIRMED, through CVE-2026-34447.
+
+Sources: <https://nvd.nist.gov/vuln/detail/CVE-2026-27489>,
+<https://github.com/onnx/onnx/security/advisories/GHSA-3r9x-f23j-gc73>

@@ -4,6 +4,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scripts.real_images as ri  # noqa: E402
 from bench.generate import make_bundle  # noqa: E402
@@ -86,3 +88,79 @@ def test_drift_matches_package_metadata_on_a_synthetic_target(tmp_path, monkeypa
     (base / "sbom.cdx.json").write_text(json.dumps(sbom))
     res = ri.drift()
     assert res["expected"] == 1 and res["matched"] == 1 and res["missed"] == [] and res["unexpected"] == []
+
+
+def test_targets_are_pinned():
+    for t in [*ri.TARGETS.values(), {"image": ri.DRIFT_BASE}]:
+        assert "@sha256:" in t["image"] and len(t["image"].split("@sha256:")[1]) == 64
+    for t in ri.TARGETS.values():
+        assert t["model"] in [f["path"] for f in t["files"]]
+        for f in t["files"]:
+            revision_pinned = "/resolve/" in f["url"] and len(f["url"].split("/resolve/")[1].split("/")[0]) == 40
+            assert (f["sha256"] and len(f["sha256"]) == 64) or revision_pinned
+            assert not f["path"].startswith("/") and ".." not in f["path"].split("/")
+
+
+def _fake_download(cmd):
+    out = Path(cmd[cmd.index("-o") + 1])
+    out.write_bytes(cmd[-1].encode())          # the "file" is its URL, so digests are predictable
+
+
+def test_prepare_builds_a_bundle_with_all_files(tmp_path, monkeypatch):
+    digest = ri.hashlib.sha256(b"https://x/model").hexdigest()
+    target = {"image": "img@sha256:0", "model": "opt/models/m.gguf",
+              "files": [ri._file("opt/models/m.gguf", "https://x/model", digest),
+                        ri._file("opt/models/config.json", "https://x/config")]}
+
+    def fake_sh(*cmd):
+        if cmd[0] == "curl":
+            _fake_download(cmd)
+            return ""
+        return "{}" if cmd[:2] == ("docker", "run") else "sha256:theia"
+
+    monkeypatch.setattr(ri, "WORK", tmp_path / "work")
+    monkeypatch.setattr(ri, "TOOLS", tmp_path / "tools")
+    (tmp_path / "tools/cdxgen").mkdir(parents=True)
+    (tmp_path / "tools/aisbom").mkdir()
+    monkeypatch.setattr(ri, "TARGETS", {"t": target})
+    monkeypatch.setattr(ri, "sh", fake_sh)
+    monkeypatch.setattr(ri, "export_image", lambda ref, rootfs: rootfs.mkdir(parents=True) or {})
+    monkeypatch.setattr(ri, "syft_sbom", lambda rootfs: "{}")
+    monkeypatch.setattr(ri, "syft_version", lambda: "0")
+    monkeypatch.setattr(ri, "third_party_aibom", lambda rootfs, rel: (ri.wrap_aibom([], "none"), {"tool": "none"}))
+    ri.prepare("t")
+    info = json.loads((tmp_path / "work/t/provenance.json").read_text())
+    assert [f["path"] for f in info["model"]["files"]] == ["opt/models/m.gguf", "opt/models/config.json"]
+    assert (tmp_path / "work/t/bundle/rootfs/opt/models/config.json").read_bytes() == b"https://x/config"
+    assert info["bom_tools"]["aibom"] == {"tool": "none"}
+
+
+def test_download_with_wrong_digest_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(ri, "sh", lambda *cmd: _fake_download(cmd) or "")
+    with pytest.raises(SystemExit):
+        ri.add_files([ri._file("m", "https://x/model", "0" * 64)], tmp_path / "dl", tmp_path / "rootfs")
+    assert not (tmp_path / "rootfs/m").exists()
+
+
+def test_whole_run_on_synthetic_targets_without_the_optional_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(ri, "WORK", tmp_path / "work")
+    monkeypatch.setattr(ri, "OUT", tmp_path / "out")
+    monkeypatch.setattr(ri, "check_frozen", lambda: "test")
+    monkeypatch.setattr(ri, "TARGETS", {"onnxruntime": {"image": "synthetic"}, "vllm": {"image": "synthetic"}})
+    bundle = _fake_target(tmp_path / "work", tmp_path / "gen")
+    prov = tmp_path / "work/onnxruntime/provenance.json"
+    info = json.loads(prov.read_text())
+    info["model"]["files"] = [{"path": info["model"]["path"]}, {"path": "opt/models/not-there"}]
+    prov.write_text(json.dumps(info))
+    shutil.copytree(bundle / "rootfs", tmp_path / "work/drift-base/rootfs")
+    shutil.copy(bundle / "bom/sbom.cdx.json", tmp_path / "work/drift-base/sbom.cdx.json")
+    (tmp_path / "work/drift-base/provenance.json").write_text("{}")
+    ri.run()
+    res = json.loads((tmp_path / "out/real_images.json").read_text())
+    assert res["not_tested"] == ["vllm"]
+    added = res["images"]["onnxruntime"]["added_files"]
+    assert added[info["model"]["path"]] and added["opt/models/not-there"] is None
+    assert (tmp_path / "out/real_images_audit.csv").is_file()
+    assert json.loads((tmp_path / "out/real_drift_mutations.json").read_text())["mutations"]
+    with pytest.raises(SystemExit):
+        ri.run()                                   # run-once guard

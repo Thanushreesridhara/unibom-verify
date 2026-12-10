@@ -1,11 +1,13 @@
-"""Real-artifact evaluation: two public container images, each with one real model added by us.
+"""Real-artifact evaluation: public container images, each with one small real model added by us.
 
-Written before the tag rules-frozen-v5; images (by digest) and models (by revision and SHA-256) were chosen from
+Written before the tag rules-frozen-v5; images (by digest) and model files (by revision or digest) were chosen from
 registry metadata only.
 
     python -m scripts.real_images tools                 # network: installs cdxgen and aisbom-cli under data/real/tools
     python -m scripts.real_images prepare llamacpp      # network: builds the bundle, does NOT run UniBOM
     python -m scripts.real_images prepare onnxruntime
+    python -m scripts.real_images prepare ollama
+    python -m scripts.real_images prepare vllm          # optional: dropped if not unpacked by Sat 12 Dec 10:00 Berlin
     python -m scripts.real_images prepare drift-base    # network: SBOM of the older onnxruntime image
     python -m scripts.real_images run                   # ONCE, after the freeze: verify, drift, mutations, audit sample
     python -m scripts.real_images report                # after the verdict column of the audit CSV is filled in
@@ -16,12 +18,16 @@ from aisbom-cli; if that fails too, from the minimal generator in this file. The
 The third-party AI-BOMs use their own property names, so `adapt_cdxgen` / `adapt_aisbom` translate them; the
 adapters copy claims and add none.
 
-Because the BOMs come from the same artifacts they mostly agree with them by construction: the audit measures false
-positives only. No recall and no real-world precision. The drift test takes its ground truth from package-manager
-metadata, so it tests plumbing. The mutation tests edit real BOMs or files, so they are semi-synthetic.
+This is a case study of a few images, not a prevalence estimate. Because the BOMs come from the same artifacts they
+mostly agree with them by construction: the audit measures false positives only, no recall and no real-world
+precision. The drift test takes its ground truth from package-manager metadata, so it tests plumbing. The mutation
+tests edit real BOMs or files, so they are semi-synthetic. For each added model file the results also record whether
+UniBOM recognised it, so that detection gaps are visible.
 
 Nothing from an image or model is executed: containers are created but never started, links and device nodes are not
 extracted, model files are never loaded, and the third-party tools run without network access on read-only mounts.
+The Ollama model is not pulled with Ollama: its manifest and blobs are downloaded from the registry into the layout
+Ollama uses.
 """
 from __future__ import annotations
 
@@ -46,20 +52,59 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.stats import wilson  # noqa: E402
 
+HF = "https://huggingface.co"
+OLLAMA = "https://registry.ollama.ai/v2/library/smollm2"
+OLLAMA_STORE = "root/.ollama/models"
+OLLAMA_BLOBS = [   # layers of smollm2:135m; the digest is also the checksum
+    "f535f83ec568d040f88ddc04a199fa6da90923bbb41d4dcaed02caa924d6ef57",   # model (GGUF)
+    "b0f58c4c1a3ca56f34a7673b353d7d09b773a1abce00451a58d5ebd2541331cf",   # config
+    "fbacade46b4da804e0398c339c64b944d4b954452adf77cf050b49420116129e",   # system prompt
+    "d502d55c1d609104ae6127aee92eb940e51e15c56dfb26dbd067e2771ee746f1",   # template
+    "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",   # licence
+    "f02dd72bb2423204352eabc5637b44d79d17f109fdb510a7c51455892aa2d216",   # parameters
+]
+SMOL = f"{HF}/HuggingFaceTB/SmolLM2-135M-Instruct/resolve/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+SMOL_DIR = "opt/models/SmolLM2-135M-Instruct"
+
+
+def _file(path: str, url: str, sha: str | None = None) -> dict:
+    return {"path": path, "url": url, "sha256": sha}      # without a digest the pinned revision in the URL fixes it
+
+
 TARGETS = {   # amd64 manifests and model files, looked up 2026-12-10
     "llamacpp": {
         "image": "ghcr.io/ggml-org/llama.cpp@sha256:e36f75e3d26605eb046942c5b1c3fff9d589664b2935e07f0c775d0792ca8be5",
-        "model_url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/"
-                     "09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf",
-        "model_sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+        "model": "opt/models/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+        "files": [_file("opt/models/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+                        f"{HF}/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/"
+                        "09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+                        "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d")],
     },
     "onnxruntime": {   # Microsoft's ONNX Runtime server, v1.0.0 (old and no longer maintained)
         "image": "mcr.microsoft.com/onnxruntime/server@sha256:a23da0977bbc4aca4d3de56ad648ebde86031e61d7a3b7cbe1daaebbc7f6ad3d",
-        "model_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/"
-                     "1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx",
-        "model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+        "model": "opt/models/model.onnx",
+        "files": [_file("opt/models/model.onnx",
+                        f"{HF}/sentence-transformers/all-MiniLM-L6-v2/resolve/"
+                        "1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx",
+                        "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452")],
+    },
+    "ollama": {        # ollama/ollama:0.40.20 with smollm2:135m
+        "image": "ollama/ollama@sha256:3c6df8382d646040d929f4cf11538e67e6e53f31f0a1cdfdf1c4dcbaa2b7aaf8",
+        "model": f"{OLLAMA_STORE}/blobs/sha256-{OLLAMA_BLOBS[0]}",
+        "files": [_file(f"{OLLAMA_STORE}/manifests/registry.ollama.ai/library/smollm2/135m", f"{OLLAMA}/manifests/135m",
+                        "9077fe9d2ae1a4a41a868836b56b8163731a8fe16621397028c2c76f838c6907")] +
+                 [_file(f"{OLLAMA_STORE}/blobs/sha256-{d}", f"{OLLAMA}/blobs/sha256:{d}", d) for d in OLLAMA_BLOBS],
+    },
+    "vllm": {          # vllm/vllm-openai-cpu:v0.16.0, the smallest release tag found; safetensors model
+        "image": "vllm/vllm-openai-cpu@sha256:db0fb9e4cb8068304a06291ca47f1bc033e51f76d676ae9e835393bb1d04e398",
+        "model": f"{SMOL_DIR}/model.safetensors",
+        "files": [_file(f"{SMOL_DIR}/model.safetensors", f"{SMOL}/model.safetensors",
+                        "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c"),
+                  _file(f"{SMOL_DIR}/config.json", f"{SMOL}/config.json"),
+                  _file(f"{SMOL_DIR}/tokenizer_config.json", f"{SMOL}/tokenizer_config.json")],
     },
 }
+OPTIONAL = {"vllm"}
 # drift: the SBOM of v0.5.1 is verified against the filesystem of v1.0.0 (the onnxruntime target)
 DRIFT_BASE = "mcr.microsoft.com/onnxruntime/server@sha256:7c1a6772f5a19e8c0bee16ebd0d5fc1d31c31b5d27dffe69957465044b830c70"
 DRIFT_TARGET = "onnxruntime"
@@ -209,7 +254,8 @@ def adapt_aisbom(doc: dict) -> list[dict]:
 
 def run_tool(image: str, mounts: list[tuple[Path, str, bool]], env: dict, cmd: list[str], timeout=1800) -> str | None:
     """Run a third-party tool in a container without network. Returns None on success, else a short reason."""
-    args = ["docker", "run", "--rm", "--network", "none", "--user", f"{os.getuid()}:{os.getgid()}"]
+    name = f"unibom-tool-{os.getpid()}-{random.randrange(10 ** 9)}"
+    args = ["docker", "run", "--rm", "--name", name, "--network", "none", "--user", f"{os.getuid()}:{os.getgid()}"]
     for src, dst, readonly in mounts:
         args += ["--mount", f"type=bind,source={src.resolve()},target={dst}" + (",readonly" if readonly else "")]
     for k, v in {"HOME": "/tmp", **env}.items():
@@ -217,6 +263,7 @@ def run_tool(image: str, mounts: list[tuple[Path, str, bool]], env: dict, cmd: l
     try:
         r = subprocess.run(args + [image, *cmd], capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
         return f"timed out after {timeout} s"
     return None if r.returncode == 0 else f"exit {r.returncode}: {(r.stderr or r.stdout)[-300:]}"
 
@@ -263,6 +310,23 @@ def tools() -> None:
         print(f"installed {name} into {d}")
 
 
+def add_files(files: list[dict], download: Path, rootfs: Path) -> list[dict]:
+    """Download each file into its own fresh directory, check the digest, then copy it into the root filesystem."""
+    download.mkdir(parents=True)
+    added = []
+    for i, f in enumerate(files):
+        tmp = download / str(i)
+        sh("curl", "-fsSL", "-H", "Accept: application/vnd.docker.distribution.manifest.v2+json, */*",
+           "-o", str(tmp), f["url"])
+        digest = sha256(tmp)
+        if f["sha256"] and digest != f["sha256"]:
+            sys.exit(f"refusing: {f['url']} does not have the pinned SHA-256")
+        (rootfs / f["path"]).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(tmp, rootfs / f["path"])
+        added.append({"path": f["path"], "url": f["url"], "sha256": digest})
+    return added
+
+
 def prepare(name: str) -> None:
     work = WORK / name
     if (work / "provenance.json").exists():
@@ -280,16 +344,8 @@ def prepare(name: str) -> None:
     rootfs = bundle / "rootfs"
     info = {"image": t["image"], "unpack": export_image(t["image"], rootfs)}
 
-    download = work / "download"
-    download.mkdir()
-    model = download / t["model_url"].rsplit("/", 1)[1]
-    sh("curl", "-fsSL", "-o", str(model), t["model_url"])
-    if sha256(model) != t["model_sha256"]:
-        sys.exit("refusing: the downloaded model does not have the pinned SHA-256")
-    rel = f"opt/models/{model.name}"
-    (rootfs / "opt/models").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(model, rootfs / rel)
-    info["model"] = {"url": t["model_url"], "sha256": t["model_sha256"], "path": rel, "added_by": "us, not part of the image"}
+    info["model"] = {"path": t["model"], "added_by": "us, not part of the image",
+                     "files": add_files(t["files"], work / "download", rootfs)}
 
     bom = bundle / "bom"
     bom.mkdir()
@@ -298,7 +354,7 @@ def prepare(name: str) -> None:
     (bom / "cbom.cdx.json").write_text(sh("docker", "run", "--rm", "--network", "none", "--mount",
                                           f"type=bind,source={rootfs.resolve()},target=/scan,readonly",
                                           THEIA, "dir", "/scan", "--spec-version", "1.6"))
-    aibom, source = third_party_aibom(rootfs, rel)
+    aibom, source = third_party_aibom(rootfs, t["model"])
     (bom / "aibom.cdx.json").write_text(json.dumps(aibom, indent=1))
     info["bom_tools"] = {"sbom": f"syft {syft_version()}",
                          "cbom": "cbomkit-theia " + sh("docker", "image", "inspect", THEIA, "--format", "{{.Id}}").strip(),
@@ -442,21 +498,32 @@ def check_frozen() -> str:
     return git("rev-parse", f"{FREEZE_TAG}^{{commit}}").stdout.strip()
 
 
+def recognised(work: Path, evidence) -> dict:
+    """For each file we added: the model format UniBOM saw in it, or None if it did not treat it as a model."""
+    models = {m.path: m.fmt for m in evidence.models}
+    added = json.loads((work / "provenance.json").read_text())["model"].get("files", [])
+    return {f["path"]: models.get(f["path"]) for f in added}
+
+
 def run() -> None:
     commit = check_frozen()
     if (OUT / "real_images.json").exists():
         sys.exit("refusing: the real images were already evaluated (run-once rule)")
-    missing = [n for n in [*TARGETS, "drift-base"] if not (WORK / n / "provenance.json").is_file()]
+    ready = {n for n in [*TARGETS, "drift-base"] if (WORK / n / "provenance.json").is_file()}
+    missing = [n for n in [*TARGETS, "drift-base"] if n not in ready and n not in OPTIONAL]
     if missing:
         sys.exit(f"prepare these first: {', '.join(missing)}")
+    from unibom.extract import scan
     from unibom.verify import verify
 
-    res, findings = {"rules_frozen_commit": commit, "images": {}}, []
-    for name in TARGETS:
+    tested = [n for n in TARGETS if n in ready]
+    res, findings = {"rules_frozen_commit": commit, "not_tested": [n for n in TARGETS if n not in ready], "images": {}}, []
+    for name in tested:
         rep = verify(WORK / name / "bundle", None, REF_DATE)
         res["images"][name] = {"provenance": json.loads((WORK / name / "provenance.json").read_text()),
                                "verify_s": round(rep.runtime_s, 2), "summary": rep.summary(),
-                               "by_class": dict(sorted(Counter(f"{f.cls} {f.status}" for f in rep.findings).items()))}
+                               "by_class": dict(sorted(Counter(f"{f.cls} {f.status}" for f in rep.findings).items())),
+                               "added_files": recognised(WORK / name, scan(WORK / name / "bundle/rootfs"))}
         findings += [{"image": name, "class": f.cls, "status": f.status, "subject": f.subject, "message": f.message}
                      for f in rep.findings]
     sample = audit_sample(findings)
@@ -468,7 +535,7 @@ def run() -> None:
         w = csv.DictWriter(fh, FIELDS)
         w.writeheader()
         w.writerows(sample)
-    extra = {"drift": drift(), "mutations": [m for name in TARGETS for m in mutations(name)]}
+    extra = {"drift": drift(), "mutations": [m for name in tested for m in mutations(name)]}
     (OUT / "real_drift_mutations.json").write_text(json.dumps(extra, indent=1))
     print(json.dumps({n: v["summary"] for n, v in res["images"].items()}, indent=1))
     print(json.dumps(extra, indent=1))

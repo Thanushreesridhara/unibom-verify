@@ -163,3 +163,21 @@ Version notes added to external-data findings:
 - CVE-2026-34445 (attribute injection through `ExternalDataInfo`, onnx before 1.21.0) is not a path traversal. It is mentioned in the finding text, never changes a status, and the `external_data` keys themselves are not inspected.
 
 Test split: stratified (`bench.generate --stratified`). Every stratum in `STRATA` appears at least 3 times, 15 of 60 bundles are clean. One variant is deliberately uncovered: a 1024-bit DH group (`C06/dh1024`, test split only).
+
+### Two false-positive fixes made before the v5 freeze
+
+Both were found on synthetic and probe data, before any real image was evaluated.
+
+1. **ONNX weights stored as `*.bin`** were parsed as a pickle and reported as an undeclared model (C03 CONFIRMED). Seen in a synthetic dev case. Now a `.bin` file that an ONNX model references as external data is treated as part of that model, **only if** it contains no pickle opcode that imports anything. A referenced `.bin` that does is still reported (C03, and C13 if the import is dangerous).
+2. **Runtimes that are not packages.** "AI-BOM runtime is not listed in the SBOM" (C09) is now REVIEW instead of CONFIRMED for `llama.cpp` and `ollama`. This one was **anticipated from tool behaviour**, not observed as an error: probing cdxgen on synthetic model files showed that it declares the runtime `llama.cpp`, and a package-based SBOM tool is not expected to list a compiled binary.
+
+## Real-artifact plan (declared before any real image was evaluated)
+
+`scripts/real_images.py`, run once after the v5 freeze. A case study of a few images: it shows how extraction behaves and what false positives occur, not how common problems are.
+
+1. llama.cpp server image with a small GGUF model; Microsoft's ONNX Runtime server v1.0.0 (old and no longer maintained) with a small ONNX model.
+2. Ollama image with `smollm2:135m`, downloaded as manifest and blobs; nothing is run.
+3. vLLM CPU image with a small safetensors model; filesystem export only. Dropped and listed as untested if not unpacked by Saturday 12 December 2026, 10:00 Berlin.
+4. Drift pair: SBOM of ONNX Runtime server v0.5.1 against the filesystem of v1.0.0 (ground truth from package metadata, so it tests plumbing). Mutation tests on the real BOMs are semi-synthetic.
+
+About 30 findings, stratified over images and classes, are audited by one author (not blinded). No recall or real-world precision is claimed. Every finding is reported as found, including detection gaps; rules are not changed, and any later fix is labelled post-hoc.
