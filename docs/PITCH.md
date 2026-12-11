@@ -1,67 +1,75 @@
-# Pitch: UniBOM-Verify (video, target 4:30, 8 slides)
+# Pitch: UniBOM-Verify (video, target 4:40, 9 slides)
 
-Use the official hackathon Google Slides template. Spoken script at about 130 words per minute. Every number below
-comes from `results/` (synthetic test split: 60 bundles, 94 ground-truth findings; real-firmware and evasion results in `results/`). Say "synthetic benchmark" out loud when you show results.
+Use the official hackathon Google Slides template. Spoken script at about 130 words per minute. Every number comes from
+`results/`: synthetic results from `v5/test/`, EMBA from `emba/`, real images from `v5/`, post-hoc and unseen-image
+results from `v6-posthoc/` and `v7-posthoc/`, OpenWrt from `real_firmware_v*.json`, evasion from `v4/evasion.md`.
 
 ---
-## Slide 1: The problem (0:00-0:35)
-- BOMs are declarations, not evidence
-- Software, crypto and AI components all need one
-- Nobody checks them against the device
+## Slide 1: The problem (0:00-0:25)
+- A bill of materials is a claim
+- Software (SBOM), cryptography (CBOM), AI models (AI-BOM)
+- Is it true for the device?
 
-**Script.** Every connected device should come with bills of materials: an SBOM for software, a CBOM for cryptography, and an AI-BOM for models. But a bill of materials is only a claim. Generators build it from metadata, and almost nobody checks whether the digest, the version, the key size or the runtime it lists is really on the device. I'm Thanushree, and this is UniBOM-Verify.
+**Script.** Connected devices come with bills of materials: for software, for cryptography, and for AI models. But a bill of materials is only a claim. The question is whether it is true for the device in front of you. I'm Thanushree, and this is UniBOM-Verify, built with Guru Karthik.
 
-## Slide 2: What is missing today (0:35-1:05)
-- Tools check one BOM at a time
-- Contradictions between BOMs stay invisible
-- Example: CBOM says TLS 1.3, SBOM lists OpenSSL 1.0.2
-- G7 agencies recommend what an AI SBOM should include; we check whether values are true (6 of 50 elements, mostly in part)
+## Slide 2: A contradiction nobody sees (0:25-0:50)
+- CBOM: the device uses TLS 1.3
+- SBOM: it ships OpenSSL 1.0.2
+- Each file is valid; together they are impossible
 
-**Script.** Today the three BOMs are checked in isolation, if at all. A schema validator checks only structure. So when a CBOM says TLS 1.3 and the SBOM lists OpenSSL 1.0.2, each file looks fine alone, and the contradiction slips through.
+**Script.** Here is an example. The CBOM says the device uses TLS 1.3. The SBOM says it ships OpenSSL 1.0.2, which cannot do TLS 1.3. Each file passes a schema check. Only reading both shows that something is wrong.
 
-## Slide 3: Approach (1:05-1:45)
-- Unpacked device filesystem plus three CycloneDX 1.6 BOMs
-- Extract evidence, normalise, check each BOM against the device; one cross-BOM check
-- Static only: no model is ever loaded or executed
+## Slide 3: How it works (0:50-1:20)
+- Evidence from the unpacked filesystem, static only
+- Each BOM against the device, and against each other
+- CONFIRMED, REVIEW or UNVERIFIABLE
 
-**Script.** UniBOM-Verify takes an unpacked device filesystem and the three CycloneDX BOMs. It extracts static evidence: packages, binary version strings, model headers, certificates and configuration. It normalises names and versions and checks each BOM against the evidence. One check, a TLS claim in the CBOM against the OpenSSL version in the SBOM, reads two BOMs. Pickle files are only scanned, never loaded.
+**Script.** The tool reads the unpacked filesystem: packages, binaries, model files, certificates and configuration. Nothing is executed and no model is loaded. It compares each BOM with that evidence and the BOMs with each other. Every finding says how sure it is: confirmed, needs review, or unverifiable, when the evidence cannot be read.
 
-## Slide 4: Taxonomy and honesty about automation (1:45-2:25)
-- 17 fault classes, plus an informational list of quantum-vulnerable crypto
-- CONFIRMED: deterministic evidence
-- REVIEW: needs a person. UNVERIFIABLE: evidence not accessible
+## Slide 4: Synthetic benchmark (1:20-2:00)
+- Rules frozen, then a new test split run once
+- 100 of 103 faults found, 0 false positives
+- Classes other tools can report: 57 of 60, baselines combined 16 of 60
 
-**Script.** We define seventeen fault classes, from missing components and weak crypto to unsafe pickles. An eighteenth, informational class lists every RSA, elliptic-curve and Diffie-Hellman asset for post-quantum migration planning. It does not say those algorithms are broken today. Every finding carries a status. Confirmed means deterministic evidence. Review means a human should look. Unverifiable means the evidence is encrypted or opaque, and we say so instead of guessing. One check reads two BOMs, which no single-BOM tool can make.
+**Script.** We tested on a synthetic benchmark that we wrote ourselves. The rules were frozen with a git tag before the test split was generated, and run once. UniBOM-Verify found one hundred of one hundred and three planted faults, with no false positives. The three misses are one variant we deliberately left uncovered. In the classes that existing tools can report at all, it found fifty-seven of sixty. Syft, picklescan and a crypto script combined found sixteen.
 
-## Slide 5: Benchmark and baselines (2:25-3:05)
-- Seeded synthetic benchmark, ground truth, dev/test split
-- Rules frozen by git tag before the test split; revised after real firmware exposed failures, then frozen again
-- Baselines: Syft diff, Grype, picklescan, crypto stand-in
+## Slide 5: Existing tools and router firmware (2:00-2:30)
+- EMBA: 6 of 27 component faults, the same as Syft
+- OpenWrt version drift: 81 of 81, EMBA with a diff too
+- First rules found 0 of 45 injected faults; fixed rules 45 of 45
 
-**Script.** We built a seeded synthetic benchmark with ground truth. Rules were developed on a dev split, frozen with a git tag, and tested once. They then failed on real OpenWrt firmware, so we fixed them, froze the revised rules under a new tag, and ran a fresh test split once. Baselines are Syft plus a diff, Grype, picklescan, a crypto stand-in we wrote, and their union. Everything here is synthetic.
+**Script.** The firmware analyser EMBA found six of twenty-seven component faults, the same as Syft. On real OpenWrt router firmware, EMBA does as well as we do at reading packages: both find all eighty-one version differences. Our first rules found none of forty-five injected faults there. After fixing that, they find all forty-five, but we tuned them on those images.
 
-## Slide 6: Results (3:05-3:50)
-- Synthetic split, comparable classes: UniBOM 51 of 51, baselines combined 27 of 51
-- Real OpenWrt: first rules 0 of 45 injected faults, revised (tuned on it) 45 of 45
-- Held-out Ubuntu Base image: 0 false alarms on 101 packages
+## Slide 6: Real AI images, where it failed (2:30-3:05)
+- Four public images, frozen rules, run once
+- vLLM: 1294 of 1304 "model missing" alarms were lines of source code
+- Only 1 of 5 package updates noticed
 
-**Script.** On a fresh synthetic split, in the classes where a baseline can emit findings, UniBOM-Verify finds fifty-one of fifty-one, with a ninety-five percent interval from 0.93 to 1.00. The union of Syft, picklescan and our crypto stand-in finds twenty-seven of fifty-one, interval 0.40 to 0.66. Now the real data. Our first frozen rules found none of the injected faults on real OpenWrt firmware. We fixed the causes, so the revised rules find eighty-one of eighty-one version differences and forty-five of forty-five injected faults, but we tuned them on those failures. On one held-out Ubuntu Base image, a Debian-family system, they raised zero false alarms on one hundred and one packages. On OpenWrt, verification takes under a fifth of a second and about forty megabytes; Syft generates an SBOM instead, so that is not a like-for-like comparison. Five of seven development evasion cases are caught, and we tuned on those too.
+**Script.** Then we ran the frozen rules on four public AI server images. This is where it failed. On vLLM, a third-party generator listed lines of source code as AI models, and we reported them as missing: twelve hundred and ninety-four false alarms. And between two versions of an image, we noticed only one of five package updates.
 
-## Slide 7: Demo, one cross-BOM finding (3:50-4:15)
-- `python -m unibom verify examples/dev-0001`
+## Slide 7: Audit, fixes, and an unseen image (3:05-3:45)
+- Manual audit: 0 of 19 sampled vLLM alarms were right
+- Fixes made afterwards: those alarms fell from 1304 to 10
+- Unseen image: 6 of 6 audited findings true, all of low value
+
+**Script.** We audited a sample by hand: none of the nineteen sampled vLLM alarms was right. We then fixed the causes. Those alarms fell from thirteen hundred and four to ten. This was done after seeing the data, and nine of the ten left were still wrong, so we fixed those too. Then we froze the rules again and tried one image they had never seen. All six audited findings were true, but none was very useful, such as old root certificates.
+
+## Slide 8: Demo (3:45-4:10)
+- `python -m unibom verify examples/dev-0001 --advisories bench/advisories.json`
 - C14: CBOM claims TLS 1.3, SBOM lists OpenSSL 1.0.2u
-- Disappears with `--no-cross`
+- With `--no-cross` the finding disappears
 
-**Script.** Here is the demo. We run one command on an example device. The report flags a cross-BOM contradiction: the CBOM claims TLS 1.3, while the SBOM lists OpenSSL 1.0.2. Switch off the cross-BOM rules and this finding disappears. The exit code is non-zero on confirmed findings, so it can gate a CI pipeline.
+**Script.** One command checks an example device. It reports the contradiction between the CBOM and the SBOM. Switch off the cross-BOM checks and the finding disappears. The exit code is non-zero, so it can stop a release in a build pipeline, and it can write SARIF for code-scanning tools.
 
-## Slide 8: Limits, impact, call to action (4:15-4:30)
-- Synthetic benchmark; unpacked rootfs; static only
-- Real files: three OpenWrt images, three public models, a Debian image; one firmware family
-- Open source, MIT: add devices, formats and rules
+## Slide 9: Limits and use (4:10-4:40)
+- Synthetic benchmark; an earlier version (v4) caught 1 of 8 evasion tricks
+- Static only: encrypted or opaque content stays unverified
+- Open source (MIT): for vendors, auditors, buyers
 
-**Script.** The limits: the benchmark is synthetic, so this is not a real-world detection rate. Our extractors matched sha256sum and the official readers on three public models, and Syft's package list on a Debian Python image. That is a small sample. Manufacturers, auditors and buyers could run this on every release. It exports a CycloneDX VEX document and is open source under MIT. Add your own device, format or rule.
+**Script.** The limits. Our benchmark is synthetic, so these are not detection rates on real devices. An earlier version of the rules, version four, caught only one of eight tricks designed to evade it; we did not repeat that test on the current version. Encrypted content stays unverified. Vendors, auditors and buyers can use it to ask not just whether a BOM exists, but whether it is true. It is open source.
 
 ---
 ## Recording notes
-- Script is about 586 words (about 4.5 minutes at 130 words per minute), measured on the script lines; the limit is 5:00.
+- Keep to 5:00. If you run long, shorten slide 8 by recording the command output beforehand.
 - Do not say "detection rate on real devices". Do not call the crypto baseline an existing tool.
+- "Post-hoc" results (slide 7) were obtained after seeing the data; say so.
