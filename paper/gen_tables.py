@@ -113,9 +113,21 @@ def cell(a, c):
     return f"{x['tp']}/{x['n']}" + (f" ({x['low']})" if x["low"] else "")
 
 
+def auditable(findings):
+    return sum(f["status"] != "UNVERIFIABLE" and f["class"] not in ("C08", "C15") for f in findings)
+
+
+drawn = [sum(x["n"] for x in a.values()) for a in audits]
+pool = [auditable(J(p)["findings"]) for p in (V5 / "real_images.json", RR / "v6-posthoc" / "real_images.json",
+                                               RR / "v7-posthoc" / "unseen_piper.json")]
+assert drawn[0] < pool[0] and drawn[1:] == pool[1:], "the caption says: a sample, then everything, then everything"
 T = ["\\begin{table}[t]\\caption{Manual audit of sampled findings on real images: true statements / audited; in "
      "brackets, how many of the true ones are of low value (for example an old root certificate). One author, not "
-     "blinded; rubric written by the tool's developer. The samples are stratified, so no overall rate is given.}\\label{tab:audit}",
+     "blinded; rubric written by the tool's developer. Auditable: \\textsc{confirmed} and \\textsc{review} findings "
+     "except C08 and C15. "
+     f"Held out: a seeded random sample of {drawn[0]} of {pool[0]}, stratified by image and class (at least one per "
+     f"stratum). Post-hoc: all {drawn[1]} auditable findings of the re-run. Unseen image: all {drawn[2]}. "
+     "No overall rate is given.}\\label{tab:audit}",
      "\\footnotesize\\begin{tabular}{@{}lccc@{}}\\toprule", "Class & Held out & Post-hoc & Unseen image\\\\\\midrule"]
 for c in sorted(set().union(*audits)):
     T.append(f"{c} & " + " & ".join(cell(a, c) for a in audits) + "\\\\")
@@ -190,6 +202,14 @@ N.update({"emTP": sum(es["per_class"][c]["tp"] for c in scope), "emFP": sum(es["
 cv = J(RR / "real_coverage.json")
 owc = [100 * v["CONFIRMED"] / sum(v.values()) for k, v in cv.items() if k.startswith("openwrt")]
 N.update({"cvOwLo": f"{min(owc):.0f}", "cvOwHi": f"{max(owc):.0f}", "uFPR": f(u["fpr_bundle_class"])})
+
+# Shape of the stratified synthetic split
+strata = J(R / "strata_test.json")
+assert len(set(strata.values())) == 1
+sys.path.insert(0, str(HERE.parent))
+from bench.generate import CLEAN_BUNDLES  # noqa: E402
+N.update({"bundles": u["n_bundles"], "clean": CLEAN_BUNDLES, "faulty": u["n_bundles"] - CLEAN_BUNDLES,
+          "strata": len(strata), "perStratum": next(iter(strata.values()))})
 
 write("numbers.tex", [f"\\newcommand{{\\n{k}}}{{{v}}}" for k, v in N.items()])
 for k, v in N.items():
