@@ -22,6 +22,70 @@ flowchart LR
 More diagrams (code modules, the steps of one run, cross-BOM checks, pipeline use, evaluation):
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Results (current rules: v5)
+**Synthetic** test split, 60 generated bundles, rules frozen before the split was generated, run once
+(`results/v5/test/`):
+
+| | Found | False positives | Missed |
+|---|---|---|---|
+| UniBOM-Verify | 100 of 103 | 0 | 3 (1024-bit DH groups, left uncovered on purpose) |
+| Union of Syft+diff, picklescan and a crypto stand-in | 16 of 103 | 0 | 87 |
+
+On the classes those baselines can report at all: 57 of 60 against 16 of 60. EMBA's SBOM, diffed like Syft's, finds 6 of
+the 27 component faults (C01-C03), the same number as Syft (`results/emba/`). These figures show agreement with a benchmark
+written by the author of the rules, not detection rates on real devices.
+
+**Real files** (case studies, not rates):
+- Four public AI container images, v5 rules run once (`results/v5/real_images_summary.md`): many false positives, mostly
+  1294 of 1304 "declared model missing" findings on vLLM, which came from AI-BOM entries that point to a line of source
+  code. Only 1 of 5 package changes between two image versions was noticed (Ubuntu revision suffixes are ignored).
+- After fixes derived from those images (**post-hoc**), and on one image not seen before (Piper): `results/v6-posthoc/`,
+  `results/v7-posthoc/`.
+- OpenWrt firmware (rules v2, tuned on these images): 81 of 81 version differences, 45 of 45 injected faults
+  (`results/real_firmware_v2.md`). EMBA with a diff also finds the 81 of 81.
+- An earlier version of the rules (v4) was tried on 8 evasion cases and caught 1 (`results/v4/evasion.md`). This was not
+  repeated for v5.
+
+## Result folders, versions and tags
+| Folder | What it is |
+|---|---|
+| `results/v5/` | **Current held-out results**: synthetic test split (seeds 4000-4059), real container images, manual audit |
+| `results/v6-posthoc/` | **Post-hoc**: after a first round of false-positive fixes made *because of* the v5 real-image audit |
+| `results/v7-posthoc/` | **Post-hoc**: after a second round, plus one unseen image run once with these rules |
+| `results/emba/` | Comparison with the firmware analyser EMBA |
+| older files and folders | Earlier rule versions, kept as history (see `results/README.md`) |
+
+**Post-hoc** means the rules were changed after seeing the results they are meant to improve, so those numbers are not a
+held-out evaluation. The v5 results stay as they came out. The code in `unibom/` on `main` includes the post-hoc fixes.
+
+| Git tag | Marks |
+|---|---|
+| `rules-frozen` | v1 rules, before the first test split |
+| `rules-frozen-v2` | v2, after failures on real firmware |
+| `rules-frozen-v3` | no rule change; frozen again before the held-out Ubuntu image |
+| `rules-frozen-v4` | v4, before its test split |
+| `rules-frozen-v5` | **v5, the held-out results above** |
+| `posthoc-v6` | code that produced `results/v6-posthoc/` |
+| `rules-frozen-v7` | second round of fixes, frozen before the unseen image |
+| `posthoc-v7` | code and script that produced the unseen-image run in `results/v7-posthoc/` |
+
+## Reproduce the results
+The v5 results belong to the v5 code, so check out that tag first:
+```bash
+git checkout rules-frozen-v5
+python -m bench.generate --out bench/data_v5 --stratified --dev 60 --test 60 --test-start 4000   # synthetic benchmark
+python -m bench.evaluate --split test --data bench/data_v5 --out results_repro --tag rules-frozen-v5
+git checkout main
+```
+On `main`:
+```bash
+python -m pytest -q                  # unit tests
+python paper/gen_tables.py           # paper tables and numbers from results/
+cd paper && latexmk -pdf paper.tex   # the paper
+```
+`bench.evaluate --split test` refuses to run if `unibom/` or `bench/generate.py` differ from the given tag, and refuses to
+overwrite an existing test result (the run-once rule). Running into a fresh directory is a reproduction, not a new result.
+
 ## Install
 ```bash
 python -m venv .venv && . .venv/bin/activate        # or: uv venv .venv
@@ -34,12 +98,15 @@ Baselines need [Syft](https://github.com/anchore/syft) and [Grype](https://githu
 | Baseline | Version | Invocation / configuration |
 |---|---|---|
 | B1 Syft + diff | Syft 1.57.2 | `syft dir:<rootfs> -o cyclonedx-json -q`; the diff reads only `pypi` and `deb` components against the SBOM (`bench/baselines.py`, `b1_syft_diff`); normalised and raw variants |
-| B2 Grype | Grype 0.122.1 | `grype sbom:<syft sbom> -o json -q`; real vulnerability data. The database snapshot of the committed run was not recorded; one checked on 2026-12-09 was schema v6.1.10, built 2026-12-09T06:24:53Z, so Grype counts can differ on re-runs |
+| B2 Grype | Grype 0.122.1 | `grype sbom:<syft sbom> -o json -q`; real vulnerability data. The v5 run used a database built 2026-12-10, so Grype counts can differ on re-runs |
 | B3 picklescan | 1.0.5 (`requirements.txt`) | `scan_file_path` on files with extension `.pt .pth .pkl .ckpt .bin` |
 | B4 crypto stand-in | this repo | plain script, not an existing tool |
 | B0 schema | `cyclonedx-python-lib` (pinned in `requirements.txt`) | strict JSON validation against CycloneDX 1.6 |
 | extra: ModelScan | 0.8.8 (`pip install modelscan`) | `modelscan scan -p <file copy named .pkl> -r json` (its PyTorch scanner skips raw pickle streams under `.pt`/`.bin` names) |
 | extra: sbomqs | v2.1.4 (release binary) | `sbomqs score --json <sbom>` |
+| extra: CBOMkit-theia | 1.3.0 (Docker) | `scripts/theia_baseline.py` |
+| extra: EMBA | 2.0.5 (Docker) | static SBOM modules only, `scripts/emba_compare.py` |
+
 `python scripts/extra_baselines.py` runs the two extra baselines (needs `modelscan` and `sbomqs` on PATH).
 
 ## Quick start
@@ -52,62 +119,24 @@ least one `CONFIRMED` finding (usable as a CI gate), 0 means none. `examples/` h
 and a sample report (`dev-0001-report.md` / `.json`): the CBOM claims TLS 1.3 while the SBOM lists OpenSSL 1.0.2u, a cross-BOM
 contradiction (C14) that neither BOM shows on its own.
 
-## Reproduce the results (one command each)
-```bash
-python -m bench.generate --out bench/data --dev 60 --test 60     # seeded synthetic benchmark (dev 0-59, test 1000-1059)
-python -m pytest -q                                              # per-class tests, clean bundles, CycloneDX 1.6 validation
-python -m bench.evaluate --split dev --out results/dev           # dev split (rule development)
-git tag                                                          # rules-frozen marks the frozen rules
-python -m bench.evaluate --split test --out results_repro        # test split: UniBOM, ablations, baselines B0-B5
-python paper/gen_tables.py                                       # paper tables from results/*.json
-python scripts/real_check.py                                     # real models + python:3.12-slim rootfs vs Syft (needs network, Docker)
-```
-`results/summary.md`, `results/error_analysis.md` and `results/*_test.json` are the committed outputs of the one official test run.
-`bench.evaluate --split test` refuses to run unless the tag `rules-frozen` is an ancestor of HEAD and `unibom/` and
-`bench/generate.py` are unchanged since the tag; it also refuses to overwrite an existing test result in the same output
-directory (the run-once rule). Re-running into a fresh directory is a reproduction, not a new experiment.
-Headline (committed results, synthetic test split, 60 bundles, 100 ground-truth findings): UniBOM-Verify 99 TP, 0 FP, 1 FN
-(the miss is a generator inconsistency, see `results/error_analysis.md`); union of single-domain baselines 24 TP.
-
-## v2 (rules frozen at tag `rules-frozen-v2`)
-v1 was frozen first and then stress-tested on real OpenWrt firmware and on hand-built evasion cases; the failures
-(no opkg reader; generic components without a path reported as missing; unnamed pickle/ONNX models not found) were
-fixed in v2, which has its own tag and a fresh test split (seeds 2000-2059, generated after the freeze, run once).
-Everything below is in `results/` and every number comes from `python -m bench.evaluate`, `scripts/real_firmware.py`
-and `python -m bench.adversarial`. The benchmark is synthetic and written by the same author as the rules, so the
-perfect scores below show that the rules agree with the generator, not that they would score 1.0 on real devices.
-
-- On the classes a baseline can emit (C01-C03, C05-C07, C13; 51 test findings) UniBOM-Verify finds 51 and the union of baselines 27 (95% Wilson recall intervals [0.93, 1.00] and [0.40, 0.66]; `results/v2/test/comparable_classes.md`). Held-out Ubuntu Base image (Debian family, tag `rules-frozen-v3`): 0 false alarms on 101 packages (`results/heldout_v3.md`).
-- Synthetic v2 test split (60 bundles, 94 ground-truth fault findings): UniBOM-Verify 94 TP, 0 FP, 0 FN; union of
-  baselines B0-B5 27 TP (`results/v2/test/summary_test.md`). Informational C15 findings are reported separately
-  (376 TP, 0 FP, 0 FN).
-- Real OpenWrt firmware (3 public images, unpacked with `unibom/unpack.py`; small sample, not a detection rate): on a
-  mutated real SBOM v1 found 0 of 45 injected faults and 0 of 81 version-drift differences, v2 finds 45 of 45 and 81 of 81
-  with 0 false positives (`results/real_firmware_v1.md`, `results/real_firmware_v2.md`).
-- Adversarial BOMs (`results/adversarial_v2.md`): 5 of 7 evasion cases detected (v1: 0 of 7). The two misses, a
-  provenance lie with a matching digest and a package hidden from both the package database and the SBOM, cannot be
-  detected by static offline checks and are documented as limits.
-- `--emit-vex FILE` writes the C04 findings as a CycloneDX 1.6 VEX document (state `in_triage`: presence only, no
-  reachability claim). `docs/CONTROL_MAPPING.md` maps finding classes to published guidance; it is not a compliance claim.
-- C15 (v2) is an informational finding for quantum-vulnerable public-key crypto (RSA, EC, DH) in certificates,
-  configuration and the CBOM, with an "RSA/PQC exposure summary" per device. It is migration-planning information and
-  does not claim that these algorithms are broken today. The v1 class C15 (CBOM post-quantum claim vs TLS config) is C18 in v2.
-
+## Repository layout
 ```
 unibom/    verifier: model.py (findings, classes), extract.py (evidence), bomio.py (CycloneDX readers),
-           normalize.py, verify.py (all rules), __main__.py (CLI)
+           normalize.py, verify.py (all rules), unpack.py, sarif.py, vex.py, __main__.py (CLI)
 bench/     generate.py (synthetic benchmark + ground truth), baselines.py (B0-B5), evaluate.py, advisories.json (synthetic)
-tests/     test_rules.py (per class, clean bundles, schema), test_fixes.py (rule unit tests), smoke_check.py
-scripts/   real_check.py        paper/  paper.tex + tables generated from results/
-results/   committed outputs    examples/  sample bundle and report        docs/  SPEC.md, paper outline, pitch script
+tests/     unit tests per rule, clean bundles, CycloneDX 1.6 and SARIF schema checks
+scripts/   real-image runs, EMBA and other comparisons, audit reports
+paper/     paper.tex, references.bib, tables generated from results/
+results/   committed outputs      examples/  sample bundle and report      docs/  architecture, spec, pipeline use
 ```
 
-## Taxonomy (17 classes, see `docs/SPEC.md`)
-C01 missing component, C02 wrong version, C03 undeclared dependency/model, C04 vulnerable component (advisory list),
-C05 deprecated crypto, C06 weak key, C07 expired/self-signed certificate, C08 missing AI-BOM metadata, C09 model/runtime
-inconsistency (cross-BOM), C10 model claim vs file, C11 unverifiable provenance, C12 licence, C13 code-executing pickle,
-C14 CBOM inconsistent with device/SBOM (cross-BOM), C15 quantum-vulnerable public-key crypto (informational), C18 CBOM post-quantum claim vs TLS config (cross-BOM),
-C16 shadow AI model, C17 GGUF template/tokenizer/file-type claim.
+## Taxonomy: 18 classes (see `docs/SPEC.md`)
+17 fault classes and one informational class (C15). C01 missing component, C02 wrong version, C03 undeclared
+dependency/model, C04 vulnerable component (advisory list), C05 deprecated crypto, C06 weak key, C07 expired/self-signed
+certificate, C08 missing AI-BOM metadata, C09 model/runtime inconsistency, C10 model claim vs file, C11 unverifiable
+provenance, C12 licence, C13 unsafe model content, C14 CBOM inconsistent with device or SBOM, C15 quantum-vulnerable
+public-key crypto (informational, for migration planning), C16 shadow AI model, C17 GGUF template/tokenizer/file-type claim,
+C18 CBOM post-quantum claim contradicted. Some checks in C09, C13, C14 and C18 read two BOMs (cross-BOM).
 
 ## Baselines
 B0 CycloneDX schema validation; B1 Syft + diff (C01-C03, normalised and raw variants); B2 Grype on the Syft SBOM (C04,
@@ -133,7 +162,7 @@ format (for example SPDX), write a loader that returns the same `DSoft` / `DMode
 3. Add a test in `tests/test_fixes.py` that builds a minimal bundle with a version-less component and asserts
    `("C99", "pypi:foo")` is in the findings (see the helpers `bundle` and `found` there).
 4. For the benchmark, add `f_C99` to `bench/generate.py` (inject the fault, call `ctx.add_truth`), and include it in `FAULTS`.
-This C99 is only an illustration and is **not** part of the tool. Changing rules after a freeze tag (`rules-frozen`, `rules-frozen-v2`, `rules-frozen-v3`) invalidates the
+This C99 is only an illustration and is **not** part of the tool. Changing rules after a freeze tag (`rules-frozen*`) invalidates the
 frozen test protocol; tag a new freeze and start a new test split if you do.
 
 ## Use in CI
@@ -156,18 +185,13 @@ jobs:
 ```
 Example inputs for such a job are in `examples/dev-0001/bom/` (`sbom.cdx.json`, `cbom.cdx.json`, `aibom.cdx.json`, synthetic).
 
-## v3 additions (analysis scripts; no rule changes)
-`scripts/comparable_classes.py` (recall on classes a baseline can emit), `scripts/stats.py` (Wilson intervals, tested),
-`scripts/real_resources.py` and `scripts/real_coverage.py` (time, memory and entry coverage on real rootfs),
-`scripts/extra_baselines.py` (ModelScan, sbomqs) and `scripts/heldout_image.py` (one Ubuntu Base arm64 image, run once after tag
-`rules-frozen-v3`). Analyses: `results/baseline_error_analysis.md`, `results/cross_bom_ablation_analysis.md`.
-
 ## Limitations
-Synthetic benchmark written by the same author as the rules; the unpack step handles gzip, SquashFS and tar only; static analysis only; CycloneDX only (no
-SPDX); no TFLite or TensorRT parsing; encrypted or opaque content is `UNVERIFIABLE` by design; the advisory list is
-synthetic; weak DH groups and similar are not covered; real firmware was tried on three OpenWrt images (tuned on) and one held-out Ubuntu Base image; adversarial BOM authors beyond seven development cases and documentation as an
-evidence source were not evaluated. Pickle files are analysed with opcode scanning only and are never loaded.
-The real-artifact check (`results/real_check.md`) shows extraction works on real files, not detection rates.
+The benchmark is synthetic and written by the author of the rules. Static analysis only; CycloneDX only (no SPDX); no
+TFLite or TensorRT parsing; `.joblib` models and BOM signatures are not checked. Encrypted firmware cannot be unpacked
+(the unpack step handles tar.gz and SquashFS), and opaque content, such as a stripped binary without a version string, is
+`UNVERIFIABLE`. Ubuntu package revision updates are treated as the same version. Pattern checks can be evaded. The
+advisory list is synthetic. Real-file results are a handful of images with one unblinded auditor. Pickle files are scanned
+for opcodes and never loaded.
 
 ## Licence and citation
 MIT, see `LICENSE`. Citation metadata: `CITATION.cff`.
