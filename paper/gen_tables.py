@@ -211,6 +211,13 @@ from bench.generate import CLEAN_BUNDLES  # noqa: E402
 N.update({"bundles": u["n_bundles"], "clean": CLEAN_BUNDLES, "faulty": u["n_bundles"] - CLEAN_BUNDLES,
           "strata": len(strata), "perStratum": next(iter(strata.values()))})
 
+# G7 minimum elements for an SBOM for AI (python3 -m scripts.g7_mapping)
+g7 = J(RR / "g7" / "g7_totals.json")
+assert g7["by_class"]["REVIEW"] == 0 and sum(g7["by_class"].values()) == g7["elements"]
+N.update({"gsTotal": g7["elements"], "gsClusters": g7["clusters"], "gsAuto": g7["by_class"]["AUTOMATED"],
+          "gsPartial": g7["automated_only_in_part"], "gsDesign": g7["by_class"]["UNVERIFIABLE BY DESIGN"],
+          "gsNot": g7["by_class"]["NOT CHECKED"]})
+
 write("numbers.tex", [f"\\newcommand{{\\n{k}}}{{{v}}}" for k, v in N.items()])
 for k, v in N.items():
     print(k, v)
