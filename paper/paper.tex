@@ -11,11 +11,15 @@
 \affiliation{\institution{Technische Universit\"at Ilmenau}\country{}}
 \email{thanushree.sridhara@tu-ilmenau.de}
 
+\author{Guru Karthik Bolugudde Prabhakar}
+\affiliation{\country{}}
+\email{bpgurukarthik@gmail.com}
+
 \begin{abstract}
 A bill of materials is a claim. An SBOM, a CBOM and an AI-BOM can each be valid and still contradict the device or one another, for example a CBOM that claims TLS~1.3 next to an SBOM that lists OpenSSL~1.0.2.
 UniBOM-Verify is an open-source verifier for CycloneDX~1.6 that extracts static evidence from an unpacked IoT filesystem, checks all three BOMs against it and against each other, and labels every finding \textsc{confirmed}, \textsc{review} or \textsc{unverifiable}.
-On a synthetic benchmark, with rules frozen before the test split was generated, it finds \nuTP{} of \ngt{} injected faults with \nuFP{} false positives. In the classes that existing tools can report, it finds \ncmpU{} of \ncmpN{}, against \ncmpB{} for Syft, picklescan and a crypto script combined.
-On real container images the same frozen rules also produced many false positives, mostly because an AI-BOM generator listed lines of source code as models; we report these results, the manual audit and the later fixes separately.
+On a synthetic benchmark, with rules frozen before the test split was generated, it finds \nuTP{} of \ngt{} injected faults with \nuFP{} false positives. In the classes that existing tools can report, it finds \ncmpU{} of \ncmpN{}, against \ncmpB{} of \ncmpN{} for Syft, picklescan and a crypto script combined.
+On real container images the same frozen rules also produced many false positives, mostly because an AI-BOM generator listed lines of source code as models, and between two image versions they noticed only \nimgDrift{} of \nimgDriftN{} package changes; we report these results, the manual audit and the later fixes separately.
 The benchmark was written by the rules' author, so its scores show agreement with it, not detection rates on real devices.
 \end{abstract}
 \keywords{SBOM, CBOM, AI-BOM, CycloneDX, IoT supply chain, verification}
@@ -98,9 +102,9 @@ The BOM author is assumed to be mistaken or careless. An adaptive adversary who 
 \section{Benchmark and Methodology}
 The generator builds one device bundle per seed: a filesystem, three CycloneDX~1.6 BOMs and a ground-truth file. Devices are Debian-like or vendor-like and carry three models in different formats. Clean bundles contain harmless variations that naive diffing flags, and opaque components whose correct answer is \textsc{unverifiable}. All devices, versions and advisories are synthetic; advisory identifiers start with \texttt{SYN-}.
 
-\textbf{Protocol.} Rules are developed on a development split only, frozen with a git tag, and then run once on a freshly generated test split. Real firmware and evasion tests exposed failures, so this cycle was repeated. The synthetic numbers here come from the last held-out version (tag \path{rules-frozen-v5}, test seeds 4000--4059). That split is stratified (28 fault strata, 3 bundles each, and 15 clean bundles), so the class mix is chosen, and it contains one deliberately uncovered variant, a 1024-bit Diffie--Hellman group. The v5 rules were written after the results of the previous version had been seen.
+\textbf{Protocol.} Rules are developed on a development split only, frozen with a git tag, and then run once on a freshly generated test split. Real firmware and evasion tests exposed failures, so this cycle was repeated. The synthetic numbers here come from the last held-out version (tag \path{rules-frozen-v5}, test seeds 4000--4059). That split is stratified: of its \nbundles{} bundles, \nfaulty{} carry injected faults and \nclean{} are clean. The faults are drawn from \nstrata{} strata (fault variants), each placed in \nperStratum{} bundles, and a bundle can carry more than one. The class mix is therefore chosen, and it includes one deliberately uncovered variant, a 1024-bit Diffie--Hellman group. The v5 rules were written after the results of the previous version had been seen.
 
-\textbf{Metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth. We report precision, recall, F1, false-negative rate, false-positive rate over (bundle, class) pairs, status accuracy and wall-clock time. \emph{Comparable classes} are those at least one baseline can emit by design (C01--C03, C05--C07, C13).
+\textbf{Metrics.} A finding is a true positive if its (class, subject) pair is in the ground truth. Table~\ref{tab:overall} shows, for each tool, true and false positives, misses, precision, recall, false-negative rate and wall-clock time. F1, the false-positive rate over (bundle, class) pairs and status accuracy are given in the text for UniBOM-Verify. \emph{Comparable classes} are those at least one baseline can emit by design (C01--C03, C05--C07, C13).
 
 \textbf{Baselines.} B0 CycloneDX schema validation; B1 Syft~1.57.2 on the filesystem, diffed against the declared SBOM, with our normalisation or with exact matching; B2 Grype~0.122.1; B3 picklescan~1.0.5; B4 a crypto script written for this benchmark; B5 the union of B1, B3 and B4. B4 and B5 are constructed comparisons, not existing tools. We also ran EMBA~2.0.5, CBOMkit-theia~1.3.0, ModelScan~0.8.8 and sbomqs~2.1.4. We did not run FACT~\cite{factcore}, which we could not set up in an isolated environment.
 
@@ -136,18 +140,18 @@ These are case studies. They show how extraction behaves and where false positiv
 \textbf{One unseen image.} To test the fixed rules on something they were not derived from, we froze them and ran a speech-synthesis image used in smart-home assistants (Piper) once. The model was recognised, verification took \npiT{}~s, \npiMut{} of \npiMutN{} injected changes were detected, and all audited findings were true but of low value (old root certificates, deprecated hashes in the certificate store). A true statement is not necessarily a useful one.
 
 \section{Impact and Pipeline Fit}
-\textbf{Why verification is needed.} The EU Cyber Resilience Act requires manufacturers to draw up a machine-readable SBOM covering at least the top-level dependencies (Annex~I, Part~II, point~1), applies from 11~December 2027, and lets market surveillance authorities request the SBOM (Annex~VII, point~8)~\cite{cra2024}. In the US, section~524B(b)(3) of the Federal Food, Drug, and Cosmetic Act requires sponsors of certain premarket submissions for ``cyber devices'' to provide an SBOM~\cite{usc524b}, and Executive Order~14028 directed NIST to issue guidance that covers providing purchasers an SBOM~\cite{eo14028}. These provisions concern SBOMs, not CBOMs or AI-BOMs, and a required SBOM can still be wrong. A UniBOM-Verify report supports evidence for whether a BOM matches the device; it does not ensure compliance.
+\textbf{Why verification is needed.} The EU Cyber Resilience Act requires manufacturers to draw up a machine-readable SBOM covering at least the top-level dependencies (Annex~I, Part~II, point~1), applies from 11~December 2027 (Art.~71(2)), and lets a market surveillance authority obtain the SBOM on reasoned request where needed to check compliance (Annex~VII, point~8)~\cite{cra2024}. In the US, section~524B(b)(3) of the Federal Food, Drug, and Cosmetic Act requires sponsors of certain premarket submissions for ``cyber devices'' to provide an SBOM~\cite{usc524b}, and Executive Order~14028 directed NIST to issue guidance that covers providing purchasers an SBOM~\cite{eo14028}. These provisions concern SBOMs, not CBOMs or AI-BOMs, and a required SBOM can still be wrong. A UniBOM-Verify report supports evidence for whether a BOM matches the device; it does not ensure compliance.
 
 \textbf{Who could use it} (not yet tried with such users). \emph{Manufacturers} can fail a release in CI when BOMs no longer match the image. \emph{Auditors} can start from \textsc{confirmed} findings, spend time on \textsc{review} and report \textsc{unverifiable} items as not checked. \emph{Regulators} can test a manufacturer's SBOM against a product bought on the market, offline and without running its code. \emph{Enterprise buyers} can ask for a verification report at acceptance.
 
-\textbf{Pipeline fit.} For each firmware release a service such as SafeIoT would unpack the image, run one command on it and the vendor's BOMs, and store the JSON report; comparing reports between releases shows new contradictions. The tool runs offline, exits non-zero on a \textsc{confirmed} finding, and ships with a container file and a GitHub workflow. We have not integrated it with SafeIoT.
+\textbf{Pipeline fit.} For each firmware release a service such as SafeIoT would unpack the image, run one command on it and the vendor's BOMs, and store the report (JSON, or SARIF~2.1.0 for code-scanning tools); comparing reports between releases shows new contradictions. The tool runs offline, exits non-zero on a \textsc{confirmed} finding, and ships with a container file and a GitHub workflow. We have not integrated it with SafeIoT.
 
 \textbf{Domains.} The checks depend on how a device stores software, not on what it does. Linux devices with a supported package database (routers, gateways, many cameras, hubs and edge-AI boxes) are covered; we tested routers and AI container images only. Vendor builds without a package database are mostly \textsc{unverifiable}, and microcontroller firmware needs new readers.
 
 \textbf{AI transparency.} Of the 50 G7 minimum elements, device evidence supports checking 6, mostly in part; 33 are documentation claims that files on a device cannot confirm, and 11 could be checked but are not yet (Appendix~\ref{app:g7}).
 
 \section{Limitations and Ethics}
-The benchmark is synthetic and one author wrote both generator and rules. A suite of \nevN{} evasion cases written after an earlier freeze (v4) was mostly missed (\nevHit{} caught), for example a pickle inside a zip archive, a spoofed version string or a template that assembles forbidden names from pieces; it was not repeated for v5. Static checks cannot detect a BOM and a filesystem that were falsified consistently. A \texttt{.joblib} model is not read and is reported \textsc{unverifiable}. TFLite, TensorRT, SPDX and BOM signatures are not covered, and the advisory list is synthetic. The real-image work is a handful of images, with one unblinded auditor and no independent expert review.
+The benchmark is synthetic and one author wrote both generator and rules. A suite of \nevN{} evasion cases written after an earlier freeze (v4) was mostly missed (\nevHit{} caught), for example a pickle inside a zip archive, a spoofed version string or a template that assembles forbidden names from pieces; it was not repeated for v5. Static checks cannot detect a BOM and a filesystem that were falsified consistently. A \texttt{.joblib} model is not read and is reported \textsc{unverifiable}. Encrypted firmware cannot be unpacked, and a declared component inside a stripped or statically linked binary without a version string is \textsc{unverifiable}. Version comparison ignores Ubuntu revision suffixes, so between two real images only \nimgDrift{} of \nimgDriftN{} package changes was found. TFLite, TensorRT, SPDX and BOM signatures are not covered, and the advisory list is synthetic. The real-image work is a handful of images, with one unblinded auditor and no independent expert review.
 
 \textbf{Ethics.} All inputs are synthetic or public. Model files are never loaded, nothing from an image is executed, and no real system was scanned.
 
@@ -181,7 +185,7 @@ C14* & CBOM inconsistent with device or SBOM & C/U\\
 C15 & Quantum-vulnerable public-key asset (informational) & R\\
 C16 & Shadow model in an unnamed file (file header) & C/R\\
 C17 & GGUF template, tokenizer or file type differs from claim & C\\
-C18* & Post-quantum claim contradicted (config, SBOM) & C/R\\\bottomrule
+C18* & Post-quantum claim contradicted (CBOM, config, SBOM) & C/R\\\bottomrule
 \end{tabularx}\end{table}
 
 \section{G7 Minimum Elements for an SBOM for AI}\label{app:g7}
