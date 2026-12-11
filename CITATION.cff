@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Sridhara
     given-names: Thanushree
+  - family-names: Bolugudde Prabhakar
+    given-names: Guru Karthik
 version: 0.1.0
 license: MIT
-date-released: 2026-12-10
+date-released: 2026-12-11
