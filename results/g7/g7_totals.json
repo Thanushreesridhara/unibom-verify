@@ -1,0 +1,11 @@
+{
+ "elements": 50,
+ "clusters": 7,
+ "by_class": {
+  "AUTOMATED": 6,
+  "REVIEW": 0,
+  "UNVERIFIABLE BY DESIGN": 33,
+  "NOT CHECKED": 11
+ },
+ "automated_only_in_part": 5
+}

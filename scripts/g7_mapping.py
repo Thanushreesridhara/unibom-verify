@@ -2,12 +2,14 @@
 
     python3 -m scripts.g7_mapping [PDF]
 
-Writes docs/G7_AI_SBOM_MAPPING.md and docs/G7_PAPER_TEXT.md; totals are counted here. With the PDF (not part of
+Writes docs/G7_AI_SBOM_MAPPING.md and docs/G7_PAPER_TEXT.md, and a copy of the mapping with its totals in
+results/g7/ (which the paper's numbers are read from); totals are counted here. With the PDF (not part of
 this repository) the element list and the quoted phrases are first checked against its text.
 """
 from __future__ import annotations
 
 import ast
+import json
 import re
 import subprocess
 import sys
@@ -238,6 +240,12 @@ def main(argv: list[str]) -> None:
     assert not missing_tests(), f"AUTOMATED rows without a test: {missing_tests()}"
     (ROOT / "docs/G7_AI_SBOM_MAPPING.md").write_text(mapping_doc())
     (ROOT / "docs/G7_PAPER_TEXT.md").write_text(paper_doc())
+    out = ROOT / "results/g7"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "G7_AI_SBOM_MAPPING.md").write_text(mapping_doc())
+    (out / "g7_totals.json").write_text(json.dumps({
+        "elements": len(ELEMENTS), "clusters": len(CLUSTERS), "by_class": {c: totals()[c] for c in CLASSES},
+        "automated_only_in_part": sum(e[2] == AUTO and e[5].startswith("partial") for e in ELEMENTS)}, indent=1) + "\n")
     print(totals())
 
 
