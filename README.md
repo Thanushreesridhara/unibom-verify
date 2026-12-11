@@ -10,6 +10,18 @@ Every finding is labelled `CONFIRMED` (deterministic evidence), `REVIEW` (heuris
 > author wrote the generator and the rules. Results show consistency with the benchmark's ground truth, not detection
 > rates on real devices. The tool starts from an *unpacked* root filesystem and is static-analysis only.
 
+## How it works
+```mermaid
+flowchart LR
+    RF["Device files<br/>(unpacked firmware)"] --> EV["Collect evidence<br/>packages, models,<br/>certificates, config"]
+    BOMS["SBOM, CBOM, AI-BOM<br/>(CycloneDX 1.6)"] --> CL["Read claims"]
+    EV --> CMP["Compare claims with evidence<br/>and the BOMs with each other"]
+    CL --> CMP
+    CMP --> REP["Report<br/>CONFIRMED / REVIEW / UNVERIFIABLE"]
+```
+More diagrams (code modules, the steps of one run, cross-BOM checks, pipeline use, evaluation):
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Install
 ```bash
 python -m venv .venv && . .venv/bin/activate        # or: uv venv .venv
