@@ -70,6 +70,13 @@ held-out evaluation. The v5 results stay as they came out. The code in `unibom/`
 | `posthoc-v7` | code and script that produced the unseen-image run in `results/v7-posthoc/` |
 
 ## Reproduce the results
+The reproduction was run with the update checks of Syft and Grype disabled, so that no step depends on the network or
+changes the vulnerability database. To disable them, set these in the same shell before the commands below:
+```bash
+export SYFT_CHECK_FOR_APP_UPDATE=false GRYPE_CHECK_FOR_APP_UPDATE=false
+export GRYPE_DB_AUTO_UPDATE=false GRYPE_DB_VALIDATE_AGE=false
+```
+
 The v5 results belong to the v5 code, so check out that tag first:
 ```bash
 git checkout rules-frozen-v5
