@@ -1,9 +1,12 @@
 # results/
 
-- `results/v5/` holds the **current numbers**: rules v5 (tag `rules-frozen-v5`) on the stratified synthetic test split with seeds 4000-4059, run once (`v5/test/`), with the dev split in `v5/dev/`, the error analysis, the post-quantum readout and the C15 reconciliation. The v5 rules were written after the v4 results had been seen.
-- `results/v4/` is **historical (v4)**: rules v4 (tag `rules-frozen-v4`) on the synthetic test split with seeds 3000-3059, run once (`v4/test/`), the dev split (`v4/dev/`), the error analysis, the evasion cases, the post-quantum exposure readout and the C15 reconciliation.
-- `results/v2/` is **historical (v2)**: rules tag `rules-frozen-v2`, test seeds 2000-2059. The paper's tables are still generated from these files by `paper/gen_tables.py` and have not yet been moved to v4.
-- Top-level `*_test.json`, `summary*.md`, `b?_test.json`, `error_analysis.md`, `fig_recall_test.pdf` and `real_firmware_v1.*` are **historical (v1)**: the initial rules (tag `rules-frozen`) on test seeds 1000-1059. They are kept because the paper compares initial and revised rules; do not quote them as current results.
-- Real-image files from earlier rule versions: `real_firmware_v2.*`, `real_check.*`, `real_resources.*`, `real_coverage.*`, `adversarial_v2.*` (rules v2), `heldout_v3.*` (run once, tag `rules-frozen-v3`), `adversarial_v1.*` (v1). None of them was produced with the v4 rules.
-- Everything about benchmark devices, package versions and advisories (`SYN-` IDs) is synthetic; the real-firmware files are small samples, not detection rates.
+- `results/v5/` holds the **current held-out numbers**: rules v5 (tag `rules-frozen-v5`) on the stratified synthetic test split with seeds 4000-4059, run once (`v5/test/`), the dev split (`v5/dev/`), the error analysis, the post-quantum readout, the C15 reconciliation, the real container images (`real_images*`, `real_drift_mutations.json`, `real_classic_ml.*`) and their manual audit. The v5 rules were written after the v4 results had been seen. The paper's tables are generated from these files and the folders below by `paper/gen_tables.py`.
+- `results/v6-posthoc/` is **post-hoc** (tag `posthoc-v6`): the same data after fixes that were made because of the v5 real-image audit. Not a held-out result.
+- `results/v7-posthoc/` is **post-hoc** (tags `rules-frozen-v7`, `posthoc-v7`): a second round of fixes (synthetic dev split only), then one unseen image (Piper) run once, with its audit.
+- `results/emba/`: EMBA compared with Syft and UniBOM-Verify.
+- `results/v4/` is **historical (v4)**: tag `rules-frozen-v4`, test seeds 3000-3059, run once, including the evasion cases (`evasion.md`), which were not repeated for v5.
+- `results/v2/` is **historical (v2)**: tag `rules-frozen-v2`, test seeds 2000-2059.
+- Top-level `*_test.json`, `summary*.md`, `b?_test.json`, `error_analysis.md`, `fig_recall_test.pdf` and `real_firmware_v1.*` are **historical (v1)**: the initial rules (tag `rules-frozen`) on test seeds 1000-1059.
+- Real-file results from earlier versions, still cited by the paper: `real_firmware_v1.*` and `real_firmware_v2.*` (OpenWrt), `real_coverage.*` (rules v2), `heldout_v3.*` (Ubuntu Base, run once, tag `rules-frozen-v3`).
+- Everything about benchmark devices, package versions and advisories (`SYN-` IDs) is synthetic; the real-file results are small case studies, not detection rates.
 - `results/tmp/` is scratch output and is not tracked.
