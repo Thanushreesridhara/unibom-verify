@@ -98,6 +98,9 @@ overwrite an existing test result (the run-once rule). Running into a fresh dire
 python -m venv .venv && . .venv/bin/activate        # or: uv venv .venv
 pip install -r requirements.txt                       # pinned; tested on Python 3.12, CI runs 3.10-3.12
 ```
+Prerequisites beyond Python: a TeX distribution with `latexmk` and the `acmart` class (only to build the paper), and Docker
+(only for the EMBA and CBOMkit-theia baselines, which run in containers with no network).
+
 Baselines need [Syft](https://github.com/anchore/syft) and [Grype](https://github.com/anchore/grype) on your PATH
 (results here used Syft 1.57.2 and Grype 0.122.1; run `grype db update` once). Without them, B1/B2 are skipped with install hints.
 
@@ -195,7 +198,7 @@ Example inputs for such a job are in `examples/dev-0001/bom/` (`sbom.cdx.json`, 
 ## Limitations
 The benchmark is synthetic and written by the author of the rules. Static analysis only; CycloneDX only (no SPDX); no
 TFLite or TensorRT parsing; `.joblib` models and BOM signatures are not checked. Encrypted firmware cannot be unpacked
-(the unpack step handles tar.gz and SquashFS), and opaque content, such as a stripped binary without a version string, is
+(the unpack step handles gzip, SquashFS and tar), and opaque content, such as a stripped binary without a version string, is
 `UNVERIFIABLE`. Ubuntu package revision updates are treated as the same version. Pattern checks can be evaded. The
 advisory list is synthetic. Real-file results are a handful of images with one unblinded auditor. Pickle files are scanned
 for opcodes and never loaded.
