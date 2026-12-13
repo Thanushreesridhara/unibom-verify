@@ -9,7 +9,7 @@ description = "Verify SBOM, CBOM and AI-BOM (CycloneDX 1.6) claims against devic
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Thanushree Sridhara" }]
+authors = [{ name = "Thanushree Sridhara" }, { name = "Guru Karthik Bolugudde Prabhakar" }]
 dependencies = ["cryptography", "gguf", "safetensors", "onnx", "numpy", "packaging"]
 
 [project.optional-dependencies]

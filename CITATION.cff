@@ -1,10 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "UniBOM-Verify: Checking SBOM, CBOM and AI-BOM Claims Against the Device, and Against Each Other"
+title: "UniBOM-Verify: Checking SBOM, CBOM and AI-BOM Claims Against Device Evidence"
 type: software
 authors:
   - family-names: Sridhara
     given-names: Thanushree
+    affiliation: Technische Universität Ilmenau
   - family-names: Bolugudde Prabhakar
     given-names: Guru Karthik
     affiliation: Independent Researcher
