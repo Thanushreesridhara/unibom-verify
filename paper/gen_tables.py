@@ -123,7 +123,7 @@ pool = [auditable(J(p)["findings"]) for p in (V5 / "real_images.json", RR / "v6-
 assert drawn[0] < pool[0] and drawn[1:] == pool[1:], "the caption says: a sample, then everything, then everything"
 T = ["\\begin{table}[t]\\caption{Manual audit of sampled findings on real images: true statements / audited; in "
      "brackets, how many of the true ones are of low value (for example an old root certificate). One author, not "
-     "blinded; rubric written by the tool's developer. Auditable: \\textsc{confirmed} and \\textsc{review} findings "
+     "blinded; rubric written by the tool's developer after a first pass of verdicts on the same findings (first pass kept in the repository). Auditable: \\textsc{confirmed} and \\textsc{review} findings "
      "except C08 and C15. "
      f"Held out: a seeded random sample of {drawn[0]} of {pool[0]}, stratified by image and class (at least one per "
      f"stratum). Post-hoc: all {drawn[1]} auditable findings of the re-run. Unseen image: all {drawn[2]}. "
