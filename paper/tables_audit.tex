@@ -1,11 +1,11 @@
-\begin{table}[t]\caption{Manual audit of sampled findings on real images: true statements / audited; in brackets, how many of the true ones are of low value (for example an old root certificate). One author, not blinded; rubric written by the tool's developer after a first pass of verdicts on the same findings (first pass kept in the repository). Auditable: \textsc{confirmed} and \textsc{review} findings except C08 and C15. Held out: a seeded random sample of 30 of 1417, stratified by image and class (at least one per stratum). Post-hoc: all 29 auditable findings of the re-run. Unseen image: all 6. No overall rate is given.}\label{tab:audit}
-\footnotesize\begin{tabular}{@{}lccc@{}}\toprule
-Class & Held out & Post-hoc & Unseen image\\\midrule
-C01 & 0/19 & 1/10 (1) & --\\
-C03 & 0/3 & 1/1 & --\\
-C05 & 3/3 (3) & 6/6 (6) & 2/2 (2)\\
-C07 & 1/1 (1) & 5/5 (5) & 4/4 (4)\\
-C09 & 1/2 & 1/1 & --\\
-C12 & 0/1 & 1/6 (1) & --\\
-C16 & 0/1 & -- & --\\
+\begin{table}[t]\caption{Manual audit of findings on real images (one author, not blinded). Each cell: findings judged true / findings audited; (k) = k of the true ones are low value, e.g.\ an old root certificate. Held out: random sample of 30 of 1417. Post-hoc and unseen: all auditable findings (29 and 6). Details in the text.}\label{tab:audit}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}llccc@{}}\toprule
+Class & Meaning & Held out & Post-hoc & Unseen\\\midrule
+C01 & Declared item missing & 0/19 & 1/10 (1) & --\\
+C03 & Undeclared item & 0/3 & 1/1 & --\\
+C05 & Deprecated crypto & 3/3 (3) & 6/6 (6) & 2/2 (2)\\
+C07 & Expired/self-signed cert. & 1/1 (1) & 5/5 (5) & 4/4 (4)\\
+C09 & Model-runtime mismatch & 1/2 & 1/1 & --\\
+C12 & Licence & 0/1 & 1/6 (1) & --\\
+C16 & Shadow model & 0/1 & -- & --\\
 \bottomrule\end{tabular}\end{table}

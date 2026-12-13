@@ -42,7 +42,7 @@ cu, cb = comparable_counts(u), comparable_counts(b5)
 rows = [("UniBOM-Verify", u), ("\\ \\ no normalisation", nn), ("\\ \\ no cross-BOM rules", nc),
         ("B0 schema validator", b0), ("B1 Syft+diff (normalised)", b1), ("B1 Syft+diff (raw)", b1r),
         ("B3 picklescan", b3), ("B4 crypto stand-in", b4), ("B5 union (B1+B3+B4)", b5)]
-T = ["\\begin{table*}[t]\\caption{\\emph{Synthetic} test split: 60 bundles, " f"{m['tp'] + m['fn']}" " ground-truth fault findings "
+T = ["\\begin{table*}[t]\\caption{\\footnotesize\\emph{Synthetic} test split: 60 bundles, " f"{m['tp'] + m['fn']}" " ground-truth fault findings "
      "(informational C15 excluded). Micro-averaged over (class, subject) pairs; brackets are 95\\% Wilson intervals. "
      "Comparable-class recall: the classes at least one baseline can emit (C01--C03, C05--C07, C13; "
      f"{cu['n']}" " findings). FNR: share of ground-truth findings missed. ms: median wall-clock per bundle. "
@@ -72,18 +72,19 @@ write("tables_perclass.tex", T)
 before = J(V5 / "real_images.json")["images"]
 after = J(RR / "v6-posthoc" / "real_images.json")["images"]
 piper = J(RR / "v7-posthoc" / "unseen_piper.json")
-cru = lambda s: " / ".join(str(s.get(k, 0)) for k in ("CONFIRMED", "REVIEW", "UNVERIFIABLE"))
+cru = lambda s: " & ".join(str(s.get(k, 0)) for k in ("CONFIRMED", "REVIEW", "UNVERIFIABLE"))
 IMG = [("llamacpp", "llama.cpp server (GGUF)"), ("onnxruntime", "ONNX Runtime server (ONNX)"),
        ("ollama", "Ollama (GGUF)"), ("vllm", "vLLM CPU (safetensors)")]
-T = ["\\begin{table}[t]\\caption{\\emph{Real} container images: findings as \\textsc{confirmed} / \\textsc{review} / "
-     "\\textsc{unverifiable}. Held out: frozen rules, run once. Post-hoc: after fixes derived from these images. "
-     "Piper: an image not seen before, run once with the fixed rules. Most \\textsc{review} findings are the "
+T = ["\\begin{table}[t]\\caption{\\emph{Real} container images: number of findings per status "
+     "(\\textsc{c}onfirmed, \\textsc{r}eview, \\textsc{u}nverifiable). Held out: frozen rules, run once. "
+     "Post-hoc: after fixes derived from these images. Piper was not seen before. Most \\textsc{review} findings are the "
      "informational C15 list.}\\label{tab:real}",
-     "\\footnotesize\\setlength{\\tabcolsep}{4pt}\\begin{tabular}{@{}lrr@{}}\\toprule",
-     "Image (added model) & Held out & Post-hoc\\\\\\midrule"]
+     "\\footnotesize\\setlength{\\tabcolsep}{3.5pt}\\begin{tabular}{@{}lrrrrrr@{}}\\toprule",
+     "& \\multicolumn{3}{c}{Held out} & \\multicolumn{3}{c}{Post-hoc}\\\\\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
+     "Image (added model) & C & R & U & C & R & U\\\\\\midrule"]
 for key, label in IMG:
     T.append(f"{label} & {cru(before[key]['summary'])} & {cru(after[key]['summary'])}\\\\")
-T.append(f"\\midrule Piper, unseen (ONNX) & -- & {cru(piper['summary'])}\\\\")
+T.append(f"\\midrule Piper, unseen (ONNX) & \\multicolumn{{3}}{{c}}{{--}} & {cru(piper['summary'])}\\\\")
 T.append("\\bottomrule\\end{tabular}\\end{table}")
 write("tables_real.tex", T)
 
@@ -121,16 +122,16 @@ drawn = [sum(x["n"] for x in a.values()) for a in audits]
 pool = [auditable(J(p)["findings"]) for p in (V5 / "real_images.json", RR / "v6-posthoc" / "real_images.json",
                                                RR / "v7-posthoc" / "unseen_piper.json")]
 assert drawn[0] < pool[0] and drawn[1:] == pool[1:], "the caption says: a sample, then everything, then everything"
-T = ["\\begin{table}[t]\\caption{Manual audit of sampled findings on real images: true statements / audited; in "
-     "brackets, how many of the true ones are of low value (for example an old root certificate). One author, not "
-     "blinded; rubric written by the tool's developer after a first pass of verdicts on the same findings (first pass kept in the repository). Auditable: \\textsc{confirmed} and \\textsc{review} findings "
-     "except C08 and C15. "
-     f"Held out: a seeded random sample of {drawn[0]} of {pool[0]}, stratified by image and class (at least one per "
-     f"stratum). Post-hoc: all {drawn[1]} auditable findings of the re-run. Unseen image: all {drawn[2]}. "
-     "No overall rate is given.}\\label{tab:audit}",
-     "\\footnotesize\\begin{tabular}{@{}lccc@{}}\\toprule", "Class & Held out & Post-hoc & Unseen image\\\\\\midrule"]
+NAMES = {"C01": "Declared item missing", "C03": "Undeclared item", "C05": "Deprecated crypto",
+         "C07": "Expired/self-signed cert.", "C09": "Model-runtime mismatch", "C12": "Licence", "C16": "Shadow model"}
+T = ["\\begin{table}[t]\\caption{Manual audit of findings on real images (one author, not blinded). "
+     "Each cell: findings judged true / findings audited; (k) = k of the true ones are low value, e.g.\\ an old root "
+     f"certificate. Held out: random sample of {drawn[0]} of {pool[0]}. Post-hoc and unseen: all auditable findings "
+     f"({drawn[1]} and {drawn[2]}). Details in the text.}}\\label{{tab:audit}}",
+     "\\footnotesize\\setlength{\\tabcolsep}{3pt}\\begin{tabular}{@{}llccc@{}}\\toprule",
+     "Class & Meaning & Held out & Post-hoc & Unseen\\\\\\midrule"]
 for c in sorted(set().union(*audits)):
-    T.append(f"{c} & " + " & ".join(cell(a, c) for a in audits) + "\\\\")
+    T.append(f"{c} & {NAMES.get(c, '')} & " + " & ".join(cell(a, c) for a in audits) + "\\\\")
 T.append("\\bottomrule\\end{tabular}\\end{table}")
 write("tables_audit.tex", T)
 
